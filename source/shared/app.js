@@ -56,13 +56,16 @@
   const savedNotes = read('notes', ''); notes.value = typeof savedNotes === 'string' ? savedNotes : '';
   notes.addEventListener('change', () => { if (!write('notes', notes.value)) notify('Заметка не сохранена. Скачайте её перед закрытием.'); });
   document.getElementById('export-notes').addEventListener('click', () => download(project + '-teacher-notes.txt', notes.value, 'text/plain;charset=utf-8'));
+  const defaultRepo = document.documentElement.dataset.repository || '';
   let links = read('links', {}); if (!links || typeof links !== 'object' || Array.isArray(links)) links = {};
+  if (!links.repo) links.repo = defaultRepo;
   const validLink = value => { try { const u = new URL(value); return u.protocol === 'https:' && u.hostname === 'github.com' && !u.username && !u.password; } catch { return false; } };
   function renderLinks() {
     document.querySelectorAll('[data-repo-links]').forEach(container => {
       container.replaceChildren();
-      [['repo','Репозиторий'],['board','Доска команды']].forEach(([key,label]) => {
-        if (typeof links[key] === 'string' && validLink(links[key])) { const a = document.createElement('a'); a.href = links[key]; a.textContent = label; a.className = 'btn'; a.target = '_blank'; a.rel = 'noopener noreferrer'; container.appendChild(a); }
+      [['repo','Репозиторий'],['issues','Задачи'],['board','Доска команды']].forEach(([key,label]) => {
+        const value = key === 'issues' && typeof links.repo === 'string' ? links.repo.replace(/\/$/, '') + '/issues' : links[key];
+        if (typeof value === 'string' && validLink(value)) { const a = document.createElement('a'); a.href = value; a.textContent = label; a.className = 'btn'; a.target = '_blank'; a.rel = 'noopener noreferrer'; container.appendChild(a); }
       });
       if (!container.childElementCount) { const p = document.createElement('p'); p.className='empty-link'; p.textContent='Ссылки на учебный репозиторий и доску появятся после их создания.'; container.appendChild(p); }
     });
@@ -71,6 +74,7 @@
   document.getElementById('link-form').addEventListener('submit', event => {
     event.preventDefault(); const next = {};
     for (const key of ['repo','board']) { const value = document.getElementById(key).value.trim(); if (value && !validLink(value)) { notify('Укажите HTTPS-ссылку на github.com.'); return; } next[key]=value; }
+    if (!next.repo) next.repo = defaultRepo;
     links=next; const ok=write('links',links); renderLinks(); notify(ok?'Ссылки сохранены в этом браузере':'Ссылки показаны до закрытия страницы; сохранение недоступно');
   }); renderLinks();
 })();

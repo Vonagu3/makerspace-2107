@@ -37,6 +37,7 @@ PROJECTS = {
  'makerspace': {
   'name':'Мейкерспейс', 'short':'Мейкерспейс', 'letter':'М', 'other':'printwatch',
   'url':'https://www.irtuganov.pro/makerspace-2107/',
+  'repository':'https://github.com/Vonagu3/makerspace-app-2107',
   'subtitle':'Цифровая школьная мастерская', 'language':'Kotlin',
   'hero':'От заявки до готовой детали',
   'intro':'Создаём приложение, которое помогает школьной мастерской принимать заявки, планировать печать и показывать результат ученику.',
@@ -79,6 +80,7 @@ PROJECTS = {
  'printwatch': {
   'name':'Видеоконтроль 3D-печати', 'short':'Видеоконтроль', 'letter':'В', 'other':'makerspace',
   'url':'https://www.irtuganov.pro/printwatch-2107/',
+  'repository':'https://github.com/Vonagu3/printwatch-app-2107',
   'subtitle':'Наблюдаем и проверяем гипотезы', 'language':'Python',
   'hero':'Замечать сбои во время печати',
   'intro':'Создаём приложение, которое анализирует изображение печати, сохраняет подозрительные эпизоды и помогает человеку принять решение.',
