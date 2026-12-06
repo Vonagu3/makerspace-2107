@@ -121,7 +121,8 @@ def issue_text(t):
 
 def build(key,p,destination=None):
     project_dir=Path(destination).resolve() if destination else ROOT/key
-    out=project_dir/'dist'; (out/'files').mkdir(parents=True,exist_ok=True)
+    out=project_dir/'docs'; (out/'files').mkdir(parents=True,exist_ok=True)
+    (out/'.nojekyll').write_text('')
     for f in ('style.css','app.js'): shutil.copyfile(ROOT/'shared'/f,out/f)
     (out/'files'/'lesson01-plan.md').write_text(lesson_md(p))
     issue_bundle='\n\n---\n\n'.join(issue_text(t) for t in p['tasks'])
@@ -166,7 +167,21 @@ def build(key,p,destination=None):
     (out/'index.html').write_text(html)
     color='#086e65' if key=='printwatch' else '#bd521c'
     (out/'favicon.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="{color}"/><text x="24" y="33" text-anchor="middle" fill="white" font-family="sans-serif" font-size="29">{p["letter"]}</text></svg>')
-    (project_dir/'README.md').write_text(f'# {p["name"]} учебный портал\n\nИсходное содержимое: `source/content.py`. Шаблон: `source/build.py`. Общие стили и поведение: `source/shared/`.\n\nСборка из корня репозитория: `python3 source/build.py --project {key} --output .`. Для автономного просмотра открыть `dist/index.html`. План первого урока: `dist/files/lesson01-plan.md`.\n\nВ этом репозитории сохраняются исходники и готовая статическая версия. Общая авторская копия двух порталов находится в соседней папке уровнем выше. Персональные данные и ключи Supabase не используются. Заметки, отметки и настраиваемые ссылки локальны для браузера. Раздел руководителя содержит общедоступные методические материалы.\n')
+    (project_dir/'README.md').write_text(f'# {p["name"]} учебный портал\n\nСайт: {p["url"]}\n\nРепозиторий портала: https://github.com/Vonagu3/{key}-2107\n\nGitHub Pages публикует папку `docs` ветки `main`. Домен наследуется от основного сайта `Vonagu3.github.io`; отдельный CNAME не нужен. Это репозиторий учебного портала, а не ученического приложения.\n\nИсходное содержимое: `source/content.py`. Шаблон: `source/build.py`. Общие стили и поведение: `source/shared/`.\n\nСборка из корня репозитория: `python3 source/build.py --project {key} --output .`. Для автономного просмотра открыть `docs/index.html`. План первого урока: `docs/files/lesson01-plan.md`.\n\nПубликация: `./publish.sh "Описание изменения"`. Скрипт пересобирает сайт, проверяет JavaScript, сохраняет коммит и отправляет его в main. Завершение развёртывания проверяется в Actions репозитория.\n\nВ этом репозитории сохраняются исходники и готовая статическая версия. Персональные данные и ключи Supabase не используются. Заметки, отметки и настраиваемые ссылки локальны для браузера. Раздел руководителя содержит общедоступные методические материалы.\n')
+    publish=project_dir/'publish.sh'
+    publish.write_text(f'''#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+python3 source/build.py --project {key} --output .
+node --check docs/app.js
+git add -- docs source README.md .gitignore publish.sh
+if ! git diff --cached --quiet; then
+    git commit -m "${{1:-Обновить учебный портал}}"
+fi
+git push origin main
+printf '%s\\n' 'Изменения отправлены. Статус публикации — в Actions репозитория.' '{p["url"]}'
+''')
+    publish.chmod(0o755)
     (project_dir/'.gitignore').write_text('__pycache__/\n*.pyc\n.DS_Store\n')
     if not destination:
         source=project_dir/'source'; (source/'shared').mkdir(parents=True,exist_ok=True)
