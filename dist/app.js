@@ -1,0 +1,76 @@
+(() => {
+  'use strict';
+  const project = document.documentElement.dataset.project;
+  const prefix = 'project2107:' + project + ':';
+  const status = document.getElementById('status');
+  let toastTimer;
+  const read = (key, fallback = null) => { try { const raw = localStorage.getItem(prefix + key); return raw === null ? fallback : JSON.parse(raw); } catch { return fallback; } };
+  const write = (key, value) => { try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; } catch { return false; } };
+  const notify = message => { status.textContent = message; clearTimeout(toastTimer); toastTimer = setTimeout(() => { status.textContent = ''; }, 4500); };
+  const theme = read('theme', 'light');
+  document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+  document.getElementById('theme').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; write('theme', next);
+  });
+  const pages = [...document.querySelectorAll('.page')];
+  function navigate() {
+    const [pageName = 'overview', anchor] = location.hash.slice(1).split('/');
+    const page = pages.find(p => p.id === pageName) || pages[0];
+    pages.forEach(p => { p.hidden = p !== page; });
+    document.querySelectorAll('.nav a').forEach(a => {
+      if (a.hash === '#' + page.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.getElementById('breadcrumb').textContent = page.dataset.title;
+    if (anchor) document.getElementById(anchor)?.scrollIntoView(); else window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', navigate); navigate();
+  const checks = [...document.querySelectorAll('input[data-check]')];
+  let stored = read('checks', {});
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) stored = {};
+  function progress() {
+    const studentChecks = checks.filter(c => c.dataset.group === 'student');
+    const done = studentChecks.filter(c => c.checked).length;
+    document.querySelectorAll('[data-progress]').forEach(p => { p.max = studentChecks.length; p.value = done; });
+    document.querySelectorAll('[data-progress-text]').forEach(p => { p.textContent = `${done} из ${studentChecks.length} шагов отмечено`; });
+  }
+  checks.forEach(c => {
+    c.checked = stored[c.dataset.check] === true;
+    c.addEventListener('change', () => {
+      stored[c.dataset.check] = c.checked;
+      if (!write('checks', stored)) notify('Браузер не сохранил отметки. Скачайте отчёт перед закрытием.');
+      progress();
+    });
+  }); progress();
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const target = document.getElementById(b.dataset.copy);
+    try { await navigator.clipboard.writeText(target.textContent.trim()); notify('Текст скопирован'); }
+    catch { const range = document.createRange(); range.selectNodeContents(target); const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range); notify('Текст выделен. Скопируйте его сочетанием клавиш.'); }
+  }));
+  document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));
+  const download = (name, body, type) => { const url = URL.createObjectURL(new Blob([body], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  document.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
+    download(project + '-lesson01-checklist.json', JSON.stringify({project,lesson:1,exportedAt:new Date().toISOString(),checks:checks.map(c => ({task:c.parentElement.textContent.trim(),done:c.checked,group:c.dataset.group}))}, null, 2), 'application/json');
+  }));
+  const notes = document.getElementById('notes');
+  const savedNotes = read('notes', ''); notes.value = typeof savedNotes === 'string' ? savedNotes : '';
+  notes.addEventListener('change', () => { if (!write('notes', notes.value)) notify('Заметка не сохранена. Скачайте её перед закрытием.'); });
+  document.getElementById('export-notes').addEventListener('click', () => download(project + '-teacher-notes.txt', notes.value, 'text/plain;charset=utf-8'));
+  let links = read('links', {}); if (!links || typeof links !== 'object' || Array.isArray(links)) links = {};
+  const validLink = value => { try { const u = new URL(value); return u.protocol === 'https:' && u.hostname === 'github.com' && !u.username && !u.password; } catch { return false; } };
+  function renderLinks() {
+    document.querySelectorAll('[data-repo-links]').forEach(container => {
+      container.replaceChildren();
+      [['repo','Репозиторий'],['board','Доска команды']].forEach(([key,label]) => {
+        if (typeof links[key] === 'string' && validLink(links[key])) { const a = document.createElement('a'); a.href = links[key]; a.textContent = label; a.className = 'btn'; a.target = '_blank'; a.rel = 'noopener noreferrer'; container.appendChild(a); }
+      });
+      if (!container.childElementCount) { const p = document.createElement('p'); p.className='empty-link'; p.textContent='Ссылки на учебный репозиторий и доску появятся после их создания.'; container.appendChild(p); }
+    });
+  }
+  ['repo','board'].forEach(key => { document.getElementById(key).value = typeof links[key] === 'string' ? links[key] : ''; });
+  document.getElementById('link-form').addEventListener('submit', event => {
+    event.preventDefault(); const next = {};
+    for (const key of ['repo','board']) { const value = document.getElementById(key).value.trim(); if (value && !validLink(value)) { notify('Укажите HTTPS-ссылку на github.com.'); return; } next[key]=value; }
+    links=next; const ok=write('links',links); renderLinks(); notify(ok?'Ссылки сохранены в этом браузере':'Ссылки показаны до закрытия страницы; сохранение недоступно');
+  }); renderLinks();
+})();
