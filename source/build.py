@@ -63,7 +63,6 @@ def exercise(key, p, item, last):
         <img src="files/fullheat-comparison.png" width="831" height="634" loading="lazy"
              alt="Слева деталь оторвалась от стола, печать отменили на 14-м слое. Справа готовая башенка из 60 слоёв. Вверху показаны увеличенные фрагменты, внизу — полные кадры."></a>
         </article>'''
-        extras+='<article class="card section"><h2>Комментарий к задаче на уроке</h2>'+code('Пользователю нужно …\nДля этого понадобятся данные …\nВ мастерской я проверю …','comment')+'<p class="small muted">Добавь ответы на вопросы своей задачи и пример из схемы. Используй вымышленные данные. Не указывайте личные данные и адреса сети.</p></article>'
     elif n==2:
         downloads=[('orders.pdf' if key=='makerspace' else 'visibility.pdf','Рабочий лист • PDF'),('observation-template.md','Запись наблюдения')]
     elif n in (3,4):
@@ -118,7 +117,6 @@ def lesson_md(key, p, item):
             if query=='GET /printer/objects/query?print_stats':
                 lines.append(f'[Видео печати 0000CB на Яндекс Диске · 12 мин 19 с]({PRINT_VIDEO})\n\n{VIDEO_TIMES}')
             lines.extend(questions)
-        lines.append('Комментарий к задаче — «Пользователю нужно … Для этого нужны данные … В мастерской я проверю …»')
     if n in [3,4]: lines.extend([p['repository']+'#readme','```\n'+p['example']+'\n```'])
     for i,(title,desc) in enumerate(item['roles'],1):
         lines.extend([f'### Участник {i} · {title}',desc])
