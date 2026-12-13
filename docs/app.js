@@ -15,7 +15,15 @@
   });
   const pages = [...document.querySelectorAll('.page')];
   function navigate() {
-    const [pageName = 'overview', anchor] = location.hash.slice(1).split('/');
+    const [pageName, sub, target] = location.hash.slice(1).split('/');
+    const number = /^[1-6]$/.test(sub) ? sub : '1';
+    const slot = /^[1-6]$/.test(sub) ? target : sub;
+    const anchor = pageName === 'lessons' && slot ? 'l' + number + '-' + slot : slot;
+    document.querySelectorAll('[data-lesson]').forEach(p => { p.hidden = p.dataset.lesson !== number; });
+    document.querySelectorAll('[data-tab]').forEach(a => {
+      if (a.dataset.tab === number) a.setAttribute('aria-current','step');
+      else a.removeAttribute('aria-current');
+    });
     const page = pages.find(p => p.id === pageName) || pages[0];
     pages.forEach(p => { p.hidden = p !== page; });
     document.querySelectorAll('.nav a').forEach(a => {
@@ -29,7 +37,7 @@
   let stored = read('checks', {});
   if (!stored || typeof stored !== 'object' || Array.isArray(stored)) stored = {};
   function progress() {
-    const studentChecks = checks.filter(c => c.dataset.group === 'student');
+    const studentChecks = checks;
     const done = studentChecks.filter(c => c.checked).length;
     document.querySelectorAll('[data-progress]').forEach(p => { p.max = studentChecks.length; p.value = done; });
     document.querySelectorAll('[data-progress-text]').forEach(p => { p.textContent = `${done} из ${studentChecks.length} шагов отмечено`; });
@@ -50,12 +58,10 @@
   document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));
   const download = (name, body, type) => { const url = URL.createObjectURL(new Blob([body], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
   document.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
-    download(project + '-lesson01-checklist.json', JSON.stringify({project,lesson:1,exportedAt:new Date().toISOString(),checks:checks.map(c => ({task:c.parentElement.textContent.trim(),done:c.checked,group:c.dataset.group}))}, null, 2), 'application/json');
+    const n = Number(b.dataset.export);
+    const group = checks.filter(c => c.dataset.group === 'lesson'+n);
+    download(project+'-lesson'+n+'-checklist.json', JSON.stringify({project,lesson:n,exportedAt:new Date().toISOString(),checks:group.map(c=>({task:c.parentElement.textContent.trim(),done:c.checked}))},null,2),'application/json');
   }));
-  const notes = document.getElementById('notes');
-  const savedNotes = read('notes', ''); notes.value = typeof savedNotes === 'string' ? savedNotes : '';
-  notes.addEventListener('change', () => { if (!write('notes', notes.value)) notify('Заметка не сохранена. Скачайте её перед закрытием.'); });
-  document.getElementById('export-notes').addEventListener('click', () => download(project + '-teacher-notes.txt', notes.value, 'text/plain;charset=utf-8'));
   const defaultRepo = document.documentElement.dataset.repository || '';
   let links = read('links', {}); if (!links || typeof links !== 'object' || Array.isArray(links)) links = {};
   if (!links.repo) links.repo = defaultRepo;

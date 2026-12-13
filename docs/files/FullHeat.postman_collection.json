@@ -1,0 +1,277 @@
+{
+  "info": {
+    "name": "2107 • FullHeat • Архивные примеры",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Откройте сохранённые примеры под каждым GET. Нажимать Send не нужно. Адрес учебный, принтер не подключён. Для разбора отобраны строки и поля из архива, восстановлена обёртка result. HTTP 200 и заголовки показаны как учебное оформление. А и Б — разные опыты."
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "1 • История запусков",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://fullheat.invalid/server/history/list",
+          "protocol": "https",
+          "host": [
+            "fullheat",
+            "invalid"
+          ],
+          "path": [
+            "server",
+            "history",
+            "list"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Сравните job_id, filename и status. Выборки из истории одного принтера сокращены."
+      },
+      "response": [
+        {
+          "name": "А • Три строки истории",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "https://fullheat.invalid/server/history/list",
+              "protocol": "https",
+              "host": [
+                "fullheat",
+                "invalid"
+              ],
+              "path": [
+                "server",
+                "history",
+                "list"
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Сравните job_id, filename и status. Выборки из истории одного принтера сокращены."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"result\": {\n    \"jobs\": [\n      {\n        \"job_id\": \"0000C7\",\n        \"filename\": \".cache/3_втулка.gcode\",\n        \"status\": \"cancelled\",\n        \"start_time\": 1775853447.7608745,\n        \"print_duration\": 35.51812139200001\n      },\n      {\n        \"job_id\": \"0000C8\",\n        \"filename\": \".cache/3_втулка.gcode\",\n        \"status\": \"cancelled\",\n        \"start_time\": 1775853654.9480321,\n        \"print_duration\": 30.737982097999975\n      },\n      {\n        \"job_id\": \"0000C9\",\n        \"filename\": \".cache/3_втулка.gcode\",\n        \"status\": \"completed\",\n        \"start_time\": 1775853844.3052092,\n        \"print_duration\": 684.936263244\n      }\n    ]\n  }\n}"
+        },
+        {
+          "name": "Б • Исход отдельной печати 0000CB",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "https://fullheat.invalid/server/history/list",
+              "protocol": "https",
+              "host": [
+                "fullheat",
+                "invalid"
+              ],
+              "path": [
+                "server",
+                "history",
+                "list"
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Сравните job_id, filename и status. Выборки из истории одного принтера сокращены."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"result\": {\n    \"jobs\": [\n      {\n        \"job_id\": \"0000CB\",\n        \"filename\": \".cache/fullheat_video_petg_22x6_20261202.gcode\",\n        \"status\": \"completed\",\n        \"start_time\": 1796219591.8925066,\n        \"print_duration\": 450.0285566729999\n      }\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "2 • Состояние принтера",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://fullheat.invalid/printer/objects/query?print_stats",
+          "protocol": "https",
+          "host": [
+            "fullheat",
+            "invalid"
+          ],
+          "path": [
+            "printer",
+            "objects",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "print_stats",
+              "value": null
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Три момента 2 декабря для опыта Б. Время дано по часам компьютера, который собирал данные. Оставлена только часть полей."
+      },
+      "response": [
+        {
+          "name": "13:56:41 UTC",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "https://fullheat.invalid/printer/objects/query?print_stats",
+              "protocol": "https",
+              "host": [
+                "fullheat",
+                "invalid"
+              ],
+              "path": [
+                "printer",
+                "objects",
+                "query"
+              ],
+              "query": [
+                {
+                  "key": "print_stats",
+                  "value": null
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Три момента 2 декабря для опыта Б. Время дано по часам компьютера, который собирал данные. Оставлена только часть полей."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"result\": {\n    \"status\": {\n      \"print_stats\": {\n        \"state\": \"printing\",\n        \"filename\": \".cache/fullheat_video_petg_22x6_20261202.gcode\",\n        \"info\": {\n          \"total_layer\": 30,\n          \"current_layer\": 5\n        }\n      }\n    }\n  }\n}"
+        },
+        {
+          "name": "13:58:42 UTC",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "https://fullheat.invalid/printer/objects/query?print_stats",
+              "protocol": "https",
+              "host": [
+                "fullheat",
+                "invalid"
+              ],
+              "path": [
+                "printer",
+                "objects",
+                "query"
+              ],
+              "query": [
+                {
+                  "key": "print_stats",
+                  "value": null
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Три момента 2 декабря для опыта Б. Время дано по часам компьютера, который собирал данные. Оставлена только часть полей."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"result\": {\n    \"status\": {\n      \"print_stats\": {\n        \"state\": \"printing\",\n        \"filename\": \".cache/fullheat_video_petg_22x6_20261202.gcode\",\n        \"info\": {\n          \"total_layer\": 30,\n          \"current_layer\": 17\n        }\n      }\n    }\n  }\n}"
+        },
+        {
+          "name": "14:02:43 UTC",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "https://fullheat.invalid/printer/objects/query?print_stats",
+              "protocol": "https",
+              "host": [
+                "fullheat",
+                "invalid"
+              ],
+              "path": [
+                "printer",
+                "objects",
+                "query"
+              ],
+              "query": [
+                {
+                  "key": "print_stats",
+                  "value": null
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Три момента 2 декабря для опыта Б. Время дано по часам компьютера, который собирал данные. Оставлена только часть полей."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"result\": {\n    \"status\": {\n      \"print_stats\": {\n        \"state\": \"complete\",\n        \"filename\": \".cache/fullheat_video_petg_22x6_20261202.gcode\",\n        \"info\": {\n          \"total_layer\": 30,\n          \"current_layer\": 30\n        }\n      }\n    }\n  }\n}"
+        }
+      ]
+    }
+  ]
+}
