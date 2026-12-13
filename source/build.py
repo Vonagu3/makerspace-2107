@@ -41,6 +41,14 @@ def exercise(key, p, item, last):
         downloads=[('start.pdf','Практика • PDF'),('FullHeat.postman_collection.json','Примеры Postman')]
         for title,cols,rows,query,intro,questions in CASES:
             extras+=f'<article class="card section api-case"><h2>{e(title)}</h2><p><code>{e(query)}</code></p><p>{e(intro)}</p>{table(cols,rows)}{ul(questions)}</article>'
+        extras+='''<article class="card section comparison" id="l1-comparison">
+        <div class="section-title"><h2>Сравнение печатей на FullHeat2</h2>
+        <a class="btn" href="files/fullheat-comparison.png" target="_blank" rel="noopener" download="Сравнение.png">Скачать PNG</a></div>
+        <p>На фото два других запуска от 11 декабря 2026 года. Нажми на изображение, чтобы открыть его в полном размере.</p>
+        <a class="comparison-photo" href="files/fullheat-comparison.png" target="_blank" rel="noopener">
+        <img src="files/fullheat-comparison.png" width="831" height="634" loading="lazy"
+             alt="Слева деталь оторвалась от стола, печать отменили на 14-м слое. Справа готовая башенка из 60 слоёв. Вверху показаны увеличенные фрагменты, внизу — полные кадры."></a>
+        </article>'''
         extras+='<article class="card section"><h2>Комментарий к задаче на уроке</h2>'+code('Пользователю нужно …\nДля этого понадобятся данные …\nВ мастерской я проверю …','comment')+'<p class="small muted">Добавь ответы на вопросы своей задачи и пример из схемы. Используй вымышленные данные. Не указывайте личные данные и адреса сети.</p></article>'
     elif n==2:
         downloads=[('orders.pdf' if key=='makerspace' else 'visibility.pdf','Рабочий лист • PDF'),('observation-template.md','Запись наблюдения')]
@@ -48,6 +56,8 @@ def exercise(key, p, item, last):
         downloads=[('lesson01-issues.md','Условия трёх задач')]
         extras=f'<article class="card section"><h2>Пример на {p["language"]}</h2>{code(p["example"],f"example-{n}")}<a href="{p["repository"]}#readme" target="_blank" rel="noopener">Установка и запуск на своей ОС</a></article>'
     links=''.join(f'<a class="btn" href="files/{file}" download>{e(label)}</a>' for file,label in downloads)
+    if n==1:
+        links+='<a class="btn" href="#lessons/1/comparison">Сравнение печатей ↓</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=''
     for i,(label,desc) in enumerate(item['roles'],1):
@@ -133,7 +143,7 @@ def build(key,p,destination=None,*,preview=False):
     last=len(items)
     current=items[-1]
     worksheet='orders.pdf' if key=='makerspace' else 'visibility.pdf'
-    files=['start.pdf','FullHeat.postman_collection.json']
+    files=['start.pdf','FullHeat.postman_collection.json','fullheat-comparison.png']
     if last>=2: files.append(worksheet)
     for old in (out/'files').glob('lesson[0-9][0-9]-plan.md'):
         if int(old.name[6:8])>last: old.unlink()

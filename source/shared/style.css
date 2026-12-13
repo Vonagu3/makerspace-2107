@@ -29,6 +29,10 @@ h2.section{margin-bottom:16px}
 .api-case tbody tr:last-child{background:var(--soft)}
 .api-case tbody tr:last-child :is(td:first-child,td:last-child){color:var(--accent);font-weight:700}
 .api-case li+li{margin-top:8px}
+.comparison .section-title{flex-wrap:wrap;gap:12px}
+.comparison-photo{display:block;max-width:831px;margin:18px auto 0;border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in}
+.comparison-photo img{display:block;width:100%;height:auto}
+@media print{.comparison-photo{max-width:155mm}.comparison p{display:none}}
 @media screen and (max-width:920px){
   .api-case thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .api-case table,.api-case tbody,.api-case tr{display:block}

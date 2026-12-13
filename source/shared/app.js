@@ -37,6 +37,11 @@
     if (anchor) document.getElementById(anchor)?.scrollIntoView(); else window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', navigate); navigate();
+  // При открытии HTML с диска Chrome показывает соседний PNG вместо скачивания.
+  if (location.protocol === 'file:') {
+    const photo = document.querySelector('#l1-comparison a[download]');
+    if (photo) { photo.removeAttribute('download'); photo.textContent = 'Открыть PNG ↗'; }
+  }
   const checks = [...document.querySelectorAll('input[data-check]')];
   let stored = read('checks', {});
   if (!stored || typeof stored !== 'object' || Array.isArray(stored)) stored = {};
