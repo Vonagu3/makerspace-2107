@@ -18,7 +18,12 @@
     const [pageName, sub, target] = location.hash.slice(1).split('/');
     const numbers = [...document.querySelectorAll('[data-lesson]')].map(el => el.dataset.lesson);
     const number = numbers.includes(sub) ? sub : numbers[numbers.length - 1];
-    const slot = /^\d+$/.test(sub) ? target : sub;
+    let slot = /^\d+$/.test(sub) ? target : sub;
+    // Старые ссылки из личных задач первого занятия ведут к общей схеме.
+    if (pageName === 'lessons' && sub === '1' && /^task-[1-3]$/.test(slot)) {
+      slot = 'schema';
+      history.replaceState(null, '', '#lessons/1/schema');
+    }
     if (pageName === 'lessons' && /^\d+$/.test(sub) && !numbers.includes(sub)) {
       history.replaceState(null, '', '#lessons/' + number);
     }
