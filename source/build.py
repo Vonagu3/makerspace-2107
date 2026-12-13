@@ -22,9 +22,9 @@ ICONS = [
 def ul(items):
     return '<ul>' + ''.join('<li>'+e(x)+'</li>' for x in items) + '</ul>'
 
-def table(headers, rows, timing=False):
+def table(headers, rows):
     head=''.join('<th scope="col">'+e(x)+'</th>' for x in headers)
-    body=''.join('<tr>'+''.join(f'<td class="{"time" if timing and i==0 else ""}">{e(x)}</td>' for i,x in enumerate(row))+'</tr>' for row in rows)
+    body=''.join('<tr>'+''.join(f'<td data-label="{e(label)}">{e(x)}</td>' for label,x in zip(headers,row))+'</tr>' for row in rows)
     return f'<div class="tablewrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 def code(text, ident):
@@ -39,8 +39,8 @@ def exercise(key, p, item, last):
     downloads=[]
     if n==1:
         downloads=[('start.pdf','Практика • PDF'),('FullHeat.postman_collection.json','Примеры Postman')]
-        for title,cols,rows,query,question in CASES:
-            extras+=f'<article class="card section"><h2>{e(title)}</h2><p><code>{e(query)}</code></p>{table(cols,rows)}<p class="section">{e(question)}</p></article>'
+        for title,cols,rows,query,intro,questions in CASES:
+            extras+=f'<article class="card section api-case"><h2>{e(title)}</h2><p><code>{e(query)}</code></p><p>{e(intro)}</p>{table(cols,rows)}{ul(questions)}</article>'
         extras+='<article class="card section"><h2>Комментарий к задаче на уроке</h2>'+code('Пользователю нужно …\nДля этого понадобятся данные …\nВ мастерской я проверю …','comment')+'<p class="small muted">Добавь ответы на вопросы своей задачи и пример из схемы. Используй вымышленные данные. Не указывайте личные данные и адреса сети.</p></article>'
     elif n==2:
         downloads=[('orders.pdf' if key=='makerspace' else 'visibility.pdf','Рабочий лист • PDF'),('observation-template.md','Запись наблюдения')]
@@ -83,8 +83,9 @@ def lesson_md(key, p, item):
     lines=[f"# {p['short']} · {n:02} · {item['title']}",f"{item['mode']} · 90 минут",item['goal'],item['theory'],'## Практика']
     lines.extend(f'{i}. {s}' for i,s in enumerate(item['steps'],1))
     if n==1:
-        for title,cols,rows,query,question in CASES:
-            lines.extend(['### '+title,query,'\n'.join(' | '.join(row) for row in [cols,*rows]),question])
+        for title,cols,rows,query,intro,questions in CASES:
+            grid='\n'.join('| '+' | '.join(row)+' |' for row in [cols,['---']*len(cols),*rows])
+            lines.extend(['### '+title,query,intro,grid,*questions])
         lines.append('Комментарий к задаче — «Пользователю нужно … Для этого нужны данные … В мастерской я проверю …»')
     if n in [3,4]: lines.extend([p['repository']+'#readme','```\n'+p['example']+'\n```'])
     for i,(title,desc) in enumerate(item['roles'],1):
