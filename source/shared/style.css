@@ -29,6 +29,11 @@ h2.section{margin-bottom:16px}
 .api-case tbody tr:last-child{background:var(--soft)}
 .api-case tbody tr:last-child :is(td:first-child,td:last-child){color:var(--accent);font-weight:700}
 .api-case li+li{margin-top:8px}
+.lesson-video{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.lesson-video>div{flex:1 1 350px;min-width:0}
+.lesson-video p{margin:4px 0 0;color:var(--muted)}
+.lesson-video .btn{text-align:center}
+@media print{.lesson-video{display:block;break-inside:avoid}.lesson-video .btn{display:block;padding:0;text-align:left;background:none;border:none;color:inherit}.lesson-video .btn::after{content:" " attr(href)}}
 .comparison .section-title{flex-wrap:wrap;gap:12px}
 .comparison-photo{display:block;max-width:831px;margin:18px auto 0;border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in}
 .comparison-photo img{display:block;width:100%;height:auto}

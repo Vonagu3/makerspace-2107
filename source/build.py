@@ -8,6 +8,8 @@ from pprint import pformat
 from curriculum import CASES, PROJECTS, program, released
 
 ROOT = Path(__file__).resolve().parent
+PRINT_VIDEO='https://disk.yandex.ru/i/NZQdzW-Bkz8RmA'
+VIDEO_TIMES='Сравни три снимка из таблицы с видео. Примерные отметки времени — 05:38, 07:39 и 11:40.'
 NAV = [('overview','Обзор'),('lessons','Занятия'),('project','О проекте'),('architecture','Данные и API'),('team','Команда и Git'),('research','Исследование')]
 ICONS = [
  '<path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/>',
@@ -40,7 +42,13 @@ def exercise(key, p, item, last):
     if n==1:
         downloads=[('start.pdf','Практика • PDF'),('FullHeat.postman_collection.json','Примеры Postman')]
         for title,cols,rows,query,intro,questions in CASES:
-            extras+=f'<article class="card section api-case"><h2>{e(title)}</h2><p><code>{e(query)}</code></p><p>{e(intro)}</p>{table(cols,rows)}{ul(questions)}</article>'
+            video=''
+            if query=='GET /printer/objects/query?print_stats':
+                video=f'''<div class="lesson-video" id="l1-video">
+                <div><strong>Печать 0000CB · 12&nbsp;мин&nbsp;19&nbsp;с</strong>
+                <p class="small">{e(VIDEO_TIMES)}</p></div>
+                <a class="btn primary" href="{PRINT_VIDEO}" target="_blank" rel="noopener noreferrer">Смотреть на Яндекс Диске ↗</a></div>'''
+            extras+=f'<article class="card section api-case"><h2>{e(title)}</h2><p><code>{e(query)}</code></p><p>{e(intro)}</p>{table(cols,rows)}{video}{ul(questions)}</article>'
         extras+='''<article class="card section comparison" id="l1-comparison">
         <div class="section-title"><h2>Сравнение печатей на FullHeat2</h2>
         <a class="btn" href="files/fullheat-comparison.png" target="_blank" rel="noopener" download="Сравнение.png">Скачать PNG</a></div>
@@ -57,6 +65,7 @@ def exercise(key, p, item, last):
         extras=f'<article class="card section"><h2>Пример на {p["language"]}</h2>{code(p["example"],f"example-{n}")}<a href="{p["repository"]}#readme" target="_blank" rel="noopener">Установка и запуск на своей ОС</a></article>'
     links=''.join(f'<a class="btn" href="files/{file}" download>{e(label)}</a>' for file,label in downloads)
     if n==1:
+        links+=f'<a class="btn" href="{PRINT_VIDEO}" target="_blank" rel="noopener noreferrer">Видео печати ↗</a>'
         links+='<a class="btn" href="#lessons/1/comparison">Сравнение печатей ↓</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=''
@@ -95,7 +104,10 @@ def lesson_md(key, p, item):
     if n==1:
         for title,cols,rows,query,intro,questions in CASES:
             grid='\n'.join('| '+' | '.join(row)+' |' for row in [cols,['---']*len(cols),*rows])
-            lines.extend(['### '+title,query,intro,grid,*questions])
+            lines.extend(['### '+title,query,intro,grid])
+            if query=='GET /printer/objects/query?print_stats':
+                lines.append(f'[Видео печати 0000CB на Яндекс Диске · 12 мин 19 с]({PRINT_VIDEO})\n\n{VIDEO_TIMES}')
+            lines.extend(questions)
         lines.append('Комментарий к задаче — «Пользователю нужно … Для этого нужны данные … В мастерской я проверю …»')
     if n in [3,4]: lines.extend([p['repository']+'#readme','```\n'+p['example']+'\n```'])
     for i,(title,desc) in enumerate(item['roles'],1):
