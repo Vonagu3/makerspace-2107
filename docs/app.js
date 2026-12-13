@@ -16,8 +16,12 @@
   const pages = [...document.querySelectorAll('.page')];
   function navigate() {
     const [pageName, sub, target] = location.hash.slice(1).split('/');
-    const number = /^[1-6]$/.test(sub) ? sub : '1';
-    const slot = /^[1-6]$/.test(sub) ? target : sub;
+    const numbers = [...document.querySelectorAll('[data-lesson]')].map(el => el.dataset.lesson);
+    const number = numbers.includes(sub) ? sub : numbers[numbers.length - 1];
+    const slot = /^\d+$/.test(sub) ? target : sub;
+    if (pageName === 'lessons' && /^\d+$/.test(sub) && !numbers.includes(sub)) {
+      history.replaceState(null, '', '#lessons/' + number);
+    }
     const anchor = pageName === 'lessons' && slot ? 'l' + number + '-' + slot : slot;
     document.querySelectorAll('[data-lesson]').forEach(p => { p.hidden = p.dataset.lesson !== number; });
     document.querySelectorAll('[data-tab]').forEach(a => {
