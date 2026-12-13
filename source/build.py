@@ -8,8 +8,8 @@ from pprint import pformat
 from curriculum import CASES, PROJECTS, program, released
 
 ROOT = Path(__file__).resolve().parent
-PRINT_VIDEO='https://disk.yandex.ru/i/NZQdzW-Bkz8RmA'
-VIDEO_TIMES='Сравни три снимка из таблицы с видео. Примерные отметки времени — 05:38, 07:39 и 11:40.'
+PRINT_VIDEO='https://disk.yandex.ru/i/zz37a-uuW8sNZA'
+VIDEO_TIMES='Запись без звука. Сравни три снимка из таблицы с видео. Примерные отметки времени — 05:38, 07:39 и 11:40.'
 NAV = [('overview','Обзор'),('lessons','Занятия'),('project','О проекте'),('architecture','Данные и API'),('team','Команда и Git'),('research','Исследование')]
 ICONS = [
  '<path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/>',
