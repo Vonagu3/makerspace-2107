@@ -67,7 +67,14 @@ def exercise(key, p, item, last):
              alt="Слева деталь оторвалась от стола, печать отменили на 14-м слое. Справа готовая башенка из 60 слоёв. Вверху показаны увеличенные фрагменты, внизу — полные кадры."></a>
         </article>'''
     elif n==2:
-        downloads=[('orders.pdf' if key=='makerspace' else 'visibility.pdf','Рабочий лист • PDF'),('observation-template.md','Запись наблюдения')]
+        downloads=[('orders.pdf' if key=='makerspace' else 'visibility.pdf','Рабочий лист • PDF')]
+        extras=f'''<article class="card section" id="l2-draft">
+        <h2>{e(item['draft_title'])}</h2><p>{e(item['draft_hint'])}</p>
+        <div class="field"><label for="draft-2">Черновик для чата</label>
+        <textarea id="draft-2" rows="8" data-draft="lesson2">{e(item['draft'])}</textarea></div>
+        <div class="actions no-print"><button class="btn primary" data-copy="draft-2">Скопировать ответ</button></div>
+        <p class="small muted" id="draft-status" role="status">Черновик остаётся в этом браузере. Вставь ответ в чат и отправь его сам.</p>
+        <a href="{p['repository']}#readme" target="_blank" rel="noopener">Как запустить приложение к следующему уроку ↗</a></article>'''
     elif n in (3,4):
         downloads=[('lesson01-issues.md','Условия трёх задач')]
         extras=f'<article class="card section"><h2>Пример на {p["language"]}</h2>{code(p["example"],f"example-{n}")}<a href="{p["repository"]}#readme" target="_blank" rel="noopener">Установка и запуск на своей ОС</a></article>'
@@ -76,6 +83,8 @@ def exercise(key, p, item, last):
         links+='<a class="btn" href="#lessons/1/schema">Командное ДЗ ↓</a>'
         links+=f'<a class="btn" href="{PRINT_VIDEO}" target="_blank" rel="noopener noreferrer">Видео печати ↗</a>'
         links+='<a class="btn" href="#lessons/1/comparison">Сравнение печатей ↓</a>'
+    elif n==2:
+        links+=f'<a class="btn primary" href="#lessons/2/draft">К черновику ↓</a><a class="btn" href="{p["repository"]}/issues/{item["team_issue"]}" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=''
     for i,(label,desc) in enumerate(item['roles'],1):
@@ -116,6 +125,10 @@ def lesson_md(key, p, item):
             if query=='GET /printer/objects/query?print_stats':
                 lines.append(f'[Видео печати 0000CB на Яндекс Диске · 12 мин 19 с]({PRINT_VIDEO})\n\n{VIDEO_TIMES}')
             lines.extend(questions)
+    if n==2:
+        lines.extend([f"[Схема БД № 10]({p['repository']}/issues/{item['team_issue']})",
+                      '## '+item['draft_title'],item['draft_hint'],'```\n'+item['draft']+'\n```',
+                      f"[Запуск приложения]({p['repository']}#readme)"])
     if n in [3,4]: lines.extend([p['repository']+'#readme','```\n'+p['example']+'\n```'])
     for i,(title,desc) in enumerate(item['roles'],1):
         lines.extend([f'### Участник {i} · {title}',desc])

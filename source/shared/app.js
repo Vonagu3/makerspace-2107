@@ -64,10 +64,26 @@
       progress();
     });
   }); progress();
+  document.querySelectorAll('textarea[data-draft]').forEach(input => {
+    const key = 'draft:' + input.dataset.draft;
+    const saved = read(key, null);
+    if (typeof saved === 'string') input.value = saved;
+    const hint = document.getElementById('draft-status'), normal = hint.textContent;
+    input.addEventListener('input', () => {
+      hint.textContent = write(key, input.value) ? normal : 'Браузер не сохранил черновик. Скопируй ответ до закрытия страницы.';
+    });
+  });
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
     const target = document.getElementById(b.dataset.copy);
-    try { await navigator.clipboard.writeText(target.textContent.trim()); notify('Текст скопирован'); }
-    catch { const range = document.createRange(); range.selectNodeContents(target); const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range); notify('Текст выделен. Скопируйте его сочетанием клавиш.'); }
+    const draft = target instanceof HTMLTextAreaElement;
+    const text = (draft ? target.value : target.textContent).trim();
+    if (!text) { notify('Сначала введи ответ.'); return; }
+    try { await navigator.clipboard.writeText(text); notify(draft ? 'Ответ скопирован. Вставь его в чат.' : 'Текст скопирован'); }
+    catch {
+      if (draft) { target.focus(); target.select(); }
+      else { const range = document.createRange(); range.selectNodeContents(target); const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range); }
+      notify('Текст выделен. Скопируйте его сочетанием клавиш.');
+    }
   }));
   document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));
   const download = (name, body, type) => { const url = URL.createObjectURL(new Blob([body], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
