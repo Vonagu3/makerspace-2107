@@ -1,0 +1,54 @@
+<div id="sql-lab">
+  <p>Здесь своя копия SQLite. Работай прямо на странице, даже если приложение не запустилось. Изменения видны только в этой вкладке до перезагрузки.</p>
+  <h3>1. Найди заявку и измени количество</h3>
+  <p>Нажми «Выполнить» и сверь <code>quantity</code> с карточкой. Выбери «Поставить 5», прочитай запрос и выполни его. Что изменилось в JSON? Затем нажми «Вернуть 2» → «Выполнить».</p>
+  <div class="lab-work">
+    <div class="lab-edit">
+      <label class="lab-head" for="lab-query">Редактор SQL</label>
+      <div id="lab-examples" class="actions" aria-label="Примеры SQL"></div>
+      <textarea id="lab-query" rows="4" maxlength="8000" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Редактор SQL">SELECT * FROM requests WHERE id = 27;</textarea>
+      <div class="actions">
+        <button id="lab-run" class="btn primary" aria-keyshortcuts="Control+Enter Meta+Enter">Выполнить</button>
+        <button id="lab-reset" class="btn" title="Восстановить начальные данные и очистить ответы тренажёра">Сбросить тренажёр</button>
+      </div>
+      <p id="lab-message" role="status"></p>
+    </div>
+    <div class="lab-preview">
+      <label class="lab-head" for="lab-choice">Карточка заявки</label>
+      <select id="lab-choice"></select>
+      <div class="lab-ticket" aria-live="polite">
+        <span id="lab-name"></span>
+        <strong id="lab-qty"></strong>
+        <span id="lab-state"></span>
+      </div>
+      <details class="lab-json" open><summary>JSON заявки</summary><pre id="lab-json"></pre></details>
+    </div>
+  </div>
+  <div class="lab-table" tabindex="0" role="region" aria-label="Результат SQL" hidden>
+    <table aria-label="Результат запроса"><thead></thead><tbody></tbody></table>
+  </div>
+  <details class="lab-reference">
+    <summary>Таблицы и правила запросов</summary>
+    <div>
+      <p><code>requests</code> — заявки. Поля <code>id, part_name, quantity, material_id, status</code>.</p>
+      <p><code>print_attempts</code> — запуски. Поля <code>id, request_id, printer_id, job_id, status</code>. Номера запусков в тренажёре условные.</p>
+      <p><code>materials</code> — материалы (<code>id, name</code>). <code>printers</code> — принтеры (<code>id, code</code>).</p>
+      <p>Попробуй SELECT, JOIN, COUNT и GROUP BY. В результате видно до 100 строк. UPDATE меняет одно поле заявки по <code>WHERE id = …</code>. Для чисел используй целые значения больше нуля. Для текста — одинарные кавычки.</p>
+    </div>
+  </details>
+  <h3>2. Составь подписи для очереди</h3>
+  <p>По очереди открой № 27 и № 29 в карточке. Впиши название и количество в формате «Название · 3 шт.» и выбери перевод статуса. Проверка учитывает твои изменения в базе.</p>
+  <form id="lab-answers" autocomplete="off">
+    <div class="lab-pair"></div>
+    <div class="lab-extra">
+      <label for="lab-count">Дополнительно · сколько заявок имеют статус <code>queued</code>?</label>
+      <input id="lab-count" inputmode="numeric" placeholder="Число" maxlength="4">
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="submit">Проверить</button>
+      <button type="button" class="btn" data-copy="lab-report" hidden>Скопировать результат</button>
+      <span id="lab-score" role="status"></span>
+    </div>
+    <p id="lab-report" hidden></p>
+  </form>
+</div>

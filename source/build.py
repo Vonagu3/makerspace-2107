@@ -40,14 +40,25 @@ def checks(items, group):
         return "lesson1-team-schema" if group=="lesson1" and i==3 else f"{group}-{i}"
     return '<div class="checks">'+''.join(f'<label class="check"><input type="checkbox" data-group="{group}" data-check="{check_id(i)}"><span>{e(t)}</span></label>' for i,t in enumerate(items))+'</div>'
 
+LAB = ROOT/'shared'/'lab'
+LAB_FILES = ('lab.css', 'lab.js', 'view.html', 'worker.js', 'seed.sql',
+             'sql-wasm-inline.js', 'LICENSE-sql.js.txt')
+
+def engine_script():
+    # sql.js 1.17.0, сборка SQLite со встроенным WASM для GitHub Pages и предпросмотра с диска.
+    schema, attempts = (LAB/'seed.sql').read_text().split('-- Строки requests передаёт тренажёр.')
+    script = (LAB/'sql-wasm-inline.js').read_text()
+    script += '\n;const schema = '+json.dumps(schema)+', attempts = '+json.dumps(attempts)+';\n'
+    script += (LAB/'worker.js').read_text()
+    return ('/* sql.js 1.17.0\n'+(LAB/'LICENSE-sql.js.txt').read_text()+'\n*/\n'
+            'window.lessonWorkerSource = '+json.dumps(script,ensure_ascii=False)+';\n')
+
 def coding_lab(key,p,item):
     repo=p["repository"]
     query=code(item['sample_sql'],'sql-2')
     if key=='makerspace':
-        options=''.join(f'<option value="{row[0]}">№ {row[0]} · {e(row[1])}</option>' for row in item['sample_rows'])
-        examples=''.join(f'<pre data-record="{row[0]}" hidden><code>{e(json.dumps(dict(zip(["id","part_name","quantity","material_id","status"],row)),ensure_ascii=False,indent=2))}</code></pre>' for row in item['sample_rows'])
-        lab=f'''<p>Выбери заявку. Сравни количество деталей и статус у № 27 и № 29. Как подписать каждую строку? Это снимок учебной базы.</p>
-        <label>Заявка <select id="lab-choice">{options}</select></label>{examples}'''
+        rows=json.dumps(item['sample_rows'],ensure_ascii=False).replace('<','\\u003c')
+        lab=f'<script type="application/json" id="lab-data">{rows}</script>'+(LAB/'view.html').read_text()
         detail=f'''<p>Открой в приложении «Очередь» → «Все» и выбери № 27 «Башенка». Это номер заявки на печать. Оставь окно открытым.</p>
         <h3>1. Получи ответ в Postman</h3>
         <p>Импортируй <a href="{repo}/raw/refs/heads/main/lesson/Makerspace.postman_collection.json">коллекцию для Postman ↓</a> из папки <code>lesson</code>. Выбери «Две башенки» и нажми <strong>Send</strong>. Найди в JSON объект с <code>"id": 27</code>.</p>
@@ -61,7 +72,7 @@ def coding_lab(key,p,item):
         <li>Снова нажми <strong>Send</strong> в Postman. Проверь <code>"quantity": 5</code>. Вернись в «Очередь» и найди «5 шт.» в карточке № 27. Кнопка «Обновить» загрузит данные ещё раз.</li>
         <li>В песочнице нажми <strong>Вернуть 2 → Выполнить</strong> и повтори Send. Затем открой «Запуски № 27» и нажми «Выполнить». Чем отличаются результаты двух запусков?</li>
         </ol>
-        <p>Изменения сохраняются в SQLite на твоём компьютере. Пример в браузере ниже показывает исходные данные и не меняется.</p>'''
+        <p>Эти шаги относятся к приложению на компьютере. Можно также <a href="#lessons/2/lab">открыть тренажёр в браузере</a>. У него отдельная учебная база, изменения из неё в Postman не попадают.</p>'''
     else:
         samples=[('A01',175),('B10',475),('C10',640)]
         options=''.join(f'<option>{name}</option>' for name,_ in samples)
@@ -129,7 +140,8 @@ def exercise(key, p, item, last):
         links+=f'<a class="btn" href="{PRINT_VIDEO}" target="_blank" rel="noopener noreferrer">Видео печати ↗</a>'
         links+='<a class="btn" href="#lessons/1/comparison">Сравнение печатей ↓</a>'
     elif n==2:
-        links+=f'<a class="btn primary" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="#lessons/2/lab">Пример в браузере ↓</a><a class="btn" href="#lessons/2/draft">Черновик ↓</a><a class="btn" href="{p["repository"]}/issues/{item["team_issue"]}" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'
+        lab_link='Практика в браузере' if key=='makerspace' else 'Пример в браузере'
+        links+=f'<a class="btn primary" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="#lessons/2/lab">{lab_link} ↓</a><a class="btn" href="#lessons/2/draft">Черновик ↓</a><a class="btn" href="{p["repository"]}/issues/{item["team_issue"]}" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=''
     for i,(label,desc) in enumerate(item['roles'],1):
@@ -172,6 +184,9 @@ def lesson_md(key, p, item):
             lines.extend(questions)
     if n==2:
         lines.extend(['## Запуск',item['clone'],'Windows · PowerShell',WIN,'macOS / Linux',UNIX,'## SQL',item['sample_sql']])
+        if key=='makerspace':
+            lines.extend([f"[Практика в браузере]({p['url']}#lessons/2/lab)",
+                'Выполни запрос, измени количество у № 27 с 2 на 5 и верни 2. Сравни JSON с карточкой. Составь подписи для № 27 и № 29, выбери статусы и нажми «Проверить». Дополнительно посчитай заявки со статусом queued. У тренажёра отдельная база до перезагрузки страницы.'])
         lines.extend([f"[Схема БД № 10]({p['repository']}/issues/{item['team_issue']})",
                       '## '+item['draft_title'],item['draft_hint'],'```\n'+item['draft']+'\n```',
                       f"[Запуск приложения]({p['repository']}#readme)"])
@@ -211,10 +226,21 @@ def build(key,p,destination=None,*,preview=False):
     out=project_dir/'docs'; (out/'files').mkdir(parents=True,exist_ok=True)
     (out/'.nojekyll').write_text('')
     for f in ('style.css','app.js'): shutil.copyfile(ROOT/'shared'/f,out/f)
-    style_version=sha256((out/'style.css').read_bytes()).hexdigest()[:12]
-    app_version=sha256((out/'app.js').read_bytes()).hexdigest()[:12]
     items=program(key) if preview else program(key)[:released()]
     last=len(items)
+    with_lab=key=='makerspace' and last>=2
+    if with_lab:
+        engine=out/'sqlite.js'
+        engine.write_text(engine_script())
+        version=sha256(engine.read_bytes()).hexdigest()[:12]
+        with (out/'app.js').open('a') as app:
+            app.write('\n'+(LAB/'lab.js').read_text().replace('sqlite.js?v=BUILD_HASH','sqlite.js?v='+version))
+        with (out/'style.css').open('a') as css:
+            css.write('\n'+(LAB/'lab.css').read_text())
+    else:
+        (out/'sqlite.js').unlink(missing_ok=True)
+    style_version=sha256((out/'style.css').read_bytes()).hexdigest()[:12]
+    app_version=sha256((out/'app.js').read_bytes()).hexdigest()[:12]
     current=items[-1]
     worksheet='orders.pdf' if key=='makerspace' else 'visibility.pdf'
     files=['start.pdf','FullHeat.postman_collection.json','fullheat-comparison.png']
@@ -302,6 +328,13 @@ printf '%s\\n' 'Изменения отправлены. Статус публи
             for name in [worksheet,'A01.png','B10.png','C10.png']:
                 (source/'materials'/name).unlink(missing_ok=True)
         for name in ('style.css','app.js'): shutil.copyfile(ROOT/'shared'/name,source/'shared'/name)
+        if with_lab:
+            (source/'shared'/'lab').mkdir(exist_ok=True)
+            for name in LAB_FILES:
+                shutil.copyfile(LAB/name,source/'shared'/'lab'/name)
+        elif (source/'shared'/'lab').exists():
+            for name in LAB_FILES:
+                (source/'shared'/'lab'/name).unlink(missing_ok=True)
         (source/'materials').mkdir(exist_ok=True)
         for name in files: shutil.copyfile(ROOT/'materials'/name,source/'materials'/name)
     print(key+': '+str(out/'index.html'))
