@@ -42,20 +42,33 @@ def checks(items, group):
 
 def coding_lab(key,p,item):
     repo=p["repository"]
+    query=code(item['sample_sql'],'sql-2')
     if key=='makerspace':
         options=''.join(f'<option value="{row[0]}">№ {row[0]} · {e(row[1])}</option>' for row in item['sample_rows'])
         examples=''.join(f'<pre data-record="{row[0]}" hidden><code>{e(json.dumps(dict(zip(["id","part_name","quantity","material_id","status"],row)),ensure_ascii=False,indent=2))}</code></pre>' for row in item['sample_rows'])
         lab=f'''<p>Выбери заявку. Сравни количество деталей и статус у № 27 и № 29. Как подписать каждую строку? Это снимок учебной базы.</p>
         <label>Заявка <select id="lab-choice">{options}</select></label>{examples}'''
-        detail=f'''<p>Оставь окно открытым. В Postman импортируй коллекцию, выбери «Две башенки» и нажми Send. Сравни ответ с SQL. После изменения данных нажми «Обновить» в приложении.</p>
-        <a href="{repo}/raw/refs/heads/main/lesson/Makerspace.postman_collection.json">Коллекция для Postman ↓</a>'''
+        detail=f'''<p>Открой в приложении «Очередь» → «Все» и выбери № 27 «Башенка». Это номер заявки на печать. Оставь окно открытым.</p>
+        <h3>1. Получи ответ в Postman</h3>
+        <p>Импортируй <a href="{repo}/raw/refs/heads/main/lesson/Makerspace.postman_collection.json">коллекцию для Postman ↓</a> из папки <code>lesson</code>. Выбери «Две башенки» и нажми <strong>Send</strong>. Найди в JSON объект с <code>"id": 27</code>.</p>
+        <h3>2. Найди ту же строку через SQL</h3>
+        <p>В приложении выбери <strong>SQL-песочница → Заявка № 27 → Выполнить</strong>. Запрос уже в редакторе. Можно вставить свой запрос и выполнить его отдельно.</p>
+        {query}
+        <p>Имена столбцов совпадают с ключами в JSON. В исходной базе в столбце <code>quantity</code> стоит <strong>2</strong>, в Postman видно <code>"quantity": 2</code>, а внизу карточки заявки — «2 шт.». Сверь также <code>part_name</code> и <code>status</code>.</p>
+        <h3>3. Проверь, что данные общие</h3>
+        <ol>
+        <li>В песочнице нажми <strong>Поставить 5 → Выполнить</strong>. Посмотри, какую заявку выбирает <code>WHERE id = 27</code> в запросе <code>UPDATE</code>.</li>
+        <li>Снова нажми <strong>Send</strong> в Postman. Проверь <code>"quantity": 5</code>. Вернись в «Очередь» и найди «5 шт.» в карточке № 27. Кнопка «Обновить» загрузит данные ещё раз.</li>
+        <li>В песочнице нажми <strong>Вернуть 2 → Выполнить</strong> и повтори Send. Затем открой «Запуски № 27» и нажми «Выполнить». Чем отличаются результаты двух запусков?</li>
+        </ol>
+        <p>Изменения сохраняются в SQLite на твоём компьютере. Пример в браузере ниже показывает исходные данные и не меняется.</p>'''
     else:
         samples=[('A01',175),('B10',475),('C10',640)]
         options=''.join(f'<option>{name}</option>' for name,_ in samples)
         examples=''.join(f'<figure data-record="{name}" hidden><img src="files/{name}.png" width="252" height="448" alt="Архивный кадр {name}" loading="lazy"><figcaption>Сеанс {name[0]} · кадр {int(name[1:])} из 10 · ≈ {sec} с</figcaption></figure>' for name,sec in samples)
         lab=f'''<p>Сравни три кадра одной архивной печати. Выбери метку и запиши в черновик, на чём основан вывод. На первом и последнем кадрах проверь, куда должна вести стрелка.</p>
         <label>Кадр <select id="lab-choice">{options}</select></label>{examples}'''
-        detail='<p>Выбери B10 через список. Три учебных сеанса A, B и C взяты из одной записи FullHeat. Попробуй «Не видно» и открой кадр снова. Путь к файлу SQLite есть в окне. Пять сигналов заданы для упражнения вручную.</p>'
+        detail='<p>Выбери B10 через список. Три учебных сеанса A, B и C взяты из одной записи FullHeat. Попробуй «Не видно» и открой кадр снова. Путь к файлу SQLite есть в окне. Пять сигналов заданы для упражнения вручную.</p>'+query
     return f'''<article class="card section" id="l2-launch"><h2>Клонирование и запуск</h2>
     <p>Открой терминал в папке для проектов. Если репозиторий уже есть, сначала проверь git status. При чистой рабочей копии выполни git switch main и git pull --ff-only.</p>
     {code(item['clone'],'clone-2')}
@@ -63,7 +76,7 @@ def coding_lab(key,p,item):
     <div><h3>macOS или Linux</h3>{code(UNIX,'unix-2')}</div></div>
     <a href="{repo}#readme" target="_blank" rel="noopener">Инструкция в репозитории ↗</a>
     </article>
-    <article class="card section"><h2>Где в базе лежат данные</h2>{detail}{code(item['sample_sql'],'sql-2')}
+    <article class="card section"><h2>Где в базе лежат данные</h2>{detail}
     <a href="{repo}/blob/main/lesson/queries.sql">Все запросы SQL ↗</a></article>
     <article class="card section" id="l2-lab"><h2>Практика в браузере</h2>{lab}</article>
     <article class="card section"><h2>Первая функция · {e(p['language'])}</h2>
