@@ -46,3 +46,9 @@ h2.section{margin-bottom:16px}
   .api-case td::before{content:attr(data-label);font:400 .8rem/1.5 var(--sans);color:var(--muted)}
 }
 @media print{.api-case th,.api-case td{font-size:9pt;padding:6px 4px}.api-case table{break-inside:avoid}}
+
+#l2-lab select{font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--bg);padding:8px;max-width:100%}
+#l2-lab figure{margin:12px 0}
+#l2-lab img{display:block;width:auto;max-width:100%;height:auto;border-radius:10px}
+#l2-lab [hidden]{display:none}
+#l2-launch,#l2-lab,#l2-draft{scroll-margin-top:95px}

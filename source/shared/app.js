@@ -47,6 +47,14 @@
     const photo = document.querySelector('#l1-comparison a[download]');
     if (photo) { photo.removeAttribute('download'); photo.textContent = 'Открыть PNG ↗'; }
   }
+  const lab = document.getElementById('lab-choice');
+  if (lab) {
+    const draw = () => document.querySelectorAll('[data-record]').forEach(node => {
+      node.hidden = node.dataset.record !== lab.value;
+    });
+    lab.addEventListener('change', draw);
+    draw();
+  }
   const checks = [...document.querySelectorAll('input[data-check]')];
   let stored = read('checks', {});
   if (!stored || typeof stored !== 'object' || Array.isArray(stored)) stored = {};
