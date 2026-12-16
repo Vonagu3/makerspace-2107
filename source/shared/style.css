@@ -93,3 +93,42 @@ h2.section{margin-bottom:16px}
 [data-lesson="2"] .task-card{display:flex;flex-direction:column;align-items:flex-start}
 [data-lesson="2"] .task-card>a{margin-top:auto}
 [data-lesson="2"] .task-card>p:last-child{margin:10px 0 0}
+
+#l2-learn{scroll-margin-top:94px}
+.learn [hidden]{display:none!important}
+.learn-tabs{margin:18px 0 24px}
+.learn-tabs .btn[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.learn h3{font-size:1.28rem;margin:10px 0}
+.learn h4{font-size:1.06rem;margin:0 0 6px}
+.learn p{margin:0 0 12px;overflow-wrap:anywhere}
+.learn pre code{white-space:pre;overflow-wrap:normal}
+.learn pre{line-height:1.55;padding:16px;border-left:3px solid var(--accent)}
+.learn-steps{padding-left:22px}
+.learn-steps li::marker{font-weight:bold;color:var(--accent)}
+.learn-trace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0}
+.learn .learn-trace li{background:var(--soft);border-radius:8px;padding:12px;margin:0;display:grid;gap:4px;text-align:center}
+.learn-trace code{background:none;color:var(--accent);font-weight:bold}
+.learn details p{padding:0 16px 4px}
+.learn-quiz{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+.learn-question{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.learn-question code{background:none;padding:0}
+.learn-question .btn{font-family:var(--mono)}
+.learn-question [aria-pressed=true]{border:1px solid currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.learn-question[data-result="1"] [aria-pressed=true],.learn-question[data-result="1"] .learn-hint{color:var(--ok)}
+.learn-question[data-result="0"] [aria-pressed=true],.learn-question[data-result="0"] .learn-hint{color:#994318}
+[data-theme=dark] .learn-question[data-result="0"] [aria-pressed=true],[data-theme=dark] .learn-question[data-result="0"] .learn-hint{color:#ffb18e}
+.learn .learn-hint{margin:10px 0 0;font-weight:500}
+.learn .learn-hint:empty{margin:0}
+.learn-score{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.92rem;font-weight:600}
+.learn-apply{background:var(--soft);padding:16px;border-radius:12px;margin-top:18px}
+.learn .btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.task-card .task-actions{display:grid;gap:9px}
+.task-actions .btn{width:100%;padding:9px 10px}
+@media(max-width:600px){
+ .learn pre{font-size:.8125rem;padding:10px}
+ .learn-question{padding:12px}
+ .learn-trace{grid-template-columns:1fr}
+ .learn .learn-trace li{grid-template-columns:1fr 1fr;padding:9px;align-items:center}
+ .learn-tabs .btn,.learn-apply .btn{width:100%}
+}
+@media print{.learn-tabs{display:none}.learn pre,.learn-apply{break-inside:avoid}}

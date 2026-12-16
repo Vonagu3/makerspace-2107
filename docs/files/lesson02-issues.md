@@ -2,6 +2,8 @@
 
 MS-01 · Название детали и количество
 
+[Разбор перед ДЗ · Поля и строки](https://www.irtuganov.pro/makerspace-2107/#lessons/2/learn-11)
+
 Цель: Покажи в одной строке название и количество деталей. Используй поля request.partName и request.quantity. Сначала предскажи результат для двух башенок.
 Файл: PartLabel.kt
 Сигнатура: partLabel(request: Request): String
@@ -23,6 +25,8 @@ MS-01 · Название детали и количество
 
 MS-02 · Подписи статусов
 
+[Разбор перед ДЗ · Выбор через when](https://www.irtuganov.pro/makerspace-2107/#lessons/2/learn-12)
+
 Цель: Напиши выражение when. Обработай queued, printing, completed, cancelled и review. Подумай, кто подтверждает выдачу. Исходный код можно сверить в соседней колонке.
 Файл: StatusText.kt
 Сигнатура: statusText(status: String): String
@@ -43,6 +47,8 @@ queued → «В очереди», printing → «Печатается».
 ---
 
 MS-03 · Сколько заявок ждёт печати
+
+[Разбор перед ДЗ · Списки и count](https://www.irtuganov.pro/makerspace-2107/#lessons/2/learn-13)
 
 Цель: Посчитай только строки со статусом queued. Сравни с фильтром в окне. Запрос GET /rest/v1/requests?status=eq.queued сверим на занятии 03. Подсказка — у списка есть функция count с условием.
 Файл: QueueCount.kt

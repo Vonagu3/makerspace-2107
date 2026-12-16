@@ -161,6 +161,74 @@ def homework_steps(p):
             '## На занятии 03 · работа с базой, практика в браузере и общий разбор PR',
             'Эта часть не входит в домашнее задание. [Открыть практику]('+p['url']+'#lessons/2/lab).']
 
+def primer_inline(text):
+    """Текст учебного примера с короткими вставками кода в обратных кавычках."""
+    parts=text.split(chr(96))
+    if len(parts)%2==0:
+        raise ValueError(text)
+    return ''.join(f'<code>{e(t)}</code>' if i%2 else e(t) for i,t in enumerate(parts))
+
+def primer_section(p):
+    tabs=[]
+    panels=[]
+    for index,t in enumerate(p['tasks']):
+        n=t['number']
+        info=p['primers'][n]
+        tabs.append(f'<a class="btn" data-learn-tab="{n}" href="#lessons/2/learn-{n}">№ {n} · {e(info["topic"])}</a>')
+        steps=''.join(f'<li>{primer_inline(step)}</li>' for step in info['steps'])
+        trace=''
+        if info.get('trace'):
+            cells=''.join(f'<li><code>{e(expr)}</code><span>{e(label)}</span></li>' for expr,label in info['trace'])
+            trace=f'<ol class="learn-trace">{cells}</ol>'
+        quiz=''
+        for i,(expression,answer,reason,errors) in enumerate(info['questions'],1):
+            choices=[(value,hint,False) for value,hint in errors]
+            choices.insert((index+i)%3,(answer,reason,True))
+            options=''.join(f'<button type="button" class="btn" aria-pressed="false" data-answer="{int(correct)}" data-note="{e(note)}">{e(value)}</button>' for value,note,correct in choices)
+            quiz+=f'''<div class="learn-question" role="group" aria-labelledby="predict-{n}-{i}">
+            <p id="predict-{n}-{i}"><strong>{i}.</strong> <code>{e(expression)}</code></p>
+            <div class="actions">{options}</div>
+            <p class="learn-hint" role="status" aria-live="polite"></p></div>'''
+        hidden=' hidden' if index else ''
+        panels.append(f'''<section data-learn-panel="{n}"{hidden} aria-labelledby="learn-title-{n}">
+          <h3 id="learn-title-{n}">{e(info['title'])}</h3>
+          <p>{primer_inline(info['lead'])}</p>
+          <pre tabindex="0" aria-label="Пример к задаче № {n}"><code>{e(info['example'])}</code></pre>
+          <p class="small muted" data-scroll-tip hidden>Проведи по примеру влево, чтобы увидеть конец длинных строк.</p>
+          <ol class="learn-steps">{steps}</ol>{trace}
+          <details><summary>Частая ошибка</summary><p>{primer_inline(info['pitfall'])}</p></details>
+          <div class="learn-quiz no-print">
+            <h4>Что вернёт функция?</h4><p>Выбери результат каждого вызова. Если ошибёшься, прочитай подсказку и попробуй ещё раз.</p>
+            {quiz}
+            <div class="learn-score"><span data-learn-progress>Верно 0 из {len(info['questions'])}</span>
+            <button type="button" class="btn" data-learn-reset>Попробовать заново</button></div>
+          </div>
+          <div class="learn-apply"><h4>Твоя задача · {e(t['issue'])} · {e(t['file'])}</h4>
+          <p>{primer_inline(info['bridge'])}</p>
+          <div class="actions"><a class="btn" href="{p['repository']}/issues/{n}" target="_blank" rel="noopener">Условия № {n} ↗</a>
+          <a class="btn primary" href="#lessons/2/pr-{n}">К ветке и PR для № {n} →</a></div></div>
+        </section>''')
+    return f'''<article class="card section learn" id="l2-learn">
+      <h2>Перед ДЗ · {e(p['language'])} на примере плеера</h2>
+      <p>Выбери номер своей задачи. Прочитай пример и предскажи результат. Всё работает здесь в браузере. Код плеера в проект переносить не нужно.</p>
+      <nav class="actions learn-tabs" aria-label="Разборы по задачам">{''.join(tabs)}</nav>
+      {''.join(panels)}</article>'''
+
+def primer_markdown(p,t):
+    n=t['number']
+    info=p['primers'][n]
+    lang='kotlin' if p['language']=='Kotlin' else 'python'
+    lines=[f"#### [{info['topic']} · разбор и самопроверка]({p['url']}#lessons/2/learn-{n})",
+           info['lead'],f"```{lang}\n{info['example']}\n```",
+           '\n'.join(f'{i}. {step}' for i,step in enumerate(info['steps'],1))]
+    if info.get('trace'):
+        lines.append(' → '.join(f'`{expression}` ({result})' for expression,result in info['trace']))
+    lines.extend(['**Частая ошибка.** '+info['pitfall'],
+                  'Что вернёт функция?\n\n'+'\n'.join(f'- `{q[0]}`' for q in info['questions']),
+                  '**Как применить в своей задаче.** '+info['bridge']])
+    return lines
+
+
 def pr_guide(key,p):
     repo=p['repository']
     tasks=p['tasks']
@@ -182,6 +250,7 @@ def pr_guide(key,p):
             return f'<div data-pr-for="{num}"{hide}>{text}</div>'
         overview+=part(f'''<p><b>{e(title)}</b> · <a href="{repo}/issues/{num}" target="_blank" rel="noopener">Условия № {num} ↗</a></p>
           <p>Ветка <code>{branch}</code> · Файл <a href="{repo}/blob/main/{file}" target="_blank" rel="noopener"><code>{file}</code></a></p>
+          <p><a href="#lessons/2/learn-{num}">Перед кодом · {e(p['primers'][num]['topic'])} и самопроверка →</a></p>
           <details><summary>Что проверить в приложении</summary><div>{ul(t['accept'])}</div></details>''')
         for label,line in [('branch',f'git switch -c {branch}'),('add','git add -- '+file),
                            ('commit',f'git commit -m "{title}"'),('push',f'git push -u origin {branch}'),
@@ -468,13 +537,13 @@ def exercise(key, p, item, last):
         links+=f'<a class="btn" href="{PRINT_VIDEO}" target="_blank" rel="noopener noreferrer">Видео печати ↗</a>'
         links+='<a class="btn" href="#lessons/1/comparison">Сравнение печатей ↓</a>'
     elif n==2:
-        links+=f'''<a class="btn primary" href="#lessons/2/tasks">Домашнее задание ↓</a><a class="btn" href="#lessons/2/pr">Как открыть PR ↓</a><a class="btn" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="{p['repository']}/issues/10" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'''
+        links+=f'''<a class="btn primary" href="#lessons/2/tasks">Домашнее задание ↓</a><a class="btn" href="#lessons/2/learn">Разборы перед ДЗ ↓</a><a class="btn" href="#lessons/2/pr">Как открыть PR ↓</a><a class="btn" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="{p['repository']}/issues/10" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'''
     elif n==3:
         links+='<a class="btn" href="#lessons/2/launch">Запуск</a><a class="btn" href="#lessons/2/pr">Как обновить PR</a><a class="btn" href="#lessons/3/data">Данные</a><a class="btn" href="#lessons/3/lab">Практика в браузере</a><a class="btn" href="#lessons/3/draft">Черновик</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=trail=guide=''
     if n==2:
-        guide=pr_guide(key,p)
+        guide=primer_section(p)+pr_guide(key,p)
         trail=launch_guide(key,p,item)
         if last==2:
             trail+=f'''<details class="section deferred" id="l2-next"><summary>Занятие 03 · данные, практика в браузере и черновик</summary><div>
@@ -490,14 +559,16 @@ def exercise(key, p, item, last):
         gh=ref=''
         if n==2:
             gh=f'<a href="{p["repository"]}/issues/{task["number"]}" target="_blank" rel="noopener">{task["issue"]} · Открыть задачу ↗</a>'
-            gh+=f'<p><a class="btn" href="#lessons/2/pr-{task["number"]}">Команды для № {task["number"]} →</a></p>'
+            topic=p["primers"][task["number"]]["topic"]
+            gh+=f'<p class="task-actions"><a class="btn primary" href="#lessons/2/learn-{task["number"]}">{e(topic)} →</a><a class="btn" href="#lessons/2/pr-{task["number"]}">Команды для № {task["number"]} →</a></p>'
             ref=f'<p><code>{e(task["file"])}</code></p><p><code>{e(task["signature"])}</code></p><p>{e(task["doc_task"])}</p>'
         cards+=f'<article class="card task-card" id="l{n}-task-{i}"><span class="number">Участник {i}</span><h3>{e(label)}</h3><p>{e(desc)}</p>{ref}{gh}</article>'
     if cards:
         head='<h2 class="section">Вклад каждого</h2>'
         if n==2:
             head=f'''<div class="section" id="l2-tasks"><h2>Домашнее задание · Вклад каждого</h2>
-            <p>{e(item['homework'])}</p></div>'''
+            <p>{e(item['homework'])}</p>
+            <p><strong>С чего начать?</strong> Открой разбор в своей карточке. На примере плеера потренируйся читать код, затем переходи к командам Git. Ответы на самопроверку сдавать не нужно.</p></div>'''
         cards=head+f'<div class="grid three">{cards}</div>'
     back=f'<a href="#lessons/{n-1}">← Занятие {n-1:02}</a>' if n>1 else ''
     ahead=f'<a class="btn primary" href="#lessons/{n+1}">Занятие {n+1:02} →</a>' if n<last else ''
@@ -537,7 +608,9 @@ def lesson_md(key, p, item):
         lines.extend(homework_steps(p)[:-2])
         for t in p['tasks']:
             num=t['number']
-            lines.extend([f"### [{t['issue']} · {t['title']}]({p['repository']}/issues/{num})",t['instruction'],
+            lines.extend([f"### [{t['issue']} · {t['title']}]({p['repository']}/issues/{num})",t['instruction']])
+            lines.extend(primer_markdown(p,t))
+            lines.extend(['#### Проверка и отправка',
                           '\n'.join('- [ ] '+x for x in t['accept']),
                           f"Ветка `git switch -c feature/{num}-first`",
                           f"После проверки `git add -- {t['path']}`",
@@ -567,7 +640,8 @@ def lesson_md(key, p, item):
     return '\n\n'.join(lines)+'\n'
 
 def issue_text(p,t):
-    return f"{t['issue']} · {t['title']}\n\nЦель: {t['instruction']}\nФайл: {t['file']}\nСигнатура: {t['signature']}\n\nДокументация: {t['doc']}\n{t['doc_task']}\n\nКритерии готовности:\n"+'\n'.join('- [ ] '+x for x in t['accept'])+'\n\nСдай до занятия 03 отдельным PR в main. Укажи Closes #'+str(t["number"])+', команды и два фактических результата. Пришли ссылку руководителю. Исправляй замечания в той же ветке. Обязательно одобрение @Vonagu3.\n\n[Памятка и команды для задачи]('+p['url']+'#lessons/2/pr-'+str(t['number'])+')\n'
+    primer=f"[Разбор перед ДЗ · {p['primers'][t['number']]['topic']}]({p['url']}#lessons/2/learn-{t['number']})"
+    return f"{t['issue']} · {t['title']}\n\n{primer}\n\nЦель: {t['instruction']}\nФайл: {t['file']}\nСигнатура: {t['signature']}\n\nДокументация: {t['doc']}\n{t['doc_task']}\n\nКритерии готовности:\n"+'\n'.join('- [ ] '+x for x in t['accept'])+'\n\nСдай до занятия 03 отдельным PR в main. Укажи Closes #'+str(t["number"])+', команды и два фактических результата. Пришли ссылку руководителю. Исправляй замечания в той же ветке. Обязательно одобрение @Vonagu3.\n\n[Памятка и команды для задачи]('+p['url']+'#lessons/2/pr-'+str(t['number'])+')\n'
 
 def public_source(source,key,items):
     """В публичный репозиторий попадает только выпущенная часть программы."""
@@ -575,6 +649,7 @@ def public_source(source,key,items):
     if len(items)<2:
         info.pop('example',None)
         info.pop('example_note',None)
+        info.pop('primers',None)
         info['tasks']=[{name:task[name] for name in ('role','issue','doc')} for task in info['tasks']]
     other=info['other']
     meta={key:info,other:{k:PROJECTS[other][k] for k in ('short','url')}}

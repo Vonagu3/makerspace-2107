@@ -54,6 +54,51 @@
       choosePR('start','start',button.dataset.pickStart);
     }));
   }
+  const primer = document.getElementById('l2-learn');
+  function updatePrimerTip() {
+    const example = primer?.querySelector('[data-learn-panel]:not([hidden]) pre');
+    if (example && example.clientWidth) {
+      example.parentElement.querySelector('[data-scroll-tip]').hidden = example.scrollWidth <= example.clientWidth;
+    }
+  }
+  function choosePrimer(number) {
+    if (!primer) return;
+    primer.querySelectorAll('[data-learn-tab]').forEach(tab => {
+      if (tab.dataset.learnTab === number) tab.setAttribute('aria-current', 'true');
+      else tab.removeAttribute('aria-current');
+    });
+    primer.querySelectorAll('[data-learn-panel]').forEach(panel => {
+      panel.hidden = panel.dataset.learnPanel !== number;
+    });
+  }
+  if (primer) {
+    window.addEventListener('resize', updatePrimerTip);
+    const clearQuestion = row => {
+      row.querySelectorAll('[data-answer]').forEach(b => b.setAttribute('aria-pressed','false'));
+      row.querySelector('.learn-hint').textContent = '';
+      delete row.dataset.result;
+    };
+    primer.addEventListener('click', event => {
+      const button = event.target.closest('[data-answer], [data-learn-reset]');
+      if (!button) return;
+      const panel = button.closest('[data-learn-panel]');
+      const rows = [...panel.querySelectorAll('.learn-question')];
+      if (button.hasAttribute('data-learn-reset')) {
+        rows.forEach(clearQuestion);
+        rows[0].querySelector('button').focus();
+      } else {
+        const row = button.closest('.learn-question');
+        clearQuestion(row);
+        button.setAttribute('aria-pressed', 'true');
+        row.dataset.result = button.dataset.answer;
+        const message = button.dataset.answer === '1' ? 'Верно! ' : 'Попробуй ещё. ';
+        row.querySelector('.learn-hint').textContent = message + button.dataset.note;
+      }
+      const done = rows.filter(row => row.dataset.result === '1').length;
+      panel.querySelector('[data-learn-progress]').textContent = 'Верно ' + done + ' из ' + rows.length;
+    });
+  }
+  choosePrimer('11');
   function navigate() {
     const [pageName, sub, target] = location.hash.slice(1).split('/');
     const numbers = [...document.querySelectorAll('[data-lesson]')].map(el => el.dataset.lesson);
@@ -66,6 +111,10 @@
     }
     if (pageName === 'lessons' && /^\d+$/.test(sub) && !numbers.includes(sub)) {
       history.replaceState(null, '', '#lessons/' + number);
+    }
+    if (pageName === 'lessons' && number === '2' && /^learn(?:-1[123])?$/.test(slot)) {
+      choosePrimer(slot.split('-')[1] || '11');
+      slot = 'learn';
     }
     if (pageName === 'lessons' && number === '2' && /^pr-1[123]$/.test(slot)) {
       choosePR('task','for',slot.slice(3));
@@ -90,6 +139,7 @@
       if (a.hash === '#' + page.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.getElementById('breadcrumb').textContent = page.dataset.title;
+    if (pageName === 'lessons' && number === '2') updatePrimerTip();
     if (anchor) document.getElementById(anchor)?.scrollIntoView(); else window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', navigate); navigate();
