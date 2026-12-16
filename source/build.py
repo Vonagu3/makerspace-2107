@@ -53,6 +53,56 @@ def engine_script():
     return ('/* sql.js 1.17.0\n'+(LAB/'LICENSE-sql.js.txt').read_text()+'\n*/\n'
             'window.lessonWorkerSource = '+json.dumps(script,ensure_ascii=False)+';\n')
 
+def frame_practice():
+    cards=[]
+    for name,sec in [('A01',175),('B10',475),('C10',640)]:
+        cards.append(f'''<fieldset class="frame-card" data-frame="{name}">
+          <legend>{name} <span>· ≈ {sec} с</span></legend>
+          <div class="frame-inner"><a class="frame-photo" href="files/{name}.png" target="_blank" rel="noopener" aria-label="Открыть кадр {name} в новой вкладке">
+            <img src="files/{name}.png" width="252" height="448" alt="Архивный кадр {name}" loading="lazy">
+          </a>
+          <div><label for="mark-{name}">Твоя метка</label>
+          <select id="mark-{name}" required><option value="">Выбери метку</option>
+            <option>Норма</option><option>Проблема</option><option>Не видно</option>
+          </select>
+          <label for="why-{name}">Что видно на фото?</label>
+          <textarea id="why-{name}" rows="3" maxlength="240" required placeholder="Объясни свой выбор одним предложением"></textarea></div></div>
+        </fieldset>''')
+    return f'''<div id="frame-practice">
+      <p class="frame-task"><strong>Твоя задача — оценить три кадра печати и предсказать два перехода.</strong>
+      Всё заполни на этой странице и отправь один ответ в чат занятия. Python здесь не нужен.</p>
+      <h3>1. Плотно ли деталь прилегает к столу?</h3>
+      <p>Посмотри, где деталь касается стола. Под каждым фото выбери метку и напиши, что заметил. Нажми на фото, чтобы открыть его крупнее.</p>
+      <ul class="frame-key">
+        <li><b>Норма</b> — основание видно, края прилегают к столу.</li>
+        <li><b>Проблема</b> — виден зазор или приподнятый край.</li>
+        <li><b>Не видно</b> — основание закрыто или размыто, оценить его нельзя.</li>
+      </ul>
+      <p class="small muted">Пример объяснения для метки «Не видно» — «Печатающая головка закрывает нижний край детали».</p>
+      <div class="frame-photos">{''.join(cards)}</div>
+      <h3>2. Какой кадр покажет приложение?</h3>
+      <p>В коде A01 буква A обозначает сеанс, а 01 — номер кадра. В каждом сеансе 10 кадров. Стрелки двигают на один кадр и останавливаются на границе сеанса. Что увидишь после одного нажатия?</p>
+      <div class="frame-edges">
+        <label for="frame-back">На первом кадре A01 нажали «Назад»
+          <select id="frame-back" required><option value="">Какой кадр?</option><option>A00</option><option>A01</option><option>A02</option></select>
+        </label>
+        <label for="frame-next">На последнем кадре B10 нажали «Вперёд»
+          <select id="frame-next" required><option value="">Какой кадр?</option><option>B09</option><option>B10</option><option>B11</option></select>
+        </label>
+      </div>
+      <h3>3. Отправь ответ руководителю</h3>
+      <p id="frame-progress" role="status"></p>
+      <div id="frame-ready" hidden>
+        <label for="frame-answer">Твоё сообщение для чата</label>
+        <textarea id="frame-answer" rows="6" readonly></textarea>
+      </div>
+      <div class="actions no-print">
+        <button class="btn primary" type="button" data-copy="frame-answer" disabled>Скопировать ответ для чата</button>
+      </div>
+      <p class="small muted" id="frame-save">Скопируй готовое сообщение и вставь его в чат занятия. Сайт сам ничего не отправляет.</p>
+      <p><strong>Дальше — работа в Python.</strong> Открой свою задачу в разделе «Вклад каждого». Черновик ниже понадобится после изменения кода.</p>
+    </div>'''
+
 def coding_lab(key,p,item):
     repo=p["repository"]
     query=code(item['sample_sql'],'sql-2')
@@ -74,19 +124,9 @@ def coding_lab(key,p,item):
         </ol>
         <p>Эти шаги относятся к приложению на компьютере. Можно также <a href="#lessons/2/lab">открыть тренажёр в браузере</a>. У него отдельная учебная база, изменения из неё в Postman не попадают.</p>'''
     else:
-        samples=[('A01',175),('B10',475),('C10',640)]
-        options=''.join(f'<option>{name}</option>' for name,_ in samples)
-        examples=''.join(f'<figure data-record="{name}" hidden><img src="files/{name}.png" width="252" height="448" alt="Архивный кадр {name}" loading="lazy"><figcaption>Сеанс {name[0]} · кадр {int(name[1:])} из 10 · ≈ {sec} с</figcaption></figure>' for name,sec in samples)
-        lab=f'''<p>Сравни три кадра одной архивной печати. Выбери метку и запиши в черновик, на чём основан вывод. На первом и последнем кадрах проверь, куда должна вести стрелка.</p>
-        <label>Кадр <select id="lab-choice">{options}</select></label>{examples}'''
-        detail='<p>Выбери B10 через список. Три учебных сеанса A, B и C взяты из одной записи FullHeat. Попробуй «Не видно» и открой кадр снова. Путь к файлу SQLite есть в окне. Пять сигналов заданы для упражнения вручную.</p>'+query
-    return f'''<article class="card section" id="l2-launch"><h2>Клонирование и запуск</h2>
-    <p>Открой терминал в папке для проектов. Если репозиторий уже есть, сначала проверь git status. При чистой рабочей копии выполни git switch main и git pull --ff-only.</p>
-    {code(item['clone'],'clone-2')}
-    <div class="grid equal"><div><h3>Windows · PowerShell</h3>{code(WIN,'win-2')}</div>
-    <div><h3>macOS или Linux</h3>{code(UNIX,'unix-2')}</div></div>
-    <a href="{repo}#readme" target="_blank" rel="noopener">Инструкция в репозитории ↗</a>
-    </article>
+        lab=frame_practice()
+        detail='<p>В приложении на Python выбери B10 из списка, нажми «Не видно» и открой кадр снова. Проверь, сохранилась ли метка. Путь к файлу SQLite есть в окне. Три сеанса A, B и C взяты из одной записи FullHeat. Пять сигналов заданы вручную.</p><p>Если приложение ещё не запустилось, <a href="#lessons/2/lab">перейди к практике в браузере</a>. Ответы на странице хранятся отдельно от базы приложения.</p>'+query
+    return launch_guide(key,p,item)+f'''
     <article class="card section"><h2>Где в базе лежат данные</h2>{detail}
     <a href="{repo}/blob/main/lesson/queries.sql">Все запросы SQL ↗</a></article>
     <article class="card section" id="l2-lab"><h2>Практика в браузере</h2>{lab}</article>
@@ -94,8 +134,154 @@ def coding_lab(key,p,item):
     <p>{e(p['example_note'])}</p>{code(p['example'],'example-2')}
     <p>Выбери одну задачу ниже. Начни с чистой ветки main. Для задачи № 11 используй <code>git switch -c feature/11-first</code>. Для другой задачи подставь её номер. В конце проверь <code>git diff</code> и сделай коммит со своим файлом.</p></article>'''
 
-WIN='.\\run.bat --check\n.\\run.bat'
-UNIX='./run.sh --check\n./run.sh'
+def launch_config(key,p):
+    ms=key=='makerspace'
+    name=p['repository'].rsplit('/',1)[1]
+    marker='gradlew.bat' if ms else 'run.py'
+    unix_marker='gradlew' if ms else 'run.py'
+    return dict(name=name, marker=marker, unix_marker=unix_marker,
+                package='Microsoft.OpenJDK.17' if ms else 'Python.Python.3.12',
+                runtime='JDK 17' if ms else 'Python 3.12 с Tkinter',
+                success='BUILD SUCCESSFUL' if ms else 'OK · Python 3.12 · Tk · SQLite · 30 PNG',
+                win_check=fr'Test-Path -LiteralPath .\run.bat, .\{marker} -PathType Leaf',
+                unix_check='ls ./run.sh ./'+unix_marker)
+
+def launch_guide(key,p,item):
+    cfg=launch_config(key,p)
+    name=cfg['name']
+    def cmd(ident,text):
+        if '\n' in text: raise ValueError('Копируем команды по одной')
+        return (f'<div class="launch-command"><code id="cmd-{ident}">{e(text)}</code>'
+                f'<button type="button" class="btn no-print" data-copy="cmd-{ident}" aria-label="Скопировать команду {e(text)}">Скопировать</button></div>')
+    def os_block(win,unix):
+        return f'<div data-launch-os="win">{win}</div><div data-launch-os="unix" hidden>{unix}</div>'
+    def help_box(title,body):
+        return f'<details><summary>{title}</summary><div>{body}</div></details>'
+    def picker(group,label,choices):
+        options=''.join(f'<button type="button" class="btn" data-pick-{group}="{v}" aria-pressed="{str(i==0).lower()}">{title}</button>' for i,(v,title) in enumerate(choices))
+        return f'<div role="group" aria-label="{label}"><strong>{label}</strong><div class="actions">{options}</div></div>'
+
+    win=r'.\run.bat'
+    unix='./run.sh'
+    git_win=help_box('Git не найден в PowerShell',f'''
+      <p>Установи <a href="https://git-scm.com/install/windows" target="_blank" rel="noopener">Git для Windows</a> или выполни команду ниже. Перезапусти PowerShell и повтори проверку.</p>
+      {cmd('git-install','winget install --id Git.Git --exact --source winget')}''')
+    git_unix=help_box('Git не найден в терминале','<p>Установи Git для <a href="https://git-scm.com/install/mac">macOS</a> или <a href="https://git-scm.com/install/linux">Linux</a>. Открой новый терминал и повтори проверку.</p>')
+    install=cmd('runtime-install','winget install --id '+cfg['package']+' --exact --source winget')
+    if key=='makerspace':
+        jdk='https://learn.microsoft.com/java/openjdk/download#openjdk-17'
+        java_check=cmd('java','java -version')+cmd('javac','javac -version')
+        java_home=cmd('home-jdk',r'$env:JAVA_HOME = Read-Host "Вставь путь к папке JDK 17"')
+        java_version=cmd('home-java-check',r'& "$env:JAVA_HOME\bin\java.exe" -version')
+        javac_version=cmd('home-javac-check',r'& "$env:JAVA_HOME\bin\javac.exe" -version')
+        win_help=help_box('Install JDK 17 или выбрана другая Java',fr'''
+          <p>Если JDK 17 ещё нет, установи его командой ниже или скачай <a href="{jdk}" target="_blank" rel="noopener">OpenJDK 17 для Windows</a>. Выбери версию 17. Открой новое окно PowerShell.</p>
+          {install}
+          <p>Если JDK 17 уже есть, проверь путь, который скрипт использует в первую очередь.</p>
+          {cmd('java-home','$env:JAVA_HOME')}
+          <p>Пустая строка допустима, когда обе проверки выше показывают 17. Если путь неверен или у тебя несколько версий Java, найди папку JDK 17. Внутри должны быть <code>bin\java.exe</code> и <code>bin\javac.exe</code>. У Microsoft ищи её в <code>C:\Program Files\Microsoft</code>.</p>
+          <p>Выполни команду, затем вставь в ответ путь к папке JDK без кавычек и без <code>\bin</code> в конце. Настройка действует только в этом окне.</p>
+          {java_home}{java_version}{javac_version}
+          <p>Если обе последние команды показывают 17, продолжай в этом же окне.</p>''')
+        unix_help=help_box('Java или javac не показывают 17',f'''
+          <p>Установи <a href="{jdk}">JDK 17</a> для своей системы. Если на Mac есть несколько версий, выбери 17 в текущем терминале.</p>
+          {cmd('mac-java','export JAVA_HOME="$(/usr/libexec/java_home -v 17)"')}
+          <p>В Linux задай JAVA_HOME для установленного JDK 17. При запуске Gradle впервые понадобится интернет.</p>''')
+        runtime=f'<p>Проверь Java и компилятор. Обе версии должны начинаться с <strong>17</strong>.</p>{java_check}'+os_block(win_help,unix_help)
+        extra='<p>При первом запуске Gradle загружает библиотеки из интернета. Дождись завершения сборки.</p>'
+    else:
+        py='https://www.python.org/downloads/release/python-31210/'
+        win_help=help_box('No suitable Python runtime found, нет py или Tkinter',f'''
+          <p>Посмотри, какие версии видит Windows. Для этого проекта нужна именно 3.12.</p>
+          {cmd('py-list','py --list')}
+          <p>Если команда <code>py</code> не работает, проверь <code>python</code>.</p>
+          {cmd('python-version','python --version')}
+          <p>Если видишь 3.12, проверь окно следующей командой. Закрой тестовое окно и в шаге 4 используй только «Запуск без py».</p>
+          {cmd('python-tk','python -m tkinter')}
+          <p>Если 3.12 нет, установи её через WinGet или скачай <a href="{py}" target="_blank" rel="noopener">установщик Python 3.12 для Windows</a>. Другие версии можно оставить.</p>
+          {install}
+          <p>Если не открывается тестовое окно, в установщике Python 3.12 выбери <b>Modify</b> и включи <b>tcl/tk and IDLE</b>. После установки заново открой PowerShell и повтори проверку.</p>''')
+        unix_help=help_box('Нет python3.12 или не открывается окно',f'''
+          <p>На Mac установи <a href="{py}">Python 3.12 для macOS</a>. В Linux установи Python 3.12 и пакет поддержки Tk для этой версии через менеджер пакетов своего дистрибутива. Затем повтори обе проверки.</p>''')
+        runtime='<p>Нужен <strong>Python 3.12.x</strong>. Вторая команда откроет тестовое окно Tkinter. Закрой его, чтобы продолжить.</p>'+os_block(
+            cmd('py','py -3.12 --version')+cmd('py-tk','py -3.12 -m tkinter')+win_help,
+            cmd('py-unix','python3.12 --version')+cmd('py-tk-unix','python3.12 -m tkinter')+unix_help)
+        extra=os_block(help_box('Запуск без py, если python показывает 3.12',f'''
+          <p>Выполни проверку через Python напрямую.</p>{cmd('py-fallback-check','python run.py --check')}
+          <p>Только после сообщения <code>OK</code> открой приложение.</p>{cmd('py-fallback-run','python run.py')}'''),'')
+    existing_win=f'<p>В Проводнике открой папку <code>{name}</code> с файлами <code>run.bat</code> и <code>{cfg["marker"]}</code>. В адресной строке Проводника набери <code>powershell</code> и нажми Enter. Вводи следующие команды в открывшемся окне.</p>'
+    if key=='makerspace':
+        existing_win+='<p>Если ты вручную указал JAVA_HOME на шаге 1, останься в том же окне PowerShell. Набери <code>Set-Location</code>, пробел, перетащи папку проекта в окно и нажми Enter.</p>'
+    existing_unix=f'<p>Открой терминал в папке <code>{name}</code>, где лежат <code>run.sh</code> и <code>{cfg["unix_marker"]}</code>. Можно набрать <code>cd</code>, пробел, перетащить папку в терминал и нажать Enter.</p>'
+    folder_win=help_box('False или «Имя .\\run.bat не распознано»',existing_win+'<p>Если ты скачал ZIP, распакуй его и открой внутреннюю папку с файлами. У неё может быть окончание <code>-main</code>. Повтори проверку папки. Для обновлений через Git нужна копия, полученная через git clone.</p>')
+    folder_unix=help_box('No such file or directory или Permission denied',existing_unix+'<p>Проверь, что ты клонировал репозиторий приложения. Если файл есть, но у него нет права на запуск, выполни в папке проекта следующую команду.</p>'+cmd('executable','chmod +x ./run.sh'+(' ./gradlew' if key=='makerspace' else '')))
+    update=help_box('Как обновить уже клонированный проект',f'''
+      <p>Если у тебя ZIP, пропусти обновление. Для Git сначала проверь адрес проекта и состояние своей работы.</p>
+      {cmd('remote','git remote get-url origin')}
+      <p>В адресе должно быть <code>Vonagu3/{name}</code>.</p>
+      {cmd('status','git status')}
+      <p>Продолжай только при чистой рабочей копии (<code>working tree clean</code>). Если есть правки или конфликт, остановись и сохрани работу в своей ветке с руководителем. Для обновления основной версии перейди на main.</p>
+      {cmd('main','git switch main')}
+      <p>После успешного перехода на main загрузи обновления. Если Git сообщает об ошибке, сохрани её текст для руководителя.</p>
+      {cmd('pull','git pull --ff-only')}''')
+    clone_help=help_box('Ошибка git clone · already exists или fatal',f'''<p><code>already exists</code> означает, что такая папка уже есть. Сохрани её и выбери «Проект уже есть» вверху.</p>
+      <p>При <code>Repository not found</code> открой <a href="{p['repository']}" target="_blank" rel="noopener">репозиторий приложения</a> и сверь адрес. При <code>Could not resolve host</code> проверь интернет и доступ к GitHub. Если ошибка осталась, покажи её руководителю.</p>''')
+    start_win=cmd('enter-win',fr'Set-Location -LiteralPath .\{name}')
+    return fr'''<article class="card section launch" id="l2-launch"><h2>Клонирование и запуск</h2>
+      <p>Выбери систему и укажи, есть ли уже папка проекта. Копируй <strong>по одной команде</strong>, нажимай Enter и жди результата. При ошибке сначала открой подсказку под командой.</p>
+      <div class="launch-pickers">
+        {picker('os','Где запускаешь?', [('win','Windows · PowerShell'),('unix','macOS или Linux')])}
+        {picker('mode','Есть папка проекта?', [('new','Скачиваю впервые'),('existing','Проект уже есть')])}
+      </div>
+      <p class="launch-note">Если за пять минут запустить не получилось, сохрани текст ошибки и <a href="#lessons/2/lab">перейди к практике в браузере</a>.</p>
+      <section><h3>1. Проверь Git и {cfg['runtime']}</h3>
+      {os_block('<p>Открой <b>Windows PowerShell</b> через меню «Пуск». Вставляй команды в это окно.</p>','<p>Открой приложение «Терминал».</p>')}
+      {cmd('git','git --version')}
+      <p>Ожидается <code>git version …</code>.</p>{os_block(git_win,git_unix)}
+      {runtime}</section>
+      <section data-launch-mode="new"><h3>2. Скачай приложение один раз</h3>
+      <p>Перейди в домашнюю папку. Там появится папка <code>{name}</code>. Если она уже есть, выбери «Проект уже есть» вверху.</p>
+      {os_block(cmd('home-win','Set-Location -LiteralPath $HOME'),cmd('home-unix','cd ~'))}
+      <p>Для клонирования нужен интернет. Приглашение для скачивания открытого проекта не требуется.</p>
+      {cmd('clone',item['clone'])}
+      <p><strong>Дождись завершения загрузки.</strong> При ошибке пропусти команду перехода и открой подсказку.</p>
+      {clone_help}
+      <p>После успешного клонирования войди в скачанную папку.</p>
+      {os_block(start_win,cmd('enter-unix','cd '+name))}
+      </section>
+      <section data-launch-mode="existing" hidden><h3>2. Открой свой проект</h3>
+      <p>Повторно скачивать проект не нужно.</p>{os_block(existing_win,existing_unix)}</section>
+      <section><h3>3. Проверь, что ты в нужной папке</h3>
+      {os_block(cmd('files-win',cfg['win_check'])+'<p>Должно появиться <strong>True</strong> два раза. Если хотя бы одна строка показывает <code>False</code>, проверь папку до запуска.</p>'+folder_win,
+                cmd('files-unix',cfg['unix_check'])+'<p>Терминал должен показать оба файла без ошибок.</p>'+folder_unix)}
+      <div data-launch-mode="existing" hidden>{update}</div></section>
+      <section><h3>4. Проверь проект и открой окно</h3>
+      {extra}<p>Сначала запусти проверку.</p>
+      {os_block(cmd('check-win',win+' --check'),cmd('check-unix',unix+' --check'))}
+      <p>Дождись сообщения <code>{cfg['success']}</code>. Только после этого запускай приложение.</p>
+      {os_block(cmd('run-win',win),cmd('run-unix',unix))}
+      <p>Оставь окно программы открытым. <a href="{p['repository']}#readme" target="_blank" rel="noopener">Инструкция в репозитории ↗</a></p></section>
+    </article>'''
+
+def launch_markdown(key,p,item):
+    cfg=launch_config(key,p)
+    name=cfg['name']
+    ms=key=='makerspace'
+    runtime=('Проверь ' + ('`java -version` и `javac -version`. Обе версии должны начинаться с 17. Если задан JAVA_HOME, он должен указывать на папку JDK 17.' if ms else
+             '`py -3.12 --version` и `py -3.12 -m tkinter` в Windows. В macOS и Linux используй `python3.12 --version` и `python3.12 -m tkinter`. Закрой тестовое окно.'))
+    return ['## Запуск',f"[Пошаговая инструкция и разбор ошибок]({p['url']}#lessons/2/launch)",
+        f'Понадобятся Git и {cfg["runtime"]}. Выполняй команды по одной. При ошибке остановись и открой подсказку на сайте.',
+        'Проверь Git командой `git --version`. '+runtime,
+        f'В Windows при отсутствии Git установи его командой `winget install --id Git.Git --exact --source winget`. Если нет нужной версии среды, используй `winget install --id {cfg["package"]} --exact --source winget`. После установки открой PowerShell заново.',
+        '### Скачиваю впервые', 'Открой терминал в папке для проектов. Выполни только один раз.',
+        '```sh\n'+item['clone']+'\n```',
+        f'Дождись завершения и выполни `cd {name}`. Если папка уже существует, перейди к следующему варианту.',
+        '### Проект уже есть',f'Открой терминал в папке `{name}`. В Windows введи `powershell` в адресной строке Проводника и нажми Enter. Повторно клонировать не нужно.',
+        'Для обновления копии Git проверь `git remote get-url origin` и `git status`. Если адрес верный и нет несохранённых изменений, выполни `git switch main`, затем `git pull --ff-only`. При ошибке или наличии правок сохрани свою работу в отдельной ветке с руководителем.',
+        '### Проверка папки и запуск',f'Работай в одном окне. Дождись `{cfg["success"]}` после проверки, только затем вводи команду запуска.',
+        '| Система | Папка | Проверка | Запуск |\n|---|---|---|---|\n'
+        +f'| Windows · PowerShell | `{cfg["win_check"]}` → два True | `.\\run.bat --check` | `.\\run.bat` |\n'
+        +f'| macOS / Linux | `{cfg["unix_check"]}` → оба файла | `./run.sh --check` | `./run.sh` |']
 
 def exercise(key, p, item, last):
     n=item['number']
@@ -140,7 +326,7 @@ def exercise(key, p, item, last):
         links+=f'<a class="btn" href="{PRINT_VIDEO}" target="_blank" rel="noopener noreferrer">Видео печати ↗</a>'
         links+='<a class="btn" href="#lessons/1/comparison">Сравнение печатей ↓</a>'
     elif n==2:
-        lab_link='Практика в браузере' if key=='makerspace' else 'Пример в браузере'
+        lab_link='Практика в браузере'
         links+=f'<a class="btn primary" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="#lessons/2/lab">{lab_link} ↓</a><a class="btn" href="#lessons/2/draft">Черновик ↓</a><a class="btn" href="{p["repository"]}/issues/{item["team_issue"]}" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=''
@@ -183,10 +369,14 @@ def lesson_md(key, p, item):
                 lines.append(f'[Видео печати 0000CB на Яндекс Диске · 12 мин 19 с]({PRINT_VIDEO})\n\n{VIDEO_TIMES}')
             lines.extend(questions)
     if n==2:
-        lines.extend(['## Запуск',item['clone'],'Windows · PowerShell',WIN,'macOS / Linux',UNIX,'## SQL',item['sample_sql']])
+        lines.extend(launch_markdown(key,p,item))
+        lines.extend(['## SQL',item['sample_sql']])
         if key=='makerspace':
             lines.extend([f"[Практика в браузере]({p['url']}#lessons/2/lab)",
                 'Выполни запрос, измени количество у № 27 с 2 на 5 и верни 2. Сравни JSON с карточкой. Составь подписи для № 27 и № 29, выбери статусы и нажми «Проверить». Дополнительно посчитай заявки со статусом queued. У тренажёра отдельная база до перезагрузки страницы.'])
+        else:
+            lines.extend([f"[Практика в браузере]({p['url']}#lessons/2/lab)",
+                'Оцени A01, B10 и C10. Выбери под каждым фото «Норма», «Проблема» или «Не видно» и объясни свой выбор. Предскажи, что покажут «Назад» на A01 и «Вперёд» на B10. Скопируй общий ответ и отправь в чат занятия. Черновик ниже заполни после работы над кодом.'])
         lines.extend([f"[Схема БД № 10]({p['repository']}/issues/{item['team_issue']})",
                       '## '+item['draft_title'],item['draft_hint'],'```\n'+item['draft']+'\n```',
                       f"[Запуск приложения]({p['repository']}#readme)"])
@@ -239,6 +429,10 @@ def build(key,p,destination=None,*,preview=False):
             css.write('\n'+(LAB/'lab.css').read_text())
     else:
         (out/'sqlite.js').unlink(missing_ok=True)
+    if key=='printwatch' and last>=2:
+        for target,extra in [('app.js','frames.js'),('style.css','frames.css')]:
+            with (out/target).open('a') as dest:
+                dest.write('\n'+(ROOT/'shared'/extra).read_text())
     style_version=sha256((out/'style.css').read_bytes()).hexdigest()[:12]
     app_version=sha256((out/'app.js').read_bytes()).hexdigest()[:12]
     current=items[-1]
@@ -328,6 +522,11 @@ printf '%s\\n' 'Изменения отправлены. Статус публи
             for name in [worksheet,'A01.png','B10.png','C10.png']:
                 (source/'materials'/name).unlink(missing_ok=True)
         for name in ('style.css','app.js'): shutil.copyfile(ROOT/'shared'/name,source/'shared'/name)
+        if key=='printwatch':
+            for name in ('frames.js','frames.css'):
+                target=source/'shared'/name
+                if last>=2: shutil.copyfile(ROOT/'shared'/name,target)
+                else: target.unlink(missing_ok=True)
         if with_lab:
             (source/'shared'/'lab').mkdir(exist_ok=True)
             for name in LAB_FILES:

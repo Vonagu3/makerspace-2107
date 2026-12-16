@@ -14,6 +14,23 @@
     document.documentElement.dataset.theme = next; write('theme', next);
   });
   const pages = [...document.querySelectorAll('.page')];
+  const launch = document.getElementById('l2-launch');
+  if (launch) {
+    function setupPicker(group, initial) {
+      const buttons = [...launch.querySelectorAll('[data-pick-' + group + ']')];
+      const blocks = [...launch.querySelectorAll('[data-launch-' + group + ']')];
+      const value = b => b.getAttribute('data-pick-' + group);
+      function choose(option) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', value(b) === option));
+        blocks.forEach(x => { x.hidden = x.getAttribute('data-launch-' + group) !== option; });
+      }
+      buttons.forEach(b => b.addEventListener('click', () => choose(value(b))));
+      choose(initial);
+    }
+    const unix = /Mac|Linux/i.test(navigator.platform) && !/Android|iPhone|iPad/i.test(navigator.userAgent);
+    setupPicker('os', unix ? 'unix' : 'win');
+    setupPicker('mode', 'new');
+  }
   function navigate() {
     const [pageName, sub, target] = location.hash.slice(1).split('/');
     const numbers = [...document.querySelectorAll('[data-lesson]')].map(el => el.dataset.lesson);
