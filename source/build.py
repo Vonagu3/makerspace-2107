@@ -36,7 +36,8 @@ def code(text, ident):
 def checks(items, group):
     # Старая отметка личного ответа не подтверждает сдачу командной схемы.
     def check_id(i):
-        if group=="lesson2": return f"lesson2-code-{i}"
+        if group=="lesson2": return f"lesson2-pr-{i}"
+        if group=="lesson3" and i<3: return f"lesson2-code-{i}"
         return "lesson1-team-schema" if group=="lesson1" and i==3 else f"{group}-{i}"
     return '<div class="checks">'+''.join(f'<label class="check"><input type="checkbox" data-group="{group}" data-check="{check_id(i)}"><span>{e(t)}</span></label>' for i,t in enumerate(items))+'</div>'
 
@@ -126,13 +127,156 @@ def coding_lab(key,p,item):
     else:
         lab=frame_practice()
         detail='<p>В приложении на Python выбери B10 из списка, нажми «Не видно» и открой кадр снова. Проверь, сохранилась ли метка. Путь к файлу SQLite есть в окне. Три сеанса A, B и C взяты из одной записи FullHeat. Пять сигналов заданы вручную.</p><p>Если приложение ещё не запустилось, <a href="#lessons/2/lab">перейди к практике в браузере</a>. Ответы на странице хранятся отдельно от базы приложения.</p>'+query
-    return launch_guide(key,p,item)+f'''
-    <article class="card section"><h2>Где в базе лежат данные</h2>{detail}
+    return f'''
+    <article class="card section" id="l2-data"><h2>Где в базе лежат данные</h2>{detail}
     <a href="{repo}/blob/main/lesson/queries.sql">Все запросы SQL ↗</a></article>
     <article class="card section" id="l2-lab"><h2>Практика в браузере</h2>{lab}</article>
-    <article class="card section"><h2>Первая функция · {e(p['language'])}</h2>
-    <p>{e(p['example_note'])}</p>{code(p['example'],'example-2')}
-    <p>Выбери одну задачу ниже. Начни с чистой ветки main. Для задачи № 11 используй <code>git switch -c feature/11-first</code>. Для другой задачи подставь её номер. В конце проверь <code>git diff</code> и сделай коммит со своим файлом.</p></article>'''
+'''
+
+def function_intro(key,p):
+    extra=('В задаче MS-01 функция partLabel получает заявку целиком. Какие два поля нужны, чтобы получить «Башенка · 2 шт.»?' if key=='makerspace' else
+           'В вызове frame_name("B", 3) два аргумента. Что изменится в строке, если вместо 3 передать 4? В задании VC-01 данные кадра придут в словаре.')
+    return f'''<article class="card section" id="l2-function"><h2>Первая функция · {e(p['language'])}</h2>
+      <p>{e(p['example_note'])}</p>{code(p['example'],'example-2')}
+      <p>{e(extra)}</p></article>'''
+
+def practical_blocks(key,p,item):
+    return coding_lab(key,p,item)+f'''<article class="card section" id="l2-draft">
+        <h2>{e(item['draft_title'])}</h2><p>{e(item['draft_hint'])}</p>
+        <div class="field"><label for="draft-2">Черновик для чата</label>
+        <textarea id="draft-2" rows="8" data-draft="lesson2-code">{e(item['draft'])}</textarea></div>
+        <div class="actions no-print"><button class="btn primary" data-copy="draft-2">Скопировать ответ</button></div>
+        <p class="small muted" id="draft-status" role="status">Черновик остаётся в этом браузере. Вставь ответ в чат и отправь его сам.</p>
+        <a href="{p['repository']}#readme" target="_blank" rel="noopener">Как запустить приложение ↗</a></article>'''
+
+def homework_steps(p):
+    return ['## ДЗ 02 · Одна задача — одна ветка — один Pull Request',
+            f"[Пошаговая памятка для каждой задачи]({p['url']}#lessons/2/pr)",
+            '1. Договоритесь, кто отвечает за каждую из трёх задач. Открой папку приложения в VS Code. В терминале по одной команде проверь `git remote get-url origin`, `git status`, `git fetch origin`, `git log --oneline origin/main..main`.',
+            '2. Для новой задачи при чистой копии и пустом списке локальных коммитов выполни `git switch main`, затем `git pull --ff-only`. Создай свою ветку командой из карточки ниже.',
+            'Если ты уже сделал один коммит в main и получил отказ GitHub, проверь `git show -1 --stat`. При чистой рабочей копии создай ветку прямо на своём коммите. Пропусти pull и повторный коммит. После отправки сохрани копию локальной main по подсказке в шаге 4 на сайте.',
+            '3. Измени только свой файл, проверь все критерии в приложении и запиши минимум два результата. Сверь `git diff`, добавь файл командой из карточки, проверь `git diff --cached`, сделай коммит.',
+            '4. Проверь `git status` и `git diff --name-only origin/main...HEAD`. Отправь свою ветку. Открой Pull requests → New pull request. Выбери base main и compare со своей веткой. Сверь файл. Заполни Closes, описание, команды и две проверки. Нажми Create pull request и отправь ссылку руководителю.',
+            '5. Проверь сборки на Linux, Windows и macOS. Исправь замечания в той же ветке, повтори проверки, добавь файл, сделай новый коммит и выполни `git push`. Ответь в PR. После изменений кода нужно новое одобрение @Vonagu3. Объединение выполняет руководитель. После Merged обнови чистую main и проверь общую версию.',
+            '## На занятии 03 · работа с базой, практика в браузере и общий разбор PR',
+            'Эта часть не входит в домашнее задание. [Открыть практику]('+p['url']+'#lessons/2/lab).']
+
+def pr_guide(key,p):
+    repo=p['repository']
+    tasks=p['tasks']
+    def cmd(ident, command):
+        assert '\n' not in command
+        return (f'<div class="launch-command"><code id="pr-{ident}">{e(command)}</code>'
+                f'<button type="button" class="btn no-print" data-copy="pr-{ident}" aria-label="Скопировать команду {e(command)}">Скопировать</button></div>')
+    tabs=''
+    overview=''
+    paths={'branch':'','add':'','commit':'','push':'','description':'','redo':''}
+    for t in tasks:
+        num=t['number']
+        branch=f'feature/{num}-first'
+        file=t['path']
+        title=t['issue']+' · '+t['title']
+        hide='' if num==11 else ' hidden'
+        tabs+=f'<button type="button" class="btn" data-pick-task="{num}" aria-pressed="{str(num==11).lower()}">№ {num} · {t["file"]}</button>'
+        def part(text):
+            return f'<div data-pr-for="{num}"{hide}>{text}</div>'
+        overview+=part(f'''<p><b>{e(title)}</b> · <a href="{repo}/issues/{num}" target="_blank" rel="noopener">Условия № {num} ↗</a></p>
+          <p>Ветка <code>{branch}</code> · Файл <a href="{repo}/blob/main/{file}" target="_blank" rel="noopener"><code>{file}</code></a></p>
+          <details><summary>Что проверить в приложении</summary><div>{ul(t['accept'])}</div></details>''')
+        for label,line in [('branch',f'git switch -c {branch}'),('add','git add -- '+file),
+                           ('commit',f'git commit -m "{title}"'),('push',f'git push -u origin {branch}'),
+                           ('redo','git add -- '+file)]:
+            paths[label]+=part(cmd(f'{label}-{num}',line))
+        paths['description']+=part(f'''<div class="launch-note">
+          <p>Заголовок <b>{e(title)}</b></p>
+          <p>В описании под «Связанная задача» замени строку <code>Closes #</code> на <code>Closes #{num}</code>. Номер PR GitHub назначит сам.</p>
+          <a class="btn primary" href="{repo}/compare/main...{branch}?expand=1" target="_blank" rel="noopener">Сравнить {branch} с main ↗</a></div>''')
+    note=('Решение MS-01 из занятия тоже сдаёт ученик. Если коммит остался только у руководителя, выбери «Новая задача» и напиши функцию у себя. Если он есть у тебя в main, выбери второй путь.' if key=='makerspace' else
+          'На уроке отказ показали на файле Kotlin из другой команды. Для своей функции Python начни с «Новой задачи», если у тебя нет собственного коммита.')
+    return f'''<article class="card section launch pr-guide" id="l2-pr">
+      <h2>Как сдать ДЗ через Pull Request</h2>
+      <p><b>Почему GitHub отклонил push?</b> Команда <code>git commit</code> сохранила версию на компьютере. Команда <code>git push</code> попыталась обновить общую <code>main</code>. Она защищена. Твой локальный коммит остался на месте.</p>
+      <p>Отправь свою ветку. <b>Pull Request (PR)</b> — просьба проверить изменения в ней и добавить их в <code>main</code>. Объединение называется <b>merge</b>.</p>
+      <div class="launch-pickers"><div role="group" aria-label="Номер задачи"><strong>Выбери свою задачу в GitHub</strong><div class="actions">{tabs}</div></div></div>
+      <div aria-live="polite">{overview}</div>
+      <section><h3>1. Проверь папку и состояние Git</h3>
+      <p>В Visual Studio Code выбери «Файл → Открыть папку» и открой <code>{repo.rsplit('/',1)[1]}</code>. В меню «Терминал» открой новый терминал. Вводи по одной команде. Если что-то пошло не так, остановись на этом шаге.</p>
+      <p>Если проекта ещё нет, начни с <a href="#lessons/2/launch">клонирования и запуска</a>. Для отправки нужен клон Git и принятый доступ к проекту. Из распакованного ZIP отправить ветку нельзя.</p>
+      {cmd('remote','git remote get-url origin')}
+      <p>Сверь адрес с <a href="{repo}" target="_blank" rel="noopener">репозиторием приложения</a>. В нём должно быть <code>{repo.split('github.com/')[1]}</code>.</p>
+      {cmd('status','git status')}{cmd('fetch','git fetch origin')}
+      <p><code>git fetch</code> обновляет сведения о GitHub. <code>working tree clean</code> означает, что в файлах нет незаписанных в коммит правок. При этом у тебя могут быть локальные коммиты.</p>
+      {cmd('ahead','git log --oneline origin/main..main')}
+      <p>Пустой вывод — в локальной <code>main</code> нет дополнительных коммитов. Видишь строку со своим коммитом из урока? Сначала сохрани его в ветке по второму пути. Если коммитов несколько или они чужие, покажи вывод руководителю.</p>
+      <p class="launch-note">{note}</p>
+      <details><summary>Файл уже изменён или своя ветка уже создана</summary><div>
+      <p>Если в <code>main</code> только твоя незакоммиченная правка и нет лишних коммитов, сразу создай ветку командой из шага 2. Пропусти переключение на main и pull. В шаге 3 проверь файл и сделай коммит.</p>
+      <p>Если ты уже в своей ветке, повторно создавать её не нужно. Убедись, что работаешь над той же задачей. Продолжи с шага 3 или, если коммит готов, с шага 4. При другом имени ветки подставь его в push и выбери его в compare вручную.</p></div></details>
+      </section>
+      <section><h3>2. Создай ветку для задачи</h3>
+      <div class="launch-pickers"><div role="group" aria-label="Состояние работы"><div class="actions"><button type="button" class="btn" data-pick-start="new" aria-pressed="true">Новая задача</button><button type="button" class="btn" data-pick-start="saved" aria-pressed="false">Коммит уже в main</button></div></div></div>
+      <div data-pr-start="new">
+      <p>Продолжай при чистой рабочей копии и пустом выводе последней команды. Если берёшь вторую задачу, для неё тоже начни от обновлённой <code>main</code>.</p>
+      {cmd('fetch-main','git fetch origin')}{cmd('log-main','git log --oneline origin/main..main')}
+      <p>Если список коммитов не пуст, не переключай ветку и не делай pull. Открой <a href="#lessons/2/pr">памятку</a>. При пустом списке и чистой рабочей копии продолжай.</p>
+      {cmd('main','git switch main')}{cmd('pull','git pull --ff-only')}
+      <p>После успешного обновления создай свою ветку.</p></div>
+      <div data-pr-start="saved" hidden>
+      <p><b>Не делай pull или повторный commit.</b> Проверь, что <code>git status</code> показывает <code>On branch main</code> и <code>working tree clean</code>. Сверь автора, сообщение и файл единственного локального коммита.</p>
+      {cmd('show','git show -1 --stat')}
+      <p>Если это твой коммит по выбранной задаче, создай ветку прямо здесь. Она будет указывать на этот же коммит.</p></div>
+      {paths['branch']}{cmd('current','git branch --show-current')}
+      <p>Должно появиться имя выбранной ветки <code>feature/…</code>. Если Git сообщает <code>already exists</code>, проверь, чья это ветка. Не удаляй её и не продолжай в main.</p>
+      </section>
+      <section><h3>3. Проверь решение<span data-pr-start="new"> и сделай коммит</span></h3>
+      <p data-pr-start="new">Открой свой файл в VS Code через Ctrl+P или ⌘P по имени из задания. Измени функцию, сохрани файл. Устанавливать другую среду разработки для редактирования не нужно.</p>
+      <p>Закрой окно приложения. Выполни <a href="#lessons/2/launch">проверку и запуск</a> в папке проекта без переключения ветки. Проверь все критерии из задачи. Запиши хотя бы два примера в формате «вход → ожидал → получил». Одна команда <code>--check</code> не проверяет поведение функции на экране.</p>
+      <div data-pr-start="new">{cmd('diff','git diff')}
+      <p>Убедись, что меняется только твой файл. Если Git открыл просмотр, нажми <code>q</code> для выхода. Добавь файл и проверь, что войдёт в коммит.</p>
+      {paths['add']}{cmd('staged','git diff --cached')}
+      <p>Если в списке только нужная правка, сохрани версию.</p>{paths['commit']}
+      <details><summary>Git пишет Author identity unknown</summary><div>
+      <p>Остановись до отправки. В <a href="https://github.com/settings/emails" target="_blank" rel="noopener">GitHub → Settings → Emails</a> найди свой адрес с окончанием <code>@users.noreply.github.com</code>. Для публичного проекта используй его и свой логин.</p>
+      <p>Замени слова в кавычках на свои данные. Выполни по очереди <code>git config --local user.name "ЛОГИН"</code> и <code>git config --local user.email "АДРЕС NOREPLY"</code>. Затем повтори только неудавшуюся команду commit. Пароль не нужен.</p></div></details></div>
+      <p data-pr-start="saved" hidden>Если решение уже в коммите и проверки прошли, переходи к отправке. Если понадобились исправления, сохрани их в этой же ветке по инструкции в шаге 6.</p></section>
+      <section><h3>4. Отправь свою ветку</h3>
+      {cmd('verify','git status')}{cmd('files','git diff --name-only origin/main...HEAD')}
+      <p>Проверь имя ветки <code>feature/…</code>, чистую рабочую копию и один нужный файл. Если имя отличается от команды ниже, остановись и сверь выбранную задачу.</p>
+      {paths['push']}
+      <p>Дождись успешной отправки. Если Git открыл браузер для входа, войди под своим аккаунтом GitHub. Проверь ветку на GitHub перед созданием PR.</p>
+      <details><summary>Ошибка 403, permission denied или rejected</summary><div>
+      <p>Проверь аккаунт, приглашение, адрес origin и название ветки. Если в GitHub уже есть чужая ветка с этим именем, договорись с командой. Сохрани текст ошибки для руководителя. Не используй принудительную отправку, не удаляй папку проекта.</p></div></details>
+      <details data-pr-start="saved" hidden><summary>Как вернуть локальную main к общей версии после отправки</summary><div>
+      <p>Создание ветки сохранило коммит также в локальной main. Выполни этот шаг вместе с руководителем сразу после первой отправки, до следующих правок. Сначала убедись, что на GitHub в твоей ветке виден нужный коммит, рабочая копия чистая и ты в <code>feature/…</code>. Обнови сведения и сравни номера коммитов.</p>
+      {cmd('refresh','git fetch origin')}{cmd('ids','git rev-parse main HEAD')}
+      <p>Только если видишь две одинаковые строки, переименуй локальную main в резервную ветку. Если имя занято, остановись. После успешного переименования создай локальную main от общей версии.</p>
+      {cmd('backup','git branch -m main backup/lesson02-main')}{cmd('recreate','git branch --track main origin/main')}
+      <p>Ты остаёшься в своей ветке. Обе копии коммита сохранены. Если команда завершилась ошибкой, дальше не иди.</p></div></details>
+      </section>
+      <section><h3>5. Открой Pull Request на GitHub</h3>
+      <p>Сначала проверь <a href="{repo}/pulls" target="_blank" rel="noopener">открытые PR</a>. Если PR твоей ветки уже есть, перейди к шагу 6. Иначе нажми кнопку ниже или выбери <b>Pull requests → New pull request</b>.</p>
+      {paths['description']}
+      <ol><li><b>base</b> — <code>main</code>, <b>compare</b> — твоя ветка. Внизу сравнения должен быть один твой файл. Нажми <b>Create pull request</b>.</li>
+      <li>Заполни шаблон. В «Что изменилось» объясни правку своими словами. В «Как проверено» укажи команды, два примера и реальные результаты. Для интерфейса приложи снимок без личных данных. Отметь выполненные пункты.</li>
+      <li>Нажми <b>Create pull request</b> для отправки на проверку. У черновика нажми <b>Ready for review</b>. В <b>Files changed</b> проверь файл ещё раз. Пришли руководителю ссылку вида <code>…/pull/…</code>.</li></ol>
+      <p>Строка <code>Closes #…</code> связывает PR с задачей. Она закроется после объединения с main. Не закрывай её при отправке.</p></section>
+      <section><h3>6. Ответь на замечания и получи Approve</h3>
+      <p>Открой <b>Checks</b>. Нужны успешные проверки Linux, Windows и macOS, актуальная ветка, завершённые обсуждения и <strong>Approve руководителя @Vonagu3</strong>. Отзыв одноклассника полезен, но обязательное одобрение даёт руководитель.</p>
+      <details><summary>Попросили исправить код или упала проверка</summary><div>
+      <p>Прочитай сообщение об ошибке или комментарий. В своей ветке исправь файл, сохрани и повтори проверки. Убедись, что ветка и файл верные.</p>
+      {cmd('again','git status')}{paths['redo']}{cmd('review','git diff --cached')}{cmd('fix','git commit -m "Исправить замечания по проверке функции"')}
+      <p>Если уже выполнил отправку с <code>-u</code>, используй команду ниже. При первой отправке вернись к шагу 4.</p>
+      {cmd('resend','git push')}
+      <p>PR обновится автоматически. Ответь под замечанием, что изменил, и запроси повторную проверку в <b>Reviewers</b>. После изменений кода прежнее одобрение сбрасывается.</p></div></details>
+      <p>Если GitHub показывает <b>Update branch</b>, согласуй обновление с руководителем, затем дождись проверок. При конфликте покажи его руководителю. Объединение выполняет руководитель. До его ответа достаточно прислать ссылку на готовый PR.</p>
+      <details><summary>После статуса Merged</summary><div><p>Проверь, что рабочая копия чистая. Если коммит был в main, сначала восстанови её по подсказке в шаге 4. Перейди в main, проверь отсутствие лишних локальных коммитов и получи общую версию.</p>
+      {cmd('finish-status','git status')}{cmd('finish-fetch','git fetch origin')}{cmd('finish-log','git log --oneline origin/main..main')}
+      <p>Только при пустом списке коммитов и чистой рабочей копии продолжай.</p>
+      {cmd('finish-main','git switch main')}{cmd('finish-pull','git pull --ff-only')}
+      <p>Открой приложение, проверь свою функцию и убедись, что связанная задача закрыта.</p></div></details>
+      <p class="small"><a href="https://docs.github.com/ru/pull-requests/how-tos/create-pull-requests/creating-a-pull-request" target="_blank" rel="noopener">Справка GitHub ↗</a> · <a href="#lessons/2/tasks">Вернуться к заданиям</a></p></section>
+    </article>'''
+
 
 def launch_config(key,p):
     ms=key=='makerspace'
@@ -216,11 +360,13 @@ def launch_guide(key,p,item):
     folder_win=help_box('False или «Имя .\\run.bat не распознано»',existing_win+'<p>Если ты скачал ZIP, распакуй его и открой внутреннюю папку с файлами. У неё может быть окончание <code>-main</code>. Повтори проверку папки. Для обновлений через Git нужна копия, полученная через git clone.</p>')
     folder_unix=help_box('No such file or directory или Permission denied',existing_unix+'<p>Проверь, что ты клонировал репозиторий приложения. Если файл есть, но у него нет права на запуск, выполни в папке проекта следующую команду.</p>'+cmd('executable','chmod +x ./run.sh'+(' ./gradlew' if key=='makerspace' else '')))
     update=help_box('Как обновить уже клонированный проект',f'''
-      <p>Если у тебя ZIP, пропусти обновление. Для Git сначала проверь адрес проекта и состояние своей работы.</p>
+      <p>Для ZIP и при проверке своего решения в рабочей ветке пропусти обновление. Если сохранил коммит в main, сначала открой <a href="#lessons/2/pr">памятку по PR</a>. Для обновления проверь адрес и состояние проекта.</p>
       {cmd('remote','git remote get-url origin')}
       <p>В адресе должно быть <code>Vonagu3/{name}</code>.</p>
       {cmd('status','git status')}
       <p>Продолжай только при чистой рабочей копии (<code>working tree clean</code>). Если есть правки или конфликт, остановись и сохрани работу в своей ветке с руководителем. Для обновления основной версии перейди на main.</p>
+      {cmd('fetch-main','git fetch origin')}{cmd('log-main','git log --oneline origin/main..main')}
+      <p>Если список коммитов не пуст, не переключай ветку и не делай pull. Открой <a href="#lessons/2/pr">памятку</a>. При пустом списке и чистой рабочей копии продолжай.</p>
       {cmd('main','git switch main')}
       <p>После успешного перехода на main загрузи обновления. Если Git сообщает об ошибке, сохрани её текст для руководителя.</p>
       {cmd('pull','git pull --ff-only')}''')
@@ -260,7 +406,7 @@ def launch_guide(key,p,item):
       {os_block(cmd('check-win',win+' --check'),cmd('check-unix',unix+' --check'))}
       <p>Дождись сообщения <code>{cfg['success']}</code>. Только после этого запускай приложение.</p>
       {os_block(cmd('run-win',win),cmd('run-unix',unix))}
-      <p>Оставь окно программы открытым. <a href="{p['repository']}#readme" target="_blank" rel="noopener">Инструкция в репозитории ↗</a></p></section>
+      <p>Вернись к <a href="#lessons/2/pr">памятке по PR</a> для работы в своей ветке. <a href="{p['repository']}#readme" target="_blank" rel="noopener">Инструкция в репозитории ↗</a></p></section>
     </article>'''
 
 def launch_markdown(key,p,item):
@@ -277,7 +423,7 @@ def launch_markdown(key,p,item):
         '```sh\n'+item['clone']+'\n```',
         f'Дождись завершения и выполни `cd {name}`. Если папка уже существует, перейди к следующему варианту.',
         '### Проект уже есть',f'Открой терминал в папке `{name}`. В Windows введи `powershell` в адресной строке Проводника и нажми Enter. Повторно клонировать не нужно.',
-        'Для обновления копии Git проверь `git remote get-url origin` и `git status`. Если адрес верный и нет несохранённых изменений, выполни `git switch main`, затем `git pull --ff-only`. При ошибке или наличии правок сохрани свою работу в отдельной ветке с руководителем.',
+        'Для обновления копии Git проверь `git remote get-url origin` и `git status`. Если адрес верный, нет локальных коммитов в main, ты не проверяешь рабочую ветку и нет несохранённых изменений, выполни `git switch main`, затем `git pull --ff-only`. При ошибке или наличии правок сохрани свою работу в отдельной ветке с руководителем.',
         '### Проверка папки и запуск',f'Работай в одном окне. Дождись `{cfg["success"]}` после проверки, только затем вводи команду запуска.',
         '| Система | Папка | Проверка | Запуск |\n|---|---|---|---|\n'
         +f'| Windows · PowerShell | `{cfg["win_check"]}` → два True | `.\\run.bat --check` | `.\\run.bat` |\n'
@@ -313,50 +459,68 @@ def exercise(key, p, item, last):
         </article>'''
     elif n==2:
         downloads=[('orders.pdf' if key=='makerspace' else 'visibility.pdf','Рабочий лист • PDF'),('lesson02-issues.md','Три задачи • MD')]
-        extras=coding_lab(key,p,item)+f'''<article class="card section" id="l2-draft">
-        <h2>{e(item['draft_title'])}</h2><p>{e(item['draft_hint'])}</p>
-        <div class="field"><label for="draft-2">Черновик для чата</label>
-        <textarea id="draft-2" rows="8" data-draft="lesson2-code">{e(item['draft'])}</textarea></div>
-        <div class="actions no-print"><button class="btn primary" data-copy="draft-2">Скопировать ответ</button></div>
-        <p class="small muted" id="draft-status" role="status">Черновик остаётся в этом браузере. Вставь ответ в чат и отправь его сам.</p>
-        <a href="{p['repository']}#readme" target="_blank" rel="noopener">Как запустить приложение ↗</a></article>'''
+        extras=function_intro(key,p)
+    elif n==3:
+        extras=practical_blocks(key,p,program(key)[1])
     links=''.join(f'<a class="btn" href="files/{file}" download>{e(label)}</a>' for file,label in downloads)
     if n==1:
         links+='<a class="btn" href="#lessons/1/schema">Командное ДЗ ↓</a>'
         links+=f'<a class="btn" href="{PRINT_VIDEO}" target="_blank" rel="noopener noreferrer">Видео печати ↗</a>'
         links+='<a class="btn" href="#lessons/1/comparison">Сравнение печатей ↓</a>'
     elif n==2:
-        lab_link='Практика в браузере'
-        links+=f'<a class="btn primary" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="#lessons/2/lab">{lab_link} ↓</a><a class="btn" href="#lessons/2/draft">Черновик ↓</a><a class="btn" href="{p["repository"]}/issues/{item["team_issue"]}" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'
+        links+=f'''<a class="btn primary" href="#lessons/2/tasks">Домашнее задание ↓</a><a class="btn" href="#lessons/2/pr">Как открыть PR ↓</a><a class="btn" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="{p['repository']}/issues/10" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'''
+    elif n==3:
+        links+='<a class="btn" href="#lessons/2/launch">Запуск</a><a class="btn" href="#lessons/2/pr">Как обновить PR</a><a class="btn" href="#lessons/3/data">Данные</a><a class="btn" href="#lessons/3/lab">Практика в браузере</a><a class="btn" href="#lessons/3/draft">Черновик</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
-    cards=''
+    cards=trail=guide=''
+    if n==2:
+        guide=pr_guide(key,p)
+        trail=launch_guide(key,p,item)
+        if last==2:
+            trail+=f'''<details class="section deferred" id="l2-next"><summary>Занятие 03 · данные, практика в браузере и черновик</summary><div>
+            <p>Продолжим на общей встрече. Для ДЗ сдаём код через PR. Тренажёр можно открыть заранее.</p>
+            <div class="resources"><a class="btn" href="#lessons/2/data">Где в базе лежат данные</a><a class="btn" href="#lessons/2/lab">Практика в браузере</a><a class="btn" href="#lessons/2/draft">Черновик</a></div>
+{practical_blocks(key,p,item)}</div></details>'''
+        else:
+            trail+='<p class="callout"><a href="#lessons/3">Работа с базой, практика в браузере и черновик на занятии 03 →</a></p>'
+    elif n==3:
+        trail=f'<article class="card section"><h2>Если осталось время</h2><p>{e(item["extension"])}</p></article>'
     for i,(label,desc) in enumerate(item['roles'],1):
         task=p['tasks'][i-1]
         gh=ref=''
         if n==2:
             gh=f'<a href="{p["repository"]}/issues/{task["number"]}" target="_blank" rel="noopener">{task["issue"]} · Открыть задачу ↗</a>'
+            gh+=f'<p><a class="btn" href="#lessons/2/pr-{task["number"]}">Команды для № {task["number"]} →</a></p>'
             ref=f'<p><code>{e(task["file"])}</code></p><p><code>{e(task["signature"])}</code></p><p>{e(task["doc_task"])}</p>'
         cards+=f'<article class="card task-card" id="l{n}-task-{i}"><span class="number">Участник {i}</span><h3>{e(label)}</h3><p>{e(desc)}</p>{ref}{gh}</article>'
     if cards:
-        cards=f'<h2 class="section">Вклад каждого</h2><div class="grid three">{cards}</div>'
+        head='<h2 class="section">Вклад каждого</h2>'
+        if n==2:
+            head=f'''<div class="section" id="l2-tasks"><h2>Домашнее задание · Вклад каждого</h2>
+            <p>{e(item['homework'])}</p></div>'''
+        cards=head+f'<div class="grid three">{cards}</div>'
     back=f'<a href="#lessons/{n-1}">← Занятие {n-1:02}</a>' if n>1 else ''
     ahead=f'<a class="btn primary" href="#lessons/{n+1}">Занятие {n+1:02} →</a>' if n<last else ''
+    heading='Что разобрали 16 декабря' if n==2 else 'Порядок работы'
+    reminder=('В чат отправь ссылку на свой PR. В описании должны быть номер задачи и результаты проверок. Если застрял, приложи текст ошибки и укажи шаг. С базой и тренажёром продолжим на занятии 03.' if n==2 else item['homework'])
     steps=''.join('<li>'+e(x)+'</li>' for x in item['steps'])
     return f"""<div data-lesson="{n}" hidden>
     <div class="eyebrow">Занятие {n:02} · {item['mode']} · 90 минут</div>
     <h1>{e(item['title'])}</h1><p class="lead">{e(item['goal'])}</p>{files}
     <div class="callout">{e(item['theory'])}</div>
-    <article class="card"><h2>Порядок работы</h2><ol>{steps}</ol></article>
+    <article class="card"><h2>{heading}</h2><ol>{steps}</ol></article>
 {extras}
 {cards}
+{guide}
     <div class="grid equal section">
     <article class="card" id="l{n}-checklist"><h2>Моя проверка</h2>{checks(item['checks'], f'lesson{n}')}<button class="btn" data-export="{n}">Скачать мои отметки</button></article>
-    <article class="card"><h2>До следующей встречи</h2><p>{e(item['homework'])}</p><p class="small muted">Личные отметки остаются в этом браузере. Работу над приложением отслеживаем в GitHub.</p></article></div>
+    <article class="card"><h2>До следующей встречи</h2><p>{e(reminder)}</p><p class="small muted">Личные отметки остаются в этом браузере. Работу над приложением отслеживаем в GitHub.</p></article></div>
+{trail}
     <div class="section-title section">{back}{ahead}</div></div>"""
 
 def lesson_md(key, p, item):
     n=item['number']
-    lines=[f"# {p['short']} · {n:02} · {item['title']}",f"{item['mode']} · 90 минут",item['goal'],item['theory'],'## Практика']
+    lines=[f"# {p['short']} · {n:02} · {item['title']}",f"{item['mode']} · 90 минут",item['goal'],item['theory'],'## Что разобрали' if n==2 else '## Практика']
     lines.extend(f'{i}. {s}' for i,s in enumerate(item['steps'],1))
     if n==1:
         num=item['team_issue']
@@ -369,7 +533,21 @@ def lesson_md(key, p, item):
                 lines.append(f'[Видео печати 0000CB на Яндекс Диске · 12 мин 19 с]({PRINT_VIDEO})\n\n{VIDEO_TIMES}')
             lines.extend(questions)
     if n==2:
+        lines.extend(['## Первая функция · '+p['language'],p['example_note'],'```\n'+p['example']+'\n```',item['homework']])
+        lines.extend(homework_steps(p)[:-2])
+        for t in p['tasks']:
+            num=t['number']
+            lines.extend([f"### [{t['issue']} · {t['title']}]({p['repository']}/issues/{num})",t['instruction'],
+                          '\n'.join('- [ ] '+x for x in t['accept']),
+                          f"Ветка `git switch -c feature/{num}-first`",
+                          f"После проверки `git add -- {t['path']}`",
+                          f"""После просмотра изменений `git commit -m "{t['issue']} · {t['title']}"`""",
+                          f"Отправка `git push -u origin feature/{num}-first` · В описании PR `Closes #{num}`"])
         lines.extend(launch_markdown(key,p,item))
+        lines.extend(homework_steps(p)[-2:])
+    if n==3:
+        lines.append('Запуск и памятка по PR на [странице ДЗ]('+p['url']+'#lessons/2/pr).')
+        item={**program(key)[1],**item}
         lines.extend(['## SQL',item['sample_sql']])
         if key=='makerspace':
             lines.extend([f"[Практика в браузере]({p['url']}#lessons/2/lab)",
@@ -380,15 +558,16 @@ def lesson_md(key, p, item):
         lines.extend([f"[Схема БД № 10]({p['repository']}/issues/{item['team_issue']})",
                       '## '+item['draft_title'],item['draft_hint'],'```\n'+item['draft']+'\n```',
                       f"[Запуск приложения]({p['repository']}#readme)"])
-    if n==2: lines.extend([p['repository']+'#readme','```\n'+p['example']+'\n```'])
-    for i,(title,desc) in enumerate(item['roles'],1):
+    if n==3: lines.extend(['## Если осталось время',item['extension']])
+    for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
         lines.extend([f'### Участник {i} · {title}',desc])
-        if n==2: lines.append(p['repository']+'/issues/'+str(p['tasks'][i-1]['number']))
-    lines.extend(['## Проверь себя','\n'.join('- [ ] '+x for x in item['checks']),'## До следующей встречи',item['homework']])
+        if n==3: lines.append(p['repository']+'/issues/'+str(p['tasks'][i-1]['number']))
+    lines.extend(['## Проверь себя','\n'.join('- [ ] '+x for x in item['checks'])])
+    if n!=2: lines.extend(['## До следующей встречи',item['homework']])
     return '\n\n'.join(lines)+'\n'
 
-def issue_text(t):
-    return f"{t['issue']} · {t['title']}\n\nЦель: {t['instruction']}\nФайл: {t['file']}\nСигнатура: {t['signature']}\n\nДокументация: {t['doc']}\n{t['doc_task']}\n\nКритерии готовности:\n"+'\n'.join('- [ ] '+x for x in t['accept'])+'\n\nPR: связать issue, описать проверку, запросить review товарища.\n'
+def issue_text(p,t):
+    return f"{t['issue']} · {t['title']}\n\nЦель: {t['instruction']}\nФайл: {t['file']}\nСигнатура: {t['signature']}\n\nДокументация: {t['doc']}\n{t['doc_task']}\n\nКритерии готовности:\n"+'\n'.join('- [ ] '+x for x in t['accept'])+'\n\nСдай до занятия 03 отдельным PR в main. Укажи Closes #'+str(t["number"])+', команды и два фактических результата. Пришли ссылку руководителю. Исправляй замечания в той же ветке. Обязательно одобрение @Vonagu3.\n\n[Памятка и команды для задачи]('+p['url']+'#lessons/2/pr-'+str(t['number'])+')\n'
 
 def public_source(source,key,items):
     """В публичный репозиторий попадает только выпущенная часть программы."""
@@ -452,8 +631,8 @@ def build(key,p,destination=None,*,preview=False):
         (out/'files'/f"lesson{item['number']:02}-plan.md").write_text(lesson_md(key,p,item))
     for name in files: shutil.copyfile(ROOT/'materials'/name,out/'files'/name)
     if last>=2:
-        issue_bundle='\n\n---\n\n'.join(issue_text(t) for t in p['tasks'])
-        (out/'files'/'lesson02-issues.md').write_text('# Задачи занятия 02\n\n'+issue_bundle)
+        issue_bundle='\n\n---\n\n'.join(issue_text(p,t) for t in p['tasks'])
+        (out/'files'/'lesson02-issues.md').write_text('# ДЗ 02 · По одному PR на каждую задачу\n\n'+issue_bundle)
     (out/'files'/'observation-template.md').write_text(f'''# Первое наблюдение для проекта {p['name']}
 
 - Дата и участник:
@@ -481,8 +660,8 @@ def build(key,p,destination=None,*,preview=False):
     lesson='<section class="page" id="lessons" data-title="Занятия" hidden>'+menu+''.join(exercise(key,p,t,last) for t in items)+'</section>'
     project=f'''<section class="page" id="project" data-title="О проекте" hidden><div class="eyebrow">Паспорт проекта</div><h1>{e(p['name'])}</h1><p class="lead">От потребности пользователя к проверяемому результату.</p><div class="grid equal"><article class="card"><h2>Проблема</h2><p>{e(p['problem'])}</p></article><article class="card"><h2>Идея</h2><p>{e(p['idea'])}</p></article></div><article class="card section"><h2>Для кого создаём</h2>{ul(p['users'])}<h3>Сценарий</h3><p>{e(p['scenario'])}</p></article><article class="card section"><h2>Стек и его назначение</h2>{''.join(f'<div class="stack-row"><strong>{e(name)}</strong><p>{e(desc)}</p></div>' for name,desc in p['stack'])}</article><div class="section"><article class="card"><h2>Код учеников</h2><p>{e(p['student_scope'])}</p></article></div><div class="callout"><strong>Честная история разработки.</strong> Первый коммит руководителя — пустое приложение и настройки. Ученики создают функции в своих PR. Перенос готовой инфраструктуры оформляется с её происхождением и фактическим авторством.</div></section>'''
     architecture=f'''<section class="page" id="architecture" data-title="Данные и API" hidden><div class="eyebrow">Как связаны части</div><h1>Экран, код, данные и обмен</h1><p class="lead">Каждую возможность строим целиком: действие пользователя, обработка, сохранение и видимый результат.</p><article class="card"><h2>Основной путь данных</h2><div class="flow">{''.join(f'<span><b>{i+1}</b>{e(s)}</span>' for i,s in enumerate(p['flow']))}</div><p>{e(p['api_note'])}</p></article><article class="card section"><h2>Какие данные понадобятся</h2><p>{e(p['db_note'])}</p>{table(['Сущность','Смысл','Кто работает'],p['entities'])}</article><article class="card section"><h2>Обмен между компонентами</h2><a href="files/FullHeat.postman_collection.json" download>Сохранённые ответы FullHeat для Postman</a>{code(p['api_example'],'api-example')}<p>{e(p['api_caption'])}</p></article><article class="card section"><h2>Порядок реализации</h2><ol><li>Определяем действие пользователя и ожидаемый результат.</li><li>Договариваемся о данных и ошибках на маленьком примере.</li><li>Пишем элементы интерфейса и логику в связанных issues.</li><li>Подключаем сохранение и API, когда локальный сценарий понятен.</li><li>Проверяем весь путь вместе и фиксируем ограничения.</li></ol></article><div class="callout"><strong>Совместная задача двух команд:</strong> Видеоконтроль передаёт тревогу, Мейкерспейс показывает доказательство и решение руководителя. У каждой команды свой репозиторий; общая задача связывает issues обеих команд.</div></section>'''
-    git_example='git status\ngit switch main\ngit pull --ff-only\ngit switch -c feature/my-task\n# Напишите и проверьте свою часть\ngit add путь/к/своему/файлу\ngit diff --cached\ngit commit -m "Добавить функцию и её проверку"\ngit push -u origin feature/my-task'
-    team=f'''<section class="page" id="team" data-title="Команда и Git" hidden><div class="eyebrow">Работаем вместе</div><h1>Одна команда, три автора</h1><p class="lead">Каждый пишет код, проверяет работу товарища и объясняет свою часть. Руководитель отвечает за направление и принимает результат.</p><div class="flow">{''.join(f'<span><b>{i+1}</b>{s}</span>' for i,s in enumerate(['Issue','Ветка','Код и проверка','PR','Review','Объединение']))}</div><div class="grid equal section"><article class="card"><h2>Первое командное задание</h2><p>Откройте <a href="#lessons/1/schema">общую задачу #10</a> и распределите работу. Подготовьте одну схему базы данных и прикрепите её одним комментарием от команды. Закройте задачу после очного разбора. Коммиты и PR для этого задания не нужны.</p></article><article class="card"><h2>Как проверяем задачи с кодом</h2><ul><li>Связана issue и выполнены её критерии.</li><li>Изменение можно запустить.</li><li>В PR описан способ проверки.</li><li>Замечания review разобраны.</li><li>Автор объясняет свой код.</li></ul></article></div><article class="card section"><h2>Шпаргалка для своей ветки</h2><p>Перед переключением ветки сохраните собственную работу. Подставьте имя своей ветки и путь к своему файлу. Команды выполняются в новом учебном репозитории.</p>{code(git_example,'git-example')}<a href="https://www.irtuganov.pro/git-2107/" target="_blank" rel="noopener">Вернуться к Git-тренажёру</a></article><article class="card section"><h2>Содержательный review</h2><p>«Всё хорошо» недостаточно. Пример: «Проверил отмену действия: прежняя подпись осталась на месте. На узком окне текст обрезается — предлагаю перенос строки».</p><p>Не переключайте ветку поверх незакоммиченных изменений. Для чужого PR используйте чистую рабочую копию или отдельную папку проверки.</p></article><article class="card section"><h2>Репозиторий и доска</h2><div class="resources" data-repo-links></div><p class="small muted">Задачи, review и фактический статус разработки ведём в GitHub. Личные галочки портала не заменяют доску.</p><details><summary>Настроить ссылки в этом браузере</summary><div><form id="link-form"><div class="field"><label for="repo">Репозиторий GitHub</label><input id="repo" type="url"></div><div class="field"><label for="board">Доска GitHub Projects</label><input id="board" type="url"></div><button class="btn">Сохранить</button></form></div></details></article></section>'''
+    git_example=('<a class="btn primary" href="#lessons/2/pr">Пошаговая отправка PR и разбор отказа в main →</a>' if last>=2 else '')
+    team=f'''<section class="page" id="team" data-title="Команда и Git" hidden><div class="eyebrow">Работаем вместе</div><h1>Одна команда, три автора</h1><p class="lead">Каждый пишет код, проверяет работу товарища и объясняет свою часть. Руководитель отвечает за направление и принимает результат.</p><div class="flow">{''.join(f'<span><b>{i+1}</b>{s}</span>' for i,s in enumerate(['Issue','Ветка','Код и проверка','PR','Review','Объединение']))}</div><div class="grid equal section"><article class="card"><h2>Первое командное задание</h2><p>Откройте <a href="#lessons/1/schema">общую задачу #10</a> и распределите работу. Подготовьте одну схему базы данных и прикрепите её одним комментарием от команды. Закройте задачу после разбора схемы. Коммиты и PR для этого задания не нужны.</p></article><article class="card"><h2>Как проверяем задачи с кодом</h2><ul><li>Связана issue и выполнены её критерии.</li><li>Изменение можно запустить.</li><li>В PR описан способ проверки.</li><li>Замечания review разобраны.</li><li>Автор объясняет свой код.</li></ul></article></div><article class="card section"><h2>Шпаргалка для своей ветки</h2><p>Для каждой задачи создай ветку от обновлённой main. Сохрани в ней свой файл, проверь изменения, сделай коммит и отправь ветку на GitHub. Открой PR в main. Обязательное одобрение даёт руководитель @Vonagu3. После изменений кода нужно новое одобрение.</p><p>{git_example}</p><a href="https://www.irtuganov.pro/git-2107/" target="_blank" rel="noopener">Вернуться к Git-тренажёру</a></article><article class="card section"><h2>Содержательный review</h2><p>«Всё хорошо» недостаточно. Пример: «Проверил отмену действия: прежняя подпись осталась на месте. На узком окне текст обрезается — предлагаю перенос строки».</p><p>Не переключайте ветку поверх незакоммиченных изменений. Для чужого PR используйте чистую рабочую копию или отдельную папку проверки.</p></article><article class="card section"><h2>Репозиторий и доска</h2><div class="resources" data-repo-links></div><p class="small muted">Задачи, review и фактический статус разработки ведём в GitHub. Личные галочки портала не заменяют доску.</p><details><summary>Настроить ссылки в этом браузере</summary><div><form id="link-form"><div class="field"><label for="repo">Репозиторий GitHub</label><input id="repo" type="url"></div><div class="field"><label for="board">Доска GitHub Projects</label><input id="board" type="url"></div><button class="btn">Сохранить</button></form></div></details></article></section>'''
     research=f'''<section class="page" id="research" data-title="Исследование и защита" hidden><div class="eyebrow">Проверяем, а не предполагаем</div><h1>Как доказать полезность проекта</h1><p class="lead">{e(p['question'])}</p><article class="card"><h2>План исследования</h2>{ul(p['research'])}</article><article class="card section"><h2>Что записываем в каждом опыте</h2>{table(['Поле','Зачем'],[('Условия','Принтер, материал, источник, время, версия программы.'),('Гипотеза','Что проверяем и что будем сравнивать.'),('Наблюдения','Исходные данные и ссылки на файлы.'),('Результат','Измерения, ошибки и неудачные случаи.'),('Вывод','Что подтверждено и где проверка ещё нужна.')])}<div class="resources"><a class="btn" href="files/observation-template.md" download>Лист наблюдения</a></div></article><div class="callout">{e(p['limits'])}</div><div class="grid equal section"><article class="card"><h2>Материалы для защиты</h2><ul><li>Проблема и обоснование идеи.</li><li>Схема решения и собственный код.</li><li>История задач и PR.</li><li>Методика и результаты испытаний.</li><li>Ограничения и следующие шаги.</li></ul></article><article class="card"><h2>Вопросы каждому участнику</h2><ul><li>Что именно ты реализовал?</li><li>Почему выбрал такое поведение?</li><li>Как проверил свой код?</li><li>Какую ошибку обнаружил?</li><li>Что пока не удалось доказать?</li></ul></article></div></section>'''
     other=PROJECTS[p['other']]
     html=f'''<!doctype html>

@@ -73,3 +73,23 @@ h2.section{margin-bottom:16px}
  .launch-pickers .btn{flex:1 1 124px;padding:8px}
 }
 @media print{.launch-pickers [aria-pressed=false],.launch-command .btn{display:none}.launch-pickers [aria-pressed=true]{display:block;color:black;background:white}.launch-command{break-inside:avoid}}
+
+#l2-pr, #l2-tasks, #l2-data, #l2-next, #l2-function{scroll-margin-top:94px}
+.pr-guide .launch-pickers{margin:12px 0}
+.pr-guide h2{margin-bottom:12px}
+.pr-guide li,.pr-guide .btn,.task-card,.pr-guide strong{overflow-wrap:anywhere;white-space:normal}
+.pr-guide .btn{max-width:100%}
+.pr-guide details, .deferred{min-width:0}
+.deferred>summary{color:var(--accent);font-weight:700}
+.deferred>div{padding:10px 16px}
+@media(max-width:600px){
+ .deferred>div{padding:0 6px}
+ .deferred .card{padding:13px}
+ .pr-guide .launch-pickers .btn{flex-basis:100%}
+ .pr-guide ol{padding-left:20px}
+}
+
+#l2-tasks{margin-bottom:20px}
+[data-lesson="2"] .task-card{display:flex;flex-direction:column;align-items:flex-start}
+[data-lesson="2"] .task-card>a{margin-top:auto}
+[data-lesson="2"] .task-card>p:last-child{margin:10px 0 0}

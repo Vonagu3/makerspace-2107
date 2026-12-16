@@ -89,9 +89,9 @@ PROJECTS = {'makerspace': {'name': 'Мейкерспейс',
                            'file': 'QueueCount.kt',
                            'path': 'composeApp/src/commonMain/kotlin/org/makerspace/student/QueueCount.kt',
                            'signature': 'queueCount(requests: List<Request>): Int',
-                           'instruction': 'Посчитай только строки со статусом queued. Сравни с фильтром в окне и '
-                                          'результатом GET /rest/v1/requests?status=eq.queued. Подсказка — у списка '
-                                          'есть функция count с условием.',
+                           'instruction': 'Посчитай только строки со статусом queued. Сравни с фильтром в окне. Запрос '
+                                          'GET /rest/v1/requests?status=eq.queued сверим на занятии 03. Подсказка — у '
+                                          'списка есть функция count с условием.',
                            'accept': ['В начальной базе 15 заявок, в очереди 5.',
                                       'В пустом списке результат 0.',
                                       'Количество штук внутри заявки не влияет на число заявок.'],

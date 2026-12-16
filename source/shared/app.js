@@ -31,10 +31,33 @@
     setupPicker('os', unix ? 'unix' : 'win');
     setupPicker('mode', 'new');
   }
+  const guide = document.getElementById('l2-pr');
+  function choosePR(group, attr, value) {
+    if (!guide) return;
+    if (group === 'task' && guide.querySelector('[data-pick-task][aria-pressed=true]')?.dataset.pickTask !== value) {
+      choosePR('start','start','new');
+    }
+    guide.querySelectorAll('[data-pick-' + group + ']').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-pick-' + group) === value));
+    });
+    guide.querySelectorAll('[data-pr-' + attr + ']').forEach(el => {
+      el.hidden = el.getAttribute('data-pr-' + attr) !== value;
+    });
+  }
+  if (guide) {
+    guide.querySelectorAll('[data-pick-task]').forEach(button => button.addEventListener('click', () => {
+      const num = button.dataset.pickTask;
+      choosePR('task','for',num);
+      history.replaceState(null, '', '#lessons/2/pr-' + num);
+    }));
+    guide.querySelectorAll('[data-pick-start]').forEach(button => button.addEventListener('click', () => {
+      choosePR('start','start',button.dataset.pickStart);
+    }));
+  }
   function navigate() {
     const [pageName, sub, target] = location.hash.slice(1).split('/');
     const numbers = [...document.querySelectorAll('[data-lesson]')].map(el => el.dataset.lesson);
-    const number = numbers.includes(sub) ? sub : numbers[numbers.length - 1];
+    let number = numbers.includes(sub) ? sub : numbers[numbers.length - 1];
     let slot = /^\d+$/.test(sub) ? target : sub;
     // Старые ссылки из личных задач первого занятия ведут к общей схеме.
     if (pageName === 'lessons' && sub === '1' && /^task-[1-3]$/.test(slot)) {
@@ -44,7 +67,18 @@
     if (pageName === 'lessons' && /^\d+$/.test(sub) && !numbers.includes(sub)) {
       history.replaceState(null, '', '#lessons/' + number);
     }
-    const anchor = pageName === 'lessons' && slot ? 'l' + number + '-' + slot : slot;
+    if (pageName === 'lessons' && number === '2' && /^pr-1[123]$/.test(slot)) {
+      choosePR('task','for',slot.slice(3));
+      slot = 'pr';
+    }
+    // Ссылки из первых раздаточных материалов продолжают открывать те же упражнения.
+    const practice = pageName === 'lessons' && ['2','3'].includes(number) && ['data','lab','draft'].includes(slot);
+    if (practice && number === '2' && numbers.includes('3')) {
+      number = '3';
+      history.replaceState(null, '', '#lessons/3/' + slot);
+    }
+    if (practice && number === '2') document.getElementById('l2-next').open = true;
+    const anchor = pageName === 'lessons' && slot ? 'l' + (practice ? '2' : number) + '-' + slot : slot;
     document.querySelectorAll('[data-lesson]').forEach(p => { p.hidden = p.dataset.lesson !== number; });
     document.querySelectorAll('[data-tab]').forEach(a => {
       if (a.dataset.tab === number) a.setAttribute('aria-current','step');
