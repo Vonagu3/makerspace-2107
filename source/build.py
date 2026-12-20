@@ -566,6 +566,75 @@ COMPOSE_STYLE='''
 @media print{.ms-order,.ms-order b,.ms-attempt span:last-child{color:#122c33;background:white}.ms-order{border:1px solid #496168}}
 '''
 
+def attempt_rows(item):
+    """Те же заявки и запуски, что в локальном тренажёре. Базу ученика не открываем."""
+    import sqlite3
+    db=sqlite3.connect(':memory:')
+    try:
+        db.executescript((LAB/'seed.sql').read_text())
+        db.executemany('INSERT INTO requests VALUES(?,?,?,?,?)',program('makerspace')[1]['sample_rows'])
+        rows=db.execute("""SELECT r.id, r.part_name, r.quantity, count(a.id),
+             count(CASE WHEN a.status = 'completed' THEN 1 END),
+             count(CASE WHEN a.status = 'cancelled' THEN 1 END)
+             FROM requests r LEFT JOIN print_attempts a ON r.id=a.request_id
+             GROUP BY r.id ORDER BY r.id""")
+        lookup={row[0]:row for row in rows}
+        return [lookup[n] for n in item['worksheet_ids']]
+    finally:
+        db.close()
+
+
+def attempt_exercise(item):
+    sample,*practice=attempt_rows(item)
+    labels=item['worksheet_labels']
+    header=''.join(f'<th scope="col">{e(v)}</th>' for v in labels)
+    reference=''.join(f'<td data-label="{e(label)}">{e(str(x))}</td>' for label,x in zip(labels[1:],sample[1:]))
+    rows=[]
+    for number,*_ in practice:
+        fields=[]
+        for i,label in enumerate(labels[1:]):
+            attrs='maxlength="80"' if i==0 else 'inputmode="numeric" maxlength="6"'
+            fields.append(f'''<td data-label="{e(label)}"><div class="ms-cell">
+              <input type="text" {attrs} autocomplete="off" spellcheck="false" id="ms-{number}-{i}"
+               aria-label="№ {number} · {e(label)}" aria-describedby="ms-hint-{i}">
+              <span aria-hidden="true"></span></div></td>''')
+        rows.append(f'<tr data-order="{number}"><th scope="row">№ {number}</th>{"".join(fields)}</tr>')
+    data=json.dumps(practice,ensure_ascii=False).replace('<','\\u003c')
+    return f'''<form id="l3-table" class="ms-practice" autocomplete="off">
+      <script id="ms-practice-data" type="application/json">{data}</script>
+      <div class="ms-heading"><h3>Сколько раз запускали печать?</h3>
+      <span class="ms-meter" id="ms-progress"></span></div>
+      <p>{e(item['worksheet_steps'])}</p><p>{e(item['worksheet_fields'])}</p>
+      <table aria-label="Проверка заявок по данным Postman">
+        <thead><tr>{header}</tr></thead>
+        <tbody><tr class="ms-sample"><th scope="row">№ {sample[0]} <small>Пример</small></th>{reference}</tr>
+        {''.join(rows)}</tbody></table>
+      <div class="ms-controls no-print">
+        <button type="submit" class="btn primary">Проверить</button>
+        <button type="button" class="btn" id="ms-clear">Очистить таблицу</button>
+        <small>Проверка по исходной учебной базе. <span id="ms-storage">Ответы остаются в этом браузере.</span></small>
+      </div>
+      <div class="ms-result no-print" id="ms-result" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="ms-sr">
+        <span id="ms-hint-0">Поле part_name в requests</span><span id="ms-hint-1">Поле quantity в requests</span>
+        <span id="ms-hint-2">Длина массива print_attempts</span><span id="ms-hint-3">Строки со статусом completed</span><span id="ms-hint-4">Строки со статусом cancelled</span>
+      </div>
+    </form>
+    <div class="ms-bridge"><h3>От таблицы к коду</h3><p>{e(item['worksheet_question'])}</p>
+      <details id="ms-kotlin"><summary>Сравнить с Kotlin · size и count</summary>
+      {code(item['worksheet_code'],'ms-count-example')}<p>{e(item['worksheet_bridge'])}</p></details>
+    </div>'''
+
+
+def attempt_markdown(item):
+    example=attempt_rows(item)[0]
+    rows=[item['worksheet_labels'],['---']*6,example,*[[n,'','','','',''] for n in item['worksheet_ids'][1:]]]
+    grid='\n'.join('| '+' | '.join(map(str,row))+' |' for row in rows)
+    return ['## Заполни таблицу',item['worksheet_steps'],item['worksheet_fields'],grid,
+        '[Проверить на странице занятия]('+PROJECTS['makerspace']['url']+'#lessons/3/table)',
+        '## От таблицы к коду',item['worksheet_question'],'~~~kotlin\n'+item['worksheet_code']+'\n~~~',item['worksheet_bridge']]
+
+
 def compose_blocks(p, item):
     repo=p['repository']
     model=item['model'].splitlines()
@@ -575,6 +644,7 @@ def compose_blocks(p, item):
     start=f'''<article class="card section" id="l3-data">
       <span class="number">10–20 мин · Сверка данных</span><h2>Одна заявка, несколько запусков</h2>
       <p>{e(item["postman"])}</p>{table(['В коллекции Postman','Запрос'],item['queries'])}
+      {attempt_exercise(item)}
       <h3>От ответа к экрану</h3>{table(['Поле JSON','Свойство в Kotlin','Что покажем'],item['mapping'])}
       <p class="small"><a href="{repo}/blob/main/lesson/Makerspace.postman_collection.json">Коллекция проекта ↗</a> ·
       <a href="{repo}/blob/main/composeApp/src/commonMain/kotlin/org/makerspace/student/Models.kt">Models.kt ↗</a></p></article>
@@ -590,14 +660,16 @@ def compose_blocks(p, item):
       <small>Здесь меняется только схема. Напиши и запусти код у себя.</small></div></div>
       <p>{e(item["layout"])}</p><p class="callout">{e(item["restart"])}</p></article>
       <article class="card section" id="l3-example">
-      <span class="number">45–75 мин · Работа по ролям</span><h2>Как собрать карточку втулки</h2>
+      <span class="number">45–75 мин · Работа по ролям</span><h2>Как собрать карточку заявки</h2>
+      <details class="ms-sketch"><summary>После задания в Postman · посмотреть эскиз № 28</summary>
       <p>Открой № 28. Найди на эскизе заголовок, повторяющуюся строку и сводку. Какие данные меняются у каждой строки?</p>
       <div class="ms-order" aria-label="Эскиз карточки заявки № 28">
       <div><strong>{e(model[0])}</strong><b>{e(model[1])}</b></div>{sample}<strong>{e(model[-1])}</strong></div>
-      <p class="small">Подбери удобные отступы. Например, <code>Row(horizontalArrangement = Arrangement.spacedBy(8.dp))</code> оставит промежуток между текстами.</p></article>'''
+      <p class="small">Подбери удобные отступы. Например, <code>Row(horizontalArrangement = Arrangement.spacedBy(8.dp))</code> оставит промежуток между текстами.</p></details></article>'''
     end=f'''<article class="card section" id="l3-draft">
       <span class="number">75–90 мин · Показ и ДЗ</span><h2>{e(item["draft_title"])}</h2><p>{e(item["draft_hint"])}</p>
-      <ol><li>Покажи № 28 и № 29, затем вернись к № 27. Проверь, что старые строки исчезли.</li>
+      <ol><li>По своей <a href="#lessons/3/table">таблице</a> предскажи, как изменится карточка при выборе № 27 → 28 → 29 → 27. Проверь, что старые строки исчезли.</li>
+      <li>Вернись к № 41. Можно ли по статусам запусков понять, сколько деталей прошло приёмку?</li>
       <li>Выполни <code>git diff</code> в терминале. Проверь, что остался только твой компонент и в нём используются данные заявки или запуска.</li>
       <li>Задача <a href="{repo}/issues/13">№ 13</a> про счётчик очереди сдаётся отдельно. Не привязывай новую карточку к задачам № 11–13.</li></ol>
       <div class="field"><label for="ms3-draft">Черновик для PR</label>
@@ -657,7 +729,7 @@ def exercise(key, p, item, last):
     elif signals:
         links='<a class="btn primary" href="#lessons/3/data">Сигнал № 4 · SQL ↓</a><a class="btn" href="#lessons/3/python">Python</a><a class="btn" href="#lessons/3/lab">Три снимка</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'+links
     elif compose:
-        links='<a class="btn primary" href="#lessons/3/lab">Пробуем Compose ↓</a><a class="btn" href="#lessons/3/data">Postman и Kotlin</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
+        links='<a class="btn primary" href="#lessons/3/data">Postman и таблица ↓</a><a class="btn" href="#lessons/3/lab">Пробуем Compose</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=trail=guide=''
     if n==2:
@@ -767,7 +839,7 @@ def lesson_md(key, p, item):
             '## '+item['draft_title'],item['draft_hint'],item['draft']])
     elif n==3:
         lines.extend(['## Postman и Kotlin',item['postman'],*[f"- {name} · `{query}`" for name,query in item['queries']],
-            *[' → '.join(row) for row in item['mapping']], '## Пробуем Compose',item['setup'], item['demo'],
+            *attempt_markdown(item),'## От ответа к экрану',*[' → '.join(row) for row in item['mapping']], '## Пробуем Compose',item['setup'], item['demo'],
             '~~~kotlin\n'+item['sample']+'\n~~~',item['layout'],item['restart'],'## Эскиз','~~~\n'+item['model']+'\n~~~',
             '## '+item['draft_title'],item['draft_hint'],'~~~\n'+item['draft']+'\n~~~',
             'Задачу № 13 про очередь сдаём отдельно. Не связывай компоненты с № 11–13.',
@@ -827,7 +899,10 @@ def build(key,p,destination=None,*,preview=False):
             app.write('\n'+(LAB/'lab.js').read_text().replace('sqlite.js?v=BUILD_HASH','sqlite.js?v='+version))
         with (out/'style.css').open('a') as css:
             css.write('\n'+(LAB/'lab.css').read_text())
-            if last>=3: css.write(COMPOSE_STYLE)
+            if last>=3: css.write(COMPOSE_STYLE+(ROOT/'shared'/'attempts.css').read_text())
+        if last>=3:
+            with (out/'app.js').open('a') as app:
+                app.write('\n'+(ROOT/'shared'/'attempts.js').read_text())
     elif with_signals:
         engine=out/'sqlite.js'
         engine.write_text(signal_engine())
@@ -945,6 +1020,9 @@ printf '%s\\n' 'Изменения отправлены. Статус публи
             for name in ['sql-wasm-inline.js','LICENSE-sql.js.txt']:
                 shutil.copyfile(LAB/name,source/'shared'/'lab'/name)
         elif with_lab:
+            if last>=3:
+                for name in ('attempts.js','attempts.css'):
+                    shutil.copyfile(ROOT/'shared'/name,source/'shared'/name)
             (source/'shared'/'lab').mkdir(exist_ok=True)
             for name in LAB_FILES:
                 shutil.copyfile(LAB/name,source/'shared'/'lab'/name)
