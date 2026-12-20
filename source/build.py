@@ -556,14 +556,42 @@ COMPOSE_STYLE='''
 .ms-output{display:flex;flex-direction:column;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);padding:12px;border-radius:8px;margin:6px 0 10px;align-items:flex-start}
 .ms-output span{padding:5px 8px;background:var(--soft);border:1px solid var(--accent);border-radius:4px;font-size:.95rem}
 #ms-row:checked~.ms-output{flex-direction:row}
-.ms-order{margin:16px 0;padding:20px 24px;border-radius:15px;color:#f7fcfc;background:#172e36;max-width:760px}
-.ms-order>div:first-child{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:1.13rem;border-bottom:1px solid #496168;padding-bottom:12px;margin-bottom:8px}
-.ms-order b{color:#ffd4b8}
-.ms-attempt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font:1rem/2 var(--mono);overflow-wrap:anywhere}
-.ms-attempt span:last-child{text-align:right;color:#b7e9dd}
-.ms-order>strong{display:block;border-top:1px solid #496168;margin-top:8px;padding-top:10px}
-@media(max-width:510px){.ms-order{padding:12px}.ms-attempt{font-size:.79rem;grid-template-columns:1fr .9fr 1.2fr}.ms-layout label{padding-right:4px}.ms-output{padding:5px}.ms-output span{font-size:.81rem;padding:3px}}
-@media print{.ms-order,.ms-order b,.ms-attempt span:last-child{color:#122c33;background:white}.ms-order{border:1px solid #496168}}
+@media(max-width:510px){.ms-layout label{padding-right:4px}.ms-output{padding:5px}.ms-output span{font-size:.81rem;padding:3px}}
+.six-pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:12px;margin:18px 0}
+.six-pairs>div{display:grid;gap:7px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:15px}
+.six-pairs a{display:flex;align-items:baseline;gap:8px;line-height:1.35;text-decoration:none}
+.six-pairs a:hover{text-decoration:underline}
+.six-pairs strong,.six-preview span{white-space:nowrap;font-size:.8rem}
+.six-pairs h3{margin:0 0 4px}
+.six-pairs small{color:var(--muted);margin-top:5px}
+#l3-start,#l3-example,#l3-tasks,[id^=l3-task-]{scroll-margin-top:24px;overflow-wrap:anywhere}
+#l3-tasks+p{overflow-wrap:anywhere}
+.six-duo{margin:18px 0}
+.six-duo .task-card{display:flex;flex-direction:column;min-width:0}
+.six-duo .task-card>p:last-child{margin:auto 0 0;padding-top:10px}
+.six-duo .task-card details{margin:5px 0;padding:0 12px}
+.six-duo .task-card details summary{padding:10px 0}
+.six-duo .task-card details[open]{padding-bottom:12px}
+.ms-sketch>p,#l3-lab>details>p{margin:10px 16px 16px}
+.ms-sketch>fieldset{margin-inline:clamp(6px,1vw,16px)}
+#l3-lab>details .actions,#l3-lab>details pre{margin:12px 16px}
+.six-duo .task-card pre{min-width:0;max-width:100%}
+.six-duo .task-card>p{margin:5px 0 9px}
+.six-views{border:none;min-width:0;padding:0;margin:14px 0 0}
+.six-views legend{padding:0 0 10px;color:var(--muted)}
+.six-views label{cursor:pointer;margin:0 14px 0 4px}
+.six-views input{accent-color:var(--accent)}
+.six-preview{margin:15px 0;padding:14px 20px;border-radius:15px;background:#172e36;display:none}
+#ms-view-28:checked~[data-order="28"],#ms-view-29:checked~[data-order="29"],#ms-view-30:checked~[data-order="30"]{display:block}
+.six-preview>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.six-preview>div:first-child{border-bottom:1px solid #577078;padding-bottom:7px;margin-bottom:5px;font-weight:650}
+.six-preview>div:last-child{border-top:1px solid #577078;padding-top:7px;margin-top:5px}
+.six-preview a{display:flex;align-items:baseline;gap:10px;text-decoration:none;border-radius:6px;color:#fff;padding:6px}
+.six-preview a:last-child{flex-direction:row-reverse;text-align:right;color:#b7e9dd}
+.six-preview a:hover,.six-preview a:focus-visible{background:#34565f;text-decoration:underline}
+.six-preview span{color:#ffd4b8;font-weight:600}
+@media(max-width:740px){.six-preview{padding:10px}.six-preview a,.six-preview a:last-child{flex-direction:column;gap:1px}.six-preview a:last-child{align-items:flex-end}.six-views label{margin-right:6px}}
+@media print{.six-preview,.six-preview a,.six-preview a:last-child,.six-preview span{color:#172e36;background:white}.six-preview{border:1px solid #172e36}}
 '''
 
 def attempt_rows(item):
@@ -635,12 +663,70 @@ def attempt_markdown(item):
         '## От таблицы к коду',item['worksheet_question'],'~~~kotlin\n'+item['worksheet_code']+'\n~~~',item['worksheet_bridge']]
 
 
+def compose_pairs(item):
+    def member(i):
+        title=item['parts'][i-1]['title']
+        return f'<a href="#lessons/3/task-{i}"><strong>MS-{i:02}</strong> {e(title)}</a>'
+    rows=''.join(f'<div><h3>{e(label)}</h3>{member(left)}{member(right)}<small>{e(question)}</small></div>'
+                 for label,left,right,question in item['pairs'])
+    return f'<div class="six-pairs">{rows}</div>'
+
+
+def compose_sketch(item):
+    model=item['model'].splitlines()
+    def role(i,value):
+        return f'<a href="#lessons/3/task-{i}"><span>MS-{i:02}</span>{e(value)}</a>'
+    def line(left,right,i):
+        return f'<div>{role(i,left)}{role(i+3,right)}</div>'
+    def card(number,heading,state,attempts,summary,counts):
+        history=''.join(line(printer+'  ·  '+job,status,2) for printer,job,status in attempts)
+        return f'<div class="six-preview" data-order="{number}">{line(heading,state,1)}{history}{line(summary,counts,3)}</div>'
+    example=card(28,model[0],model[1],[x.split() for x in model[3:6]],model[-2],model[-1])
+    empty=card(29,'№ 29 · Держатель · 3 шт.','Заявка · В очереди',[],'Запусков пока нет','Завершено 0 · отменено 0')
+    active=card(30,'№ 30 · Крепление · 1 шт.','Заявка · Печатается',[('FullHeat','T006','Печатается')],'Запусков · 1','Завершено 0 · отменено 0')
+    choices=''.join(f'<input type="radio" id="ms-view-{n}" name="ms-view" {"checked" if n==28 else ""}><label for="ms-view-{n}">№ {n}</label>' for n in (28,29,30))
+    return f'<fieldset class="six-views"><legend>Выбери заявку, затем нажми на свою часть эскиза</legend>{choices}{example}{empty}{active}</fieldset>'
+
+
+def compose_start(p,item):
+    return f'''<article class="card section" id="l3-start">
+      <span class="number">0–10 мин · Одна команда</span><h2>Три пары, шесть авторов</h2>
+      <p>Если ты уже работал с Kotlin, помоги напарнику запустить проект. У каждого своя копия. Пишите код одновременно, затем проверьте друг друга.</p>
+      {compose_pairs(item)}
+      <p>{e(item["setup"])}</p>
+      <p><a href="#lessons/2/launch">Первый запуск и JDK 17</a> · <a href="{p['repository']}/pull/{item['starter_pr']}">Статус заготовки · PR № {item['starter_pr']} ↗</a></p>
+      <p>{e(item['git_note'])}</p>
+      <p>После создания своей ветки закрой старое окно приложения и запусти проект заново. В Windows выполни <code>.\\run.bat</code>, на macOS и Linux — <code>./run.sh</code>.</p>
+      <p>Выбери № 27. В тёмной карточке под очередью найди подписи MS-01…06. Открой свой файл рядом с App.kt. В этой ветке у остальных могут остаться пробные подписи.</p>
+    </article>'''
+
+
+def compose_task(item,i):
+    part=item['parts'][i-1]
+    command='git switch -c '+part["branch"]+' origin/'
+    return f'''<article class="card task-card" id="l3-task-{i}">
+      <span class="number">MS-{i:02} · {e(part['pair'])}</span><h3>{e(part['title'])}</h3>
+      <p><code>{e(part['file'])}</code></p><p><code>{e(part['signature'])}</code></p>
+      <p>{e(part['task'])}</p>
+      <details><summary>Создать свою ветку</summary>
+      <p>{e(item['git_note'])}</p><p>Если PR № 18 открыт</p>{code(command+item['starter_branch'],f'ms-open-{i}')}
+      <p>Если PR № 18 уже объединили</p>{code(command+'main',f'ms-main-{i}')}</details>
+      <details><summary>С чего начать</summary><p>{e(part['start'])}</p><a href="#lessons/3/lab">Пример на Kotlin</a></details>
+      <p><strong>Проверка.</strong> {e(part["test"])}</p>
+      <details><summary>Если успел</summary><p>{e(part["more"])}</p></details>
+      <details><summary>Как сдать свою часть</summary>
+      <p>Проверь результат в приложении и выполни <code>git status</code>. Если видишь только свой файл, сохрани его в своей ветке. Команды вводи по одной из корня проекта.</p>
+      <pre><code>git add composeApp/src/commonMain/kotlin/org/makerspace/student/{e(part['file'])}
+git diff --cached --stat</code></pre>
+      <p>Проверь имя файла. В списке должна быть одна строка с твоим файлом.</p>
+      <pre><code>git commit -m "MS-{i:02} · {e(part['title'])}"
+git push -u origin {e(part['branch'])}</code></pre>
+      <p>{e(item['review'])}</p><a href="#lessons/3/draft">К черновику для PR →</a></details>
+      <p class="small"><a href="#lessons/3/task-{part['mate']}">Напарник · MS-{part['mate']:02} →</a></p></article>'''
+
+
 def compose_blocks(p, item):
     repo=p['repository']
-    model=item['model'].splitlines()
-    def grid(line):
-        return '<div class="ms-attempt">'+''.join(f'<span>{e(v)}</span>' for v in line.split())+'</div>'
-    sample=''.join(grid(line) for line in model[3:6])
     start=f'''<article class="card section" id="l3-data">
       <span class="number">10–20 мин · Сверка данных</span><h2>Одна заявка, несколько запусков</h2>
       <p>{e(item["postman"])}</p>{table(['В коллекции Postman','Запрос'],item['queries'])}
@@ -649,7 +735,9 @@ def compose_blocks(p, item):
       <p class="small"><a href="{repo}/blob/main/lesson/Makerspace.postman_collection.json">Коллекция проекта ↗</a> ·
       <a href="{repo}/blob/main/composeApp/src/commonMain/kotlin/org/makerspace/student/Models.kt">Models.kt ↗</a></p></article>
       <article class="card section" id="l3-lab">
-      <span class="number">20–40 мин · Все вместе</span><h2>Два текста в Compose</h2><p>{e(item["setup"])}</p>
+      <span class="number">20–40 мин · Все вместе</span><h2>Два текста в Compose</h2><details><summary>Если впервые пишешь на Kotlin</summary><p>{e(item["kotlin_hint"])}</p>
+      <p>В Kotlin val задаёт значение, when выбирает подпись, а знак $ вставляет значение в текст. Пример для чтения</p>
+      {code(item['kotlin_sample'],'ms-first-kotlin')}</details>
       <p>{e(item["demo"])}</p>
       <div class="grid equal"><div>{code(item['sample'],'ms3-example')}</div>
       <div class="ms-layout"><h3>Как расположатся два текста?</h3>
@@ -660,24 +748,24 @@ def compose_blocks(p, item):
       <small>Здесь меняется только схема. Напиши и запусти код у себя.</small></div></div>
       <p>{e(item["layout"])}</p><p class="callout">{e(item["restart"])}</p></article>
       <article class="card section" id="l3-example">
-      <span class="number">45–75 мин · Работа по ролям</span><h2>Как собрать карточку заявки</h2>
-      <details class="ms-sketch"><summary>После задания в Postman · посмотреть эскиз № 28</summary>
-      <p>Открой № 28. Найди на эскизе заголовок, повторяющуюся строку и сводку. Какие данные меняются у каждой строки?</p>
-      <div class="ms-order" aria-label="Эскиз карточки заявки № 28">
-      <div><strong>{e(model[0])}</strong><b>{e(model[1])}</b></div>{sample}<strong>{e(model[-1])}</strong></div>
+      <span class="number">45–70 мин · Работа по ролям</span><h2>Как собрать карточку заявки</h2>
+      <details class="ms-sketch"><summary>После задания в Postman · сравнить три заявки</summary>
+      <p>Это эскиз общей карточки. В своей ветке замени только свою подпись. Как изменится история без запусков и во время печати?</p>
+      {compose_sketch(item)}
       <p class="small">Подбери удобные отступы. Например, <code>Row(horizontalArrangement = Arrangement.spacedBy(8.dp))</code> оставит промежуток между текстами.</p></details></article>'''
     end=f'''<article class="card section" id="l3-draft">
-      <span class="number">75–90 мин · Показ и ДЗ</span><h2>{e(item["draft_title"])}</h2><p>{e(item["draft_hint"])}</p>
+      <span class="number">70–90 мин · Проверка, показ и ДЗ</span><h2>{e(item["draft_title"])}</h2><p>{e(item["draft_hint"])}</p>
+      <p>С 70-й минуты работайте по шесть минут на каждого. Автор управляет приложением. Напарник проверяет одну строку по JSON. Поменяйтесь ролями. С 82-й минуты у каждого минута на показ группе.</p>
       <ol><li>По своей <a href="#lessons/3/table">таблице</a> предскажи, как изменится карточка при выборе № 27 → 28 → 29 → 27. Проверь, что старые строки исчезли.</li>
       <li>Вернись к № 41. Можно ли по статусам запусков понять, сколько деталей прошло приёмку?</li>
       <li>Выполни <code>git diff</code> в терминале. Проверь, что остался только твой компонент и в нём используются данные заявки или запуска.</li>
       <li>Задача <a href="{repo}/issues/13">№ 13</a> про счётчик очереди сдаётся отдельно. Не привязывай новую карточку к задачам № 11–13.</li></ol>
-      <div class="field"><label for="ms3-draft">Черновик для PR</label>
+      <p>{e(item["review"])}</p><div class="field"><label for="ms3-draft">Черновик для PR</label>
       <textarea rows="7" id="ms3-draft" data-draft="lesson3-compose">{e(item['draft'])}</textarea></div>
       <div class="actions no-print"><button class="btn primary" data-copy="ms3-draft">Скопировать черновик</button>
       <a class="btn" href="{repo}/pulls" target="_blank" rel="noopener">Pull requests ↗</a></div>
       <p class="small muted" id="ms3-draft-status" role="status">Черновик сохраняется только в этом браузере.</p></article>'''
-    return start,end
+    return compose_start(p,item)+start,end
 
 
 def exercise(key, p, item, last):
@@ -729,7 +817,7 @@ def exercise(key, p, item, last):
     elif signals:
         links='<a class="btn primary" href="#lessons/3/data">Сигнал № 4 · SQL ↓</a><a class="btn" href="#lessons/3/python">Python</a><a class="btn" href="#lessons/3/lab">Три снимка</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'+links
     elif compose:
-        links='<a class="btn primary" href="#lessons/3/data">Postman и таблица ↓</a><a class="btn" href="#lessons/3/lab">Пробуем Compose</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
+        links='<a class="btn primary" href="#lessons/3/start">Пары и запуск ↓</a><a class="btn" href="#lessons/3/data">Postman и таблица</a><a class="btn" href="#lessons/3/lab">Пробуем Compose</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=trail=guide=''
     if n==2:
@@ -746,8 +834,8 @@ def exercise(key, p, item, last):
         trail=f'<article class="card section"><h2>К чему идём</h2><p>{e(item["extension"])}</p></article>'
     elif n==3:
         trail=f'<article class="card section"><h2>Если осталось время</h2><p>{e(item["extension"])}</p></article>'
-    for i,(label,desc) in enumerate(item['roles'],1):
-        task=p['tasks'][i-1]
+    for i,(label,desc) in enumerate([] if compose else item['roles'],1):
+        task=p['tasks'][i-1] if n==2 or signals else None
         gh=ref=''
         if n==2:
             gh=f'<a href="{p["repository"]}/issues/{task["number"]}" target="_blank" rel="noopener">{task["issue"]} · Открыть задачу ↗</a>'
@@ -760,11 +848,8 @@ def exercise(key, p, item, last):
             else:
                 num=task['number']
                 gh=f'<a target="_blank" rel="noopener" href="{p["repository"]}/issues/{num}">Задача № {num} ↗</a> · <a href="#lessons/2/pr-{num}">Как сдать PR</a>'
-        if compose:
-            part=item['parts'][i-1]
-            ref=f'<p><code>{e(part["file"])}</code></p><p><code>{e(part["signature"])}</code></p><p>На чистой обновлённой main</p><pre><code>git switch -c {e(part["branch"])}</code></pre><p><strong>Проверка.</strong> {e(part["test"])}</p><details><summary>Если успел</summary><p>{e(part["more"])}</p></details>'
         cards+=f'<article class="card task-card" id="l{n}-task-{i}"><span class="number">Участник {i}</span><h3>{e(label)}</h3><p>{e(desc)}</p>{ref}{gh}</article>'
-    if cards:
+    if cards or compose:
         head='<h2 class="section">Вклад каждого</h2>'
         if n==2:
             head=f'''<div class="section" id="l2-tasks"><h2>Домашнее задание · Вклад каждого</h2>
@@ -773,8 +858,11 @@ def exercise(key, p, item, last):
         if signals:
             head='<h2 class="section" id="l3-tasks">Вклад каждого</h2><p>Если вас двое, сначала закончите № 11 и № 13. Договоритесь, кто подготовит поиск кадра дома. У каждой задачи своя ветка.</p>'
         if compose:
-            head='<h2 class="section" id="l3-tasks">Мой компонент</h2><p>Договоритесь, кто какую часть делает. У каждого свой файл. Подключение к App.kt уже есть в заготовке.</p>'
-        cards=head+f'<div class="grid three">{cards}</div>'
+            head='<h2 class="section" id="l3-tasks">Шесть компонентов одной карточки</h2><p>Открой свой файл в composeApp/src/commonMain/kotlin/org/makerspace/student. Меняй только тело своей функции. Вызовы в App.kt уже есть. <a href="#lessons/3/start">К парам и запуску ↑</a></p>'
+            cards=''.join(f'<div class="grid equal six-duo">{compose_task(item,left)}{compose_task(item,right)}</div>' for _,left,right,_ in item['pairs'])
+        else:
+            cards=f'<div class="grid three">{cards}</div>'
+        cards=head+cards
     back=f'<a href="#lessons/{n-1}">← Занятие {n-1:02}</a>' if n>1 else ''
     ahead=f'<a class="btn primary" href="#lessons/{n+1}">Занятие {n+1:02} →</a>' if n<last else ''
     heading='Что разобрали 16 декабря' if n==2 else 'Порядок работы'
@@ -838,11 +926,13 @@ def lesson_md(key, p, item):
             'Запуск из корня проекта в Windows — py -3.12 src/printwatch/check_search.py, на Mac — python3.12 src/printwatch/check_search.py.',
             '## '+item['draft_title'],item['draft_hint'],item['draft']])
     elif n==3:
-        lines.extend(['## Postman и Kotlin',item['postman'],*[f"- {name} · `{query}`" for name,query in item['queries']],
-            *attempt_markdown(item),'## От ответа к экрану',*[' → '.join(row) for row in item['mapping']], '## Пробуем Compose',item['setup'], item['demo'],
+        lines.extend(['## Три пары, шесть авторов',*[f'{label} · MS-{left:02} и MS-{right:02}. {question}' for label,left,right,question in item['pairs']],
+            item['setup'], item['git_note'],f"[Статус заготовки]({p['repository']}/pull/{item['starter_pr']})",
+            '## Postman и Kotlin',item['postman'],*[f"- {name} · `{query}`" for name,query in item['queries']],
+            *attempt_markdown(item),'## От ответа к экрану',*[' → '.join(row) for row in item['mapping']], '## Пробуем Compose',item['kotlin_hint'],item['demo'],
             '~~~kotlin\n'+item['sample']+'\n~~~',item['layout'],item['restart'],'## Эскиз','~~~\n'+item['model']+'\n~~~',
             '## '+item['draft_title'],item['draft_hint'],'~~~\n'+item['draft']+'\n~~~',
-            'Задачу № 13 про очередь сдаём отдельно. Не связывай компоненты с № 11–13.',
+            item['review'],'Задачу № 13 про очередь сдаём отдельно. Не связывай компоненты с № 11–13.',
             f"[Запуск приложения]({p['repository']}#readme) · [Коллекция Postman]({p['repository']}/blob/main/lesson/Makerspace.postman_collection.json)"])
     if n==3: lines.extend(['## К чему идём' if key=='printwatch' else '## Если осталось время',item['extension']])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
@@ -851,7 +941,9 @@ def lesson_md(key, p, item):
         elif n==3 and key=='printwatch': lines.append(p['repository']+'/issues/'+str(p['tasks'][i-1]['number']))
         elif n==3:
             part=item['parts'][i-1]
-            lines.extend([f"`{part['file']}` · `{part['signature']}`",f"Ветка от обновлённой main — `git switch -c {part['branch']}`",part['test'],'Дополнительно. '+part['more']])
+            lines.extend([f"MS-{i:02} · `{part['file']}` · `{part['signature']}`",f"Напарник · MS-{part['mate']:02}. {part['question']}",part['start'],
+                f"До объединения PR № 18 · `git switch -c {part['branch']} origin/{item['starter_branch']}`",
+                f"После объединения · `git switch -c {part['branch']} origin/main`",part['test'],'Дополнительно. '+part['more']])
     lines.extend(['## Проверь себя','\n'.join('- [ ] '+x for x in item['checks'])])
     if n!=2: lines.extend(['## До следующей встречи',item['homework']])
     return '\n\n'.join(lines)+'\n'
@@ -952,26 +1044,33 @@ def build(key,p,destination=None,*,preview=False):
 Для записи укажите её происхождение. Не называйте просмотр записи живым наблюдением.
 ''')
     nav=''.join(f'<a href="#{slug}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">{icon}</svg>{label}</a>' for (slug,label),icon in zip(NAV,ICONS))
-    issue_labels=[' · '+task['issue'] if last==2 else '' for task in p['tasks']]
+    joint=key=='makerspace' and last>=3
+    issue_labels=[' · '+p['tasks'][i]['issue'] if last==2 else f' · MS-{i+1:02}' if joint and last==3 else '' for i in range(len(current['roles']))]
+    group_size='6 участников' if joint else '3 участника'
+    project_title='Одна команда, шесть авторов' if joint else 'Одна команда, три автора'
+    contributions='Шесть компонентов одной карточки' if joint and last==3 else 'Вклад участников' if joint else 'Три вклада в общий результат'
+    next_project='Сначала все шестеро работаем над заявками и печатью в «Мейкерспейсе». Затем вместе переходим к «Видеоконтролю». У проектов отдельные репозитории. Общий результат — сигнал камеры в карточке запуска и решение руководителя.'
+    connection='<strong>Как связаны проекты.</strong> '+next_project if joint else '<strong>Совместная задача двух команд:</strong> Видеоконтроль передаёт тревогу, Мейкерспейс показывает доказательство и решение руководителя. У каждой команды свой репозиторий; общая задача связывает issues обеих команд.'
+    team_links=('<article class="card section"><h2>Занятие 03 · Общая карточка</h2><p>'+next_project+'</p>'+compose_pairs(items[2])+'<p>'+e(items[2]['review'])+'</p></article>') if joint else ''
     task_cards=''.join(f'<article class="card task-card"><span class="number">Участник {i}{issue_labels[i-1]}</span><h3>{e(title)}</h3><p>{e(desc)}</p><a href="#lessons/{last}/task-{i}">Открыть задание</a></article>' for i,(title,desc) in enumerate(current["roles"],1))
     if task_cards:
-        task_cards=f'<div class="section-title section"><h2>Три вклада в общий результат</h2><a href="#team">Как работаем вместе</a></div><div class="grid three">{task_cards}</div>'
+        task_cards=f'<div class="section-title section"><h2>{contributions}</h2><a href="#team">Как работаем вместе</a></div><div class="grid three">{task_cards}</div>'
     milestone=''.join(f'<article class="milestone"><span class="number">{e(month)}</span><div><h3>{e(title)}</h3><p>{e(desc)}</p></div></article>' for month,title,desc in p['roadmap'])
     screen=(f'<div class="camera-window">Архив · 30 кадров</div>' if key=='printwatch' else f'<strong>{e(p["screen_title"])}</strong><div class="wire">{e(p["screen_empty"])}</div>')
-    overview=f'''<section class="page" id="overview" data-title="Обзор проекта"><div class="hero"><div class="hero-grid"><div><div class="eyebrow">Проектная мастерская · 7 класс</div><h1>{e(p['hero'])}</h1><p class="lead">{e(p['intro'])}</p><div class="tags"><span class="tag">3 участника</span><span class="tag">2 × 90 минут в неделю</span><span class="tag">Декабрь — март</span></div><a class="btn primary" href="#lessons">Открыть занятие {last:02}</a></div><div><div class="mini-app"><div class="mini-top"><span>{e(p['screen_title'])}</span><span class="mono">01</span></div><div class="mini-main">{screen}<p class="mini-caption">{e(p['screen_hint'])}</p></div></div><p class="mini-caption">Учебный макет первого экрана</p></div></div></div>
+    overview=f'''<section class="page" id="overview" data-title="Обзор проекта"><div class="hero"><div class="hero-grid"><div><div class="eyebrow">Проектная мастерская · 7 класс</div><h1>{e(p['hero'])}</h1><p class="lead">{e(p['intro'])}</p><div class="tags"><span class="tag">{group_size}</span><span class="tag">2 × 90 минут в неделю</span><span class="tag">Декабрь — март</span></div><a class="btn primary" href="#lessons">Открыть занятие {last:02}</a></div><div><div class="mini-app"><div class="mini-top"><span>{e(p['screen_title'])}</span><span class="mono">01</span></div><div class="mini-main">{screen}<p class="mini-caption">{e(p['screen_hint'])}</p></div></div><p class="mini-caption">Учебный макет первого экрана</p></div></div></div>
 <div class="grid two section"><article class="card"><span class="eyebrow">Занятие {last:02}</span><h2>{e(current["title"])}</h2><p>{e(current['goal'])}</p><div class="tags"><span class="tag">{current["mode"]} · 90 минут</span></div><a href="#lessons">План, практика и проверка</a></article><article class="card accent"><h2>Мой прогресс</h2><p class="small">Отметьте выполненное на странице занятия.</p><progress data-progress aria-label="Личные шаги курса"></progress><p data-progress-text class="small"></p><p class="small muted">Личные отметки сохраняются в этом браузере. Статус разработки ведём в GitHub.</p><a href="#lessons/{last}/checklist">Открыть чек-лист</a></article></div>
 {task_cards}<div class="section-title section"><h2>Маршрут до защиты</h2><span class="small muted">Ориентир, не отчёт о готовности</span></div><div class="timeline">{milestone}</div><div class="card section"><h2>Рабочее пространство команды</h2><div class="resources" data-repo-links></div></div></section>'''
     tabs=''.join(f'<a href="#lessons/{n}" data-tab="{n}"><span>{n:02} · {t["mode"]}</span>{e(t["title"])}</a>' for n,t in enumerate(items,1))
     menu=f'<nav class="sessions no-print" aria-label="Программа встреч">{tabs}</nav>' if last>1 else ''
     lesson='<section class="page" id="lessons" data-title="Занятия" hidden>'+menu+''.join(exercise(key,p,t,last) for t in items)+'</section>'
     project=f'''<section class="page" id="project" data-title="О проекте" hidden><div class="eyebrow">Паспорт проекта</div><h1>{e(p['name'])}</h1><p class="lead">От потребности пользователя к проверяемому результату.</p><div class="grid equal"><article class="card"><h2>Проблема</h2><p>{e(p['problem'])}</p></article><article class="card"><h2>Идея</h2><p>{e(p['idea'])}</p></article></div><article class="card section"><h2>Для кого создаём</h2>{ul(p['users'])}<h3>Сценарий</h3><p>{e(p['scenario'])}</p></article><article class="card section"><h2>Стек и его назначение</h2>{''.join(f'<div class="stack-row"><strong>{e(name)}</strong><p>{e(desc)}</p></div>' for name,desc in p['stack'])}</article><div class="section"><article class="card"><h2>Код учеников</h2><p>{e(p['student_scope'])}</p></article></div><div class="callout"><strong>Честная история разработки.</strong> Первый коммит руководителя — пустое приложение и настройки. Ученики создают функции в своих PR. Перенос готовой инфраструктуры оформляется с её происхождением и фактическим авторством.</div></section>'''
-    architecture=f'''<section class="page" id="architecture" data-title="Данные и API" hidden><div class="eyebrow">Как связаны части</div><h1>Экран, код, данные и обмен</h1><p class="lead">Каждую возможность строим целиком: действие пользователя, обработка, сохранение и видимый результат.</p><article class="card"><h2>Основной путь данных</h2><div class="flow">{''.join(f'<span><b>{i+1}</b>{e(s)}</span>' for i,s in enumerate(p['flow']))}</div><p>{e(p['api_note'])}</p></article><article class="card section"><h2>Какие данные понадобятся</h2><p>{e(p['db_note'])}</p>{table(['Сущность','Смысл','Кто работает'],p['entities'])}</article><article class="card section"><h2>Обмен между компонентами</h2><a href="files/FullHeat.postman_collection.json" download>Сохранённые ответы FullHeat для Postman</a>{code(p['api_example'],'api-example')}<p>{e(p['api_caption'])}</p></article><article class="card section"><h2>Порядок реализации</h2><ol><li>Определяем действие пользователя и ожидаемый результат.</li><li>Договариваемся о данных и ошибках на маленьком примере.</li><li>Пишем элементы интерфейса и логику в связанных issues.</li><li>Подключаем сохранение и API, когда локальный сценарий понятен.</li><li>Проверяем весь путь вместе и фиксируем ограничения.</li></ol></article><div class="callout"><strong>Совместная задача двух команд:</strong> Видеоконтроль передаёт тревогу, Мейкерспейс показывает доказательство и решение руководителя. У каждой команды свой репозиторий; общая задача связывает issues обеих команд.</div></section>'''
+    architecture=f'''<section class="page" id="architecture" data-title="Данные и API" hidden><div class="eyebrow">Как связаны части</div><h1>Экран, код, данные и обмен</h1><p class="lead">Каждую возможность строим целиком: действие пользователя, обработка, сохранение и видимый результат.</p><article class="card"><h2>Основной путь данных</h2><div class="flow">{''.join(f'<span><b>{i+1}</b>{e(s)}</span>' for i,s in enumerate(p['flow']))}</div><p>{e(p['api_note'])}</p></article><article class="card section"><h2>Какие данные понадобятся</h2><p>{e(p['db_note'])}</p>{table(['Сущность','Смысл','Кто работает'],p['entities'])}</article><article class="card section"><h2>Обмен между компонентами</h2><a href="files/FullHeat.postman_collection.json" download>Сохранённые ответы FullHeat для Postman</a>{code(p['api_example'],'api-example')}<p>{e(p['api_caption'])}</p></article><article class="card section"><h2>Порядок реализации</h2><ol><li>Определяем действие пользователя и ожидаемый результат.</li><li>Договариваемся о данных и ошибках на маленьком примере.</li><li>Пишем элементы интерфейса и логику в связанных issues.</li><li>Подключаем сохранение и API, когда локальный сценарий понятен.</li><li>Проверяем весь путь вместе и фиксируем ограничения.</li></ol></article><div class="callout">{connection}</div></section>'''
     git_example=('<a class="btn primary" href="#lessons/2/pr">Пошаговая отправка PR и разбор отказа в main →</a>' if last>=2 else '')
-    team=f'''<section class="page" id="team" data-title="Команда и Git" hidden><div class="eyebrow">Работаем вместе</div><h1>Одна команда, три автора</h1><p class="lead">Каждый пишет код, проверяет работу товарища и объясняет свою часть. Руководитель отвечает за направление и принимает результат.</p><div class="flow">{''.join(f'<span><b>{i+1}</b>{s}</span>' for i,s in enumerate(['Issue','Ветка','Код и проверка','PR','Review','Объединение']))}</div><div class="grid equal section"><article class="card"><h2>Первое командное задание</h2><p>Откройте <a href="#lessons/1/schema">общую задачу #10</a> и распределите работу. Подготовьте одну схему базы данных и прикрепите её одним комментарием от команды. Закройте задачу после разбора схемы. Коммиты и PR для этого задания не нужны.</p></article><article class="card"><h2>Как проверяем задачи с кодом</h2><ul><li>Связана issue и выполнены её критерии.</li><li>Изменение можно запустить.</li><li>В PR описан способ проверки.</li><li>Замечания review разобраны.</li><li>Автор объясняет свой код.</li></ul></article></div><article class="card section"><h2>Шпаргалка для своей ветки</h2><p>Для каждой задачи создай ветку от обновлённой main. Сохрани в ней свой файл, проверь изменения, сделай коммит и отправь ветку на GitHub. Открой PR в main. Обязательное одобрение даёт руководитель @Vonagu3. После изменений кода нужно новое одобрение.</p><p>{git_example}</p><a href="https://www.irtuganov.pro/git-2107/" target="_blank" rel="noopener">Вернуться к Git-тренажёру</a></article><article class="card section"><h2>Содержательный review</h2><p>«Всё хорошо» недостаточно. Пример: «Проверил отмену действия: прежняя подпись осталась на месте. На узком окне текст обрезается — предлагаю перенос строки».</p><p>Не переключайте ветку поверх незакоммиченных изменений. Для чужого PR используйте чистую рабочую копию или отдельную папку проверки.</p></article><article class="card section"><h2>Репозиторий и доска</h2><div class="resources" data-repo-links></div><p class="small muted">Задачи, review и фактический статус разработки ведём в GitHub. Личные галочки портала не заменяют доску.</p><details><summary>Настроить ссылки в этом браузере</summary><div><form id="link-form"><div class="field"><label for="repo">Репозиторий GitHub</label><input id="repo" type="url"></div><div class="field"><label for="board">Доска GitHub Projects</label><input id="board" type="url"></div><button class="btn">Сохранить</button></form></div></details></article></section>'''
+    team=f'''<section class="page" id="team" data-title="Команда и Git" hidden><div class="eyebrow">Работаем вместе</div><h1>{project_title}</h1><p class="lead">Каждый пишет код, проверяет работу товарища и объясняет свою часть. Руководитель отвечает за направление и принимает результат.</p>{team_links}<div class="flow">{''.join(f'<span><b>{i+1}</b>{s}</span>' for i,s in enumerate(['Issue','Ветка','Код и проверка','PR','Review','Объединение']))}</div><div class="grid equal section"><article class="card"><h2>Первое командное задание</h2><p>Откройте <a href="#lessons/1/schema">общую задачу #10</a> и распределите работу. Подготовьте одну схему базы данных и прикрепите её одним комментарием от команды. Закройте задачу после разбора схемы. Коммиты и PR для этого задания не нужны.</p></article><article class="card"><h2>Как проверяем задачи с кодом</h2><ul><li>{'В PR указана роль и выполнены условия карточки.' if joint else 'Связана issue и выполнены её критерии.'}</li><li>Изменение можно запустить.</li><li>В PR описан способ проверки.</li><li>Замечания review разобраны.</li><li>Автор объясняет свой код.</li></ul></article></div><article class="card section"><h2>Шпаргалка для своей ветки</h2><p>{'Для занятия 03 сверь базовую ветку с инструкцией в своей карточке.' if joint else 'Для каждой задачи создай ветку от обновлённой main.'} Сохрани в ней свой файл, проверь изменения, сделай коммит и отправь ветку на GitHub. {'Открой PR в согласованную ветку.' if joint else 'Открой PR в main.'} Обязательное одобрение даёт руководитель @Vonagu3. После изменений кода нужно новое одобрение.</p><p>{git_example}</p><a href="https://www.irtuganov.pro/git-2107/" target="_blank" rel="noopener">Вернуться к Git-тренажёру</a></article><article class="card section"><h2>Содержательный review</h2><p>«Всё хорошо» недостаточно. Пример: «Проверил отмену действия: прежняя подпись осталась на месте. На узком окне текст обрезается — предлагаю перенос строки».</p><p>Не переключайте ветку поверх незакоммиченных изменений. Для чужого PR используйте чистую рабочую копию или отдельную папку проверки.</p></article><article class="card section"><h2>Репозиторий и доска</h2><div class="resources" data-repo-links></div><p class="small muted">Задачи, review и фактический статус разработки ведём в GitHub. Личные галочки портала не заменяют доску.</p><details><summary>Настроить ссылки в этом браузере</summary><div><form id="link-form"><div class="field"><label for="repo">Репозиторий GitHub</label><input id="repo" type="url"></div><div class="field"><label for="board">Доска GitHub Projects</label><input id="board" type="url"></div><button class="btn">Сохранить</button></form></div></details></article></section>'''
     research=f'''<section class="page" id="research" data-title="Исследование и защита" hidden><div class="eyebrow">Проверяем, а не предполагаем</div><h1>Как доказать полезность проекта</h1><p class="lead">{e(p['question'])}</p><article class="card"><h2>План исследования</h2>{ul(p['research'])}</article><article class="card section"><h2>Что записываем в каждом опыте</h2>{table(['Поле','Зачем'],[('Условия','Принтер, материал, источник, время, версия программы.'),('Гипотеза','Что проверяем и что будем сравнивать.'),('Наблюдения','Исходные данные и ссылки на файлы.'),('Результат','Измерения, ошибки и неудачные случаи.'),('Вывод','Что подтверждено и где проверка ещё нужна.')])}<div class="resources"><a class="btn" href="files/observation-template.md" download>Лист наблюдения</a></div></article><div class="callout">{e(p['limits'])}</div><div class="grid equal section"><article class="card"><h2>Материалы для защиты</h2><ul><li>Проблема и обоснование идеи.</li><li>Схема решения и собственный код.</li><li>История задач и PR.</li><li>Методика и результаты испытаний.</li><li>Ограничения и следующие шаги.</li></ul></article><article class="card"><h2>Вопросы каждому участнику</h2><ul><li>Что именно ты реализовал?</li><li>Почему выбрал такое поведение?</li><li>Как проверил свой код?</li><li>Какую ошибку обнаружил?</li><li>Что пока не удалось доказать?</li></ul></article></div></section>'''
     other=PROJECTS[p['other']]
     html=f'''<!doctype html>
-<html lang="ru" data-project="{key}" data-repository="{e(p['repository'])}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{e(p['intro'])}"><title>{e(p['name'])} · проектная мастерская 2107</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v={style_version}"><script src="app.js?v={app_version}" defer></script></head><body><a class="skip" href="#overview">К содержанию</a><aside class="sidebar"><a class="brand" href="#overview"><span class="mark">{p['letter']}</span><span>{e(p['short'])}<small>Проектная мастерская 2107</small></span></a><p class="nav-label">ПРОЕКТ И ЗАНЯТИЯ</p><nav class="nav" aria-label="Основная навигация">{nav}</nav><div class="side-bottom"><a href="{other['url']}">Команда «{e(other['short'])}»</a><a href="https://www.irtuganov.pro/git-2107/" target="_blank" rel="noopener">Git-тренажёр</a><div class="side-note">Учимся создавать продукт<br>Декабрь 2026 — март 2027</div></div></aside><div class="shell"><header class="topbar"><span>Мастерская / <b id="breadcrumb">Обзор проекта</b></span><div class="actions"><span class="tag">7 класс</span><button class="btn" id="theme" aria-label="Переключить светлую и тёмную тему">Тема</button></div></header><main id="main">{overview}{lesson}{project}{architecture}{team}{research}<footer class="footer">{e(p['name'])} · учебный портал команды. Декабрь 2026 — март 2027.</footer></main></div><div class="toast" id="status" role="status" aria-live="polite"></div><noscript><p>Для переключения разделов включите JavaScript. <a href="files/lesson01-plan.md">Скачать план первого урока</a>.</p></noscript></body></html>'''
+<html lang="ru" data-project="{key}" data-repository="{e(p['repository'])}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{e(p['intro'])}"><title>{e(p['name'])} · проектная мастерская 2107</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v={style_version}"><script src="app.js?v={app_version}" defer></script></head><body><a class="skip" href="#overview">К содержанию</a><aside class="sidebar"><a class="brand" href="#overview"><span class="mark">{p['letter']}</span><span>{e(p['short'])}<small>Проектная мастерская 2107</small></span></a><p class="nav-label">ПРОЕКТ И ЗАНЯТИЯ</p><nav class="nav" aria-label="Основная навигация">{nav}</nav><div class="side-bottom"><a href="{other['url']}">{'Проект' if joint else 'Команда'} «{e(other['short'])}»</a><a href="https://www.irtuganov.pro/git-2107/" target="_blank" rel="noopener">Git-тренажёр</a><div class="side-note">Учимся создавать продукт<br>Декабрь 2026 — март 2027</div></div></aside><div class="shell"><header class="topbar"><span>Мастерская / <b id="breadcrumb">Обзор проекта</b></span><div class="actions"><span class="tag">7 класс</span><button class="btn" id="theme" aria-label="Переключить светлую и тёмную тему">Тема</button></div></header><main id="main">{overview}{lesson}{project}{architecture}{team}{research}<footer class="footer">{e(p['name'])} · учебный портал команды. Декабрь 2026 — март 2027.</footer></main></div><div class="toast" id="status" role="status" aria-live="polite"></div><noscript><p>Для переключения разделов включите JavaScript. <a href="files/lesson01-plan.md">Скачать план первого урока</a>.</p></noscript></body></html>'''
     (out/'index.html').write_text(html)
     color='#086e65' if key=='printwatch' else '#bd521c'
     (out/'favicon.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="{color}"/><text x="24" y="33" text-anchor="middle" fill="white" font-family="sans-serif" font-size="29">{p["letter"]}</text></svg>')
