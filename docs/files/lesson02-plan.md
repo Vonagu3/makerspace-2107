@@ -214,9 +214,9 @@ git clone https://github.com/Vonagu3/makerspace-app-2107.git
 | Windows · PowerShell | `Test-Path -LiteralPath .\run.bat, .\gradlew.bat -PathType Leaf` → два True | `.\run.bat --check` | `.\run.bat` |
 | macOS / Linux | `ls ./run.sh ./gradlew` → оба файла | `./run.sh --check` | `./run.sh` |
 
-## На занятии 03 · работа с базой, практика в браузере и общий разбор PR
+## Занятие 03 · Карточка на Compose
 
-Эта часть не входит в домашнее задание. [Открыть практику](https://www.irtuganov.pro/makerspace-2107/#lessons/2/lab).
+[Программа и задания](https://www.irtuganov.pro/makerspace-2107/#lessons/3)
 
 ## Проверь себя
 

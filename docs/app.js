@@ -122,12 +122,13 @@
     }
     // Ссылки из первых раздаточных материалов продолжают открывать те же упражнения.
     const practice = pageName === 'lessons' && ['2','3'].includes(number) && ['data','lab','draft'].includes(slot);
-    if (practice && number === '2' && numbers.includes('3')) {
+    const separate=!!document.getElementById('l3-data');
+    if (practice && number === '2' && numbers.includes('3') && !separate) {
       number = '3';
       history.replaceState(null, '', '#lessons/3/' + slot);
     }
     if (practice && number === '2') document.getElementById('l2-next').open = true;
-    const anchor = pageName === 'lessons' && slot ? 'l' + (practice ? '2' : number) + '-' + slot : slot;
+    const anchor = pageName === 'lessons' && slot ? 'l' + (practice && !separate ? '2' : number) + '-' + slot : slot;
     document.querySelectorAll('[data-lesson]').forEach(p => { p.hidden = p.dataset.lesson !== number; });
     document.querySelectorAll('[data-tab]').forEach(a => {
       if (a.dataset.tab === number) a.setAttribute('aria-current','step');
@@ -177,7 +178,7 @@
     const key = 'draft:' + input.dataset.draft;
     const saved = read(key, null);
     if (typeof saved === 'string') input.value = saved;
-    const hint = document.getElementById('draft-status'), normal = hint.textContent;
+    const hint = document.getElementById(input.id+'-status') || document.getElementById('draft-status'), normal = hint.textContent;
     input.addEventListener('input', () => {
       hint.textContent = write(key, input.value) ? normal : 'Браузер не сохранил черновик. Скопируй ответ до закрытия страницы.';
     });
@@ -187,7 +188,7 @@
     const draft = target instanceof HTMLTextAreaElement;
     const text = (draft ? target.value : target.textContent).trim();
     if (!text) { notify('Сначала введи ответ.'); return; }
-    try { await navigator.clipboard.writeText(text); notify(draft ? 'Ответ скопирован. Вставь его в чат.' : 'Текст скопирован'); }
+    try { await navigator.clipboard.writeText(text); notify(draft && target.id!=='sig-sql' ? 'Ответ скопирован. Вставь его в чат.' : 'Текст скопирован'); }
     catch {
       if (draft) { target.focus(); target.select(); }
       else { const range = document.createRange(); range.selectNodeContents(target); const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range); }

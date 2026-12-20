@@ -33,9 +33,10 @@ def table(headers, rows):
 def code(text, ident):
     return f'<div class="actions no-print"><button class="btn" data-copy="{ident}">Скопировать пример</button></div><pre><code id="{ident}">{e(text)}</code></pre>'
 
-def checks(items, group):
+def checks(items, group, scope=None):
     # Старая отметка личного ответа не подтверждает сдачу командной схемы.
     def check_id(i):
+        if scope: return f"{scope}-{i}"
         if group=="lesson2": return f"lesson2-pr-{i}"
         if group=="lesson3" and i<3: return f"lesson2-code-{i}"
         return "lesson1-team-schema" if group=="lesson1" and i==3 else f"{group}-{i}"
@@ -53,6 +54,50 @@ def engine_script():
     script += (LAB/'worker.js').read_text()
     return ('/* sql.js 1.17.0\n'+(LAB/'LICENSE-sql.js.txt').read_text()+'\n*/\n'
             'window.lessonWorkerSource = '+json.dumps(script,ensure_ascii=False)+';\n')
+
+SIGNALS = ROOT/'shared'/'signals'
+SIGNAL_FILES = ('view.html','after.html','signals.js','signals.css','seed.sql','worker.js')
+
+def signal_samples():
+    import sqlite3
+    db=sqlite3.connect(':memory:')
+    db.row_factory=sqlite3.Row
+    try:
+        db.executescript((SIGNALS/'seed.sql').read_text())
+        result={}
+        for row in db.execute("""SELECT a.id AS n, f.id, f.session_id, f.seconds, f.position
+                              FROM alerts a JOIN frames f ON a.frame_id=f.id ORDER BY a.id"""):
+            photos=[x[0] for x in db.execute('SELECT image_ref FROM frames WHERE session_id=? ORDER BY position',(row['session_id'],))]
+            pos=row['position']
+            result[str(row['n'])]={**dict(row),'photos':photos[pos-2:pos+1],'total':len(photos)}
+        return result
+    finally:
+        db.close()
+
+def signal_assets():
+    return ['signals.pdf',*sorted({name for r in signal_samples().values() for name in r['photos']})]
+
+def signal_blocks(p,item):
+    samples=signal_samples()
+    buttons=''.join(f'<button class="btn" type="button" aria-pressed="{str(n=="4").lower()}" data-signal="{n}">№ {n}</button>' for n in samples)
+    photos=''.join(f'<figure><a target="_blank" rel="noopener" href="files/{name}"><img width="252" height="448" loading="lazy" src="files/{name}" alt="{alt}"></a><figcaption>{txt}</figcaption></figure>'
+        for name,alt,txt in zip(samples['4']['photos'],('Кадр перед сигналом','Кадр сигнала','Кадр после сигнала'),('За 5 с','Сигнал','Через 5 с')))
+    subs={'REPO':p['repository'],'SRC':p['repository']+'/blob/main/src/printwatch','BUTTONS':buttons,'PHOTOS':photos,
+          'SQL':e(item['sample_sql']),'TITLE':e(item['draft_title']),'DRAFT':e(item['draft']),'HINT':e(item['draft_hint']),
+          'NOTE':e(item['search_note']),'TESTS':code(item['search_tests'],'search-tests'),'VERIFY':code(item['verify_sql'],'verify-label')}
+    def fill(filename):
+        text=(SIGNALS/filename).read_text()
+        for k,v in subs.items(): text=text.replace('@'+k+'@',v)
+        return text
+    data=json.dumps(samples,ensure_ascii=False).replace('<','\\u003c')
+    return f'<script type="application/json" id="sig-samples">{data}</script>'+fill('view.html'),fill('after.html')
+
+def signal_engine():
+    lib=(LAB/'sql-wasm-inline.js').read_text()
+    script=lib+'\n;const seed='+json.dumps((SIGNALS/'seed.sql').read_text())+';\n'+(SIGNALS/'worker.js').read_text()
+    return ('/* sql.js 1.17.0\n'+(LAB/'LICENSE-sql.js.txt').read_text()+'\n*/\n'
+            'window.lessonWorkerSource = '+json.dumps(script,ensure_ascii=False)+';\n')
+
 
 def frame_practice():
     cards=[]
@@ -498,9 +543,77 @@ def launch_markdown(key,p,item):
         +f'| Windows · PowerShell | `{cfg["win_check"]}` → два True | `.\\run.bat --check` | `.\\run.bat` |\n'
         +f'| macOS / Linux | `{cfg["unix_check"]}` → оба файла | `./run.sh --check` | `./run.sh` |']
 
+COMPOSE_STYLE='''
+/* Карточка выбранной заявки. Учебный пример работает и без сети. */
+#l3-lab .grid>*{min-width:0}
+#l3-lab pre,#l3-lab pre code,[data-lesson="3"] .task-card pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+#l3-lab .grid+p{margin-top:16px}
+#l3-lab .ms-layout{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ms-layout fieldset{margin:0;padding:0;border:0;min-width:0}
+.ms-layout legend,.ms-layout small{color:var(--muted);font-size:.875rem}
+.ms-layout label{cursor:pointer;display:inline-block;padding:6px 12px 6px 4px;font-family:var(--mono)}
+.ms-layout input{accent-color:var(--accent)}
+.ms-output{display:flex;flex-direction:column;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);padding:12px;border-radius:8px;margin:6px 0 10px;align-items:flex-start}
+.ms-output span{padding:5px 8px;background:var(--soft);border:1px solid var(--accent);border-radius:4px;font-size:.95rem}
+#ms-row:checked~.ms-output{flex-direction:row}
+.ms-order{margin:16px 0;padding:20px 24px;border-radius:15px;color:#f7fcfc;background:#172e36;max-width:760px}
+.ms-order>div:first-child{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:1.13rem;border-bottom:1px solid #496168;padding-bottom:12px;margin-bottom:8px}
+.ms-order b{color:#ffd4b8}
+.ms-attempt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font:1rem/2 var(--mono);overflow-wrap:anywhere}
+.ms-attempt span:last-child{text-align:right;color:#b7e9dd}
+.ms-order>strong{display:block;border-top:1px solid #496168;margin-top:8px;padding-top:10px}
+@media(max-width:510px){.ms-order{padding:12px}.ms-attempt{font-size:.79rem;grid-template-columns:1fr .9fr 1.2fr}.ms-layout label{padding-right:4px}.ms-output{padding:5px}.ms-output span{font-size:.81rem;padding:3px}}
+@media print{.ms-order,.ms-order b,.ms-attempt span:last-child{color:#122c33;background:white}.ms-order{border:1px solid #496168}}
+'''
+
+def compose_blocks(p, item):
+    repo=p['repository']
+    model=item['model'].splitlines()
+    def grid(line):
+        return '<div class="ms-attempt">'+''.join(f'<span>{e(v)}</span>' for v in line.split())+'</div>'
+    sample=''.join(grid(line) for line in model[3:6])
+    start=f'''<article class="card section" id="l3-data">
+      <span class="number">10–20 мин · Сверка данных</span><h2>Одна заявка, несколько запусков</h2>
+      <p>{e(item["postman"])}</p>{table(['В коллекции Postman','Запрос'],item['queries'])}
+      <h3>От ответа к экрану</h3>{table(['Поле JSON','Свойство в Kotlin','Что покажем'],item['mapping'])}
+      <p class="small"><a href="{repo}/blob/main/lesson/Makerspace.postman_collection.json">Коллекция проекта ↗</a> ·
+      <a href="{repo}/blob/main/composeApp/src/commonMain/kotlin/org/makerspace/student/Models.kt">Models.kt ↗</a></p></article>
+      <article class="card section" id="l3-lab">
+      <span class="number">20–40 мин · Все вместе</span><h2>Два текста в Compose</h2><p>{e(item["setup"])}</p>
+      <p>{e(item["demo"])}</p>
+      <div class="grid equal"><div>{code(item['sample'],'ms3-example')}</div>
+      <div class="ms-layout"><h3>Как расположатся два текста?</h3>
+      <fieldset><legend>Проверь свой прогноз</legend>
+      <input type="radio" name="ms-flow" id="ms-column" checked><label for="ms-column">Column</label>
+      <input type="radio" name="ms-flow" id="ms-row"><label for="ms-row">Row</label>
+      <div class="ms-output"><span>Принтер</span><span>FullHeat</span></div></fieldset>
+      <small>Здесь меняется только схема. Напиши и запусти код у себя.</small></div></div>
+      <p>{e(item["layout"])}</p><p class="callout">{e(item["restart"])}</p></article>
+      <article class="card section" id="l3-example">
+      <span class="number">45–75 мин · Работа по ролям</span><h2>Как собрать карточку втулки</h2>
+      <p>Открой № 28. Найди на эскизе заголовок, повторяющуюся строку и сводку. Какие данные меняются у каждой строки?</p>
+      <div class="ms-order" aria-label="Эскиз карточки заявки № 28">
+      <div><strong>{e(model[0])}</strong><b>{e(model[1])}</b></div>{sample}<strong>{e(model[-1])}</strong></div>
+      <p class="small">Подбери удобные отступы. Например, <code>Row(horizontalArrangement = Arrangement.spacedBy(8.dp))</code> оставит промежуток между текстами.</p></article>'''
+    end=f'''<article class="card section" id="l3-draft">
+      <span class="number">75–90 мин · Показ и ДЗ</span><h2>{e(item["draft_title"])}</h2><p>{e(item["draft_hint"])}</p>
+      <ol><li>Покажи № 28 и № 29, затем вернись к № 27. Проверь, что старые строки исчезли.</li>
+      <li>Выполни <code>git diff</code> в терминале. Проверь, что остался только твой компонент и в нём используются данные заявки или запуска.</li>
+      <li>Задача <a href="{repo}/issues/13">№ 13</a> про счётчик очереди сдаётся отдельно. Не привязывай новую карточку к задачам № 11–13.</li></ol>
+      <div class="field"><label for="ms3-draft">Черновик для PR</label>
+      <textarea rows="7" id="ms3-draft" data-draft="lesson3-compose">{e(item['draft'])}</textarea></div>
+      <div class="actions no-print"><button class="btn primary" data-copy="ms3-draft">Скопировать черновик</button>
+      <a class="btn" href="{repo}/pulls" target="_blank" rel="noopener">Pull requests ↗</a></div>
+      <p class="small muted" id="ms3-draft-status" role="status">Черновик сохраняется только в этом браузере.</p></article>'''
+    return start,end
+
+
 def exercise(key, p, item, last):
     n=item['number']
-    extras=''
+    extras=after=''
+    signals=n==3 and key=='printwatch'
+    compose=n==3 and key=='makerspace'
+    mark_scope="lesson3-compose" if compose else None
     downloads=[]
     if n==1:
         downloads=[('start.pdf','Практика • PDF'),('FullHeat.postman_collection.json','Примеры Postman')]
@@ -529,8 +642,11 @@ def exercise(key, p, item, last):
     elif n==2:
         downloads=[('orders.pdf' if key=='makerspace' else 'visibility.pdf','Рабочий лист • PDF'),('lesson02-issues.md','Три задачи • MD')]
         extras=function_intro(key,p)
-    elif n==3:
-        extras=practical_blocks(key,p,program(key)[1])
+    elif signals:
+        extras,after=signal_blocks(p,item)
+        downloads=[('signals.pdf','Рабочий лист · PDF')]
+    elif compose:
+        extras,after=compose_blocks(p,item)
     links=''.join(f'<a class="btn" href="files/{file}" download>{e(label)}</a>' for file,label in downloads)
     if n==1:
         links+='<a class="btn" href="#lessons/1/schema">Командное ДЗ ↓</a>'
@@ -538,20 +654,24 @@ def exercise(key, p, item, last):
         links+='<a class="btn" href="#lessons/1/comparison">Сравнение печатей ↓</a>'
     elif n==2:
         links+=f'''<a class="btn primary" href="#lessons/2/tasks">Домашнее задание ↓</a><a class="btn" href="#lessons/2/learn">Разборы перед ДЗ ↓</a><a class="btn" href="#lessons/2/pr">Как открыть PR ↓</a><a class="btn" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="{p['repository']}/issues/10" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'''
-    elif n==3:
-        links+='<a class="btn" href="#lessons/2/launch">Запуск</a><a class="btn" href="#lessons/2/pr">Как обновить PR</a><a class="btn" href="#lessons/3/data">Данные</a><a class="btn" href="#lessons/3/lab">Практика в браузере</a><a class="btn" href="#lessons/3/draft">Черновик</a>'
+    elif signals:
+        links='<a class="btn primary" href="#lessons/3/data">Сигнал № 4 · SQL ↓</a><a class="btn" href="#lessons/3/python">Python</a><a class="btn" href="#lessons/3/lab">Три снимка</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'+links
+    elif compose:
+        links='<a class="btn primary" href="#lessons/3/lab">Пробуем Compose ↓</a><a class="btn" href="#lessons/3/data">Postman и Kotlin</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=trail=guide=''
     if n==2:
         guide=primer_section(p)+pr_guide(key,p)
         trail=launch_guide(key,p,item)
-        if last==2:
-            trail+=f'''<details class="section deferred" id="l2-next"><summary>Занятие 03 · данные, практика в браузере и черновик</summary><div>
+        if last>=2:
+            label='Дополнительная практика · A01, B10 и C10' if last>2 else 'Занятие 03 · данные, практика в браузере и черновик'
+            if last>=3 and key=='makerspace': label='Дополнительная практика · SQL и очередь'
+            trail+=f'''<details class="section deferred" id="l2-next"><summary>{label}</summary><div>
             <p>Продолжим на общей встрече. Для ДЗ сдаём код через PR. Тренажёр можно открыть заранее.</p>
             <div class="resources"><a class="btn" href="#lessons/2/data">Где в базе лежат данные</a><a class="btn" href="#lessons/2/lab">Практика в браузере</a><a class="btn" href="#lessons/2/draft">Черновик</a></div>
 {practical_blocks(key,p,item)}</div></details>'''
-        else:
-            trail+='<p class="callout"><a href="#lessons/3">Работа с базой, практика в браузере и черновик на занятии 03 →</a></p>'
+    elif signals:
+        trail=f'<article class="card section"><h2>К чему идём</h2><p>{e(item["extension"])}</p></article>'
     elif n==3:
         trail=f'<article class="card section"><h2>Если осталось время</h2><p>{e(item["extension"])}</p></article>'
     for i,(label,desc) in enumerate(item['roles'],1):
@@ -562,6 +682,15 @@ def exercise(key, p, item, last):
             topic=p["primers"][task["number"]]["topic"]
             gh+=f'<p class="task-actions"><a class="btn primary" href="#lessons/2/learn-{task["number"]}">{e(topic)} →</a><a class="btn" href="#lessons/2/pr-{task["number"]}">Команды для № {task["number"]} →</a></p>'
             ref=f'<p><code>{e(task["file"])}</code></p><p><code>{e(task["signature"])}</code></p><p>{e(task["doc_task"])}</p>'
+        if signals:
+            if i==2:
+                gh='<a href="#lessons/3/search">Пример, проверка и отправка ↓</a>'
+            else:
+                num=task['number']
+                gh=f'<a target="_blank" rel="noopener" href="{p["repository"]}/issues/{num}">Задача № {num} ↗</a> · <a href="#lessons/2/pr-{num}">Как сдать PR</a>'
+        if compose:
+            part=item['parts'][i-1]
+            ref=f'<p><code>{e(part["file"])}</code></p><p><code>{e(part["signature"])}</code></p><p>На чистой обновлённой main</p><pre><code>git switch -c {e(part["branch"])}</code></pre><p><strong>Проверка.</strong> {e(part["test"])}</p><details><summary>Если успел</summary><p>{e(part["more"])}</p></details>'
         cards+=f'<article class="card task-card" id="l{n}-task-{i}"><span class="number">Участник {i}</span><h3>{e(label)}</h3><p>{e(desc)}</p>{ref}{gh}</article>'
     if cards:
         head='<h2 class="section">Вклад каждого</h2>'
@@ -569,11 +698,17 @@ def exercise(key, p, item, last):
             head=f'''<div class="section" id="l2-tasks"><h2>Домашнее задание · Вклад каждого</h2>
             <p>{e(item['homework'])}</p>
             <p><strong>С чего начать?</strong> Открой разбор в своей карточке. На примере плеера потренируйся читать код, затем переходи к командам Git. Ответы на самопроверку сдавать не нужно.</p></div>'''
+        if signals:
+            head='<h2 class="section" id="l3-tasks">Вклад каждого</h2><p>Если вас двое, сначала закончите № 11 и № 13. Договоритесь, кто подготовит поиск кадра дома. У каждой задачи своя ветка.</p>'
+        if compose:
+            head='<h2 class="section" id="l3-tasks">Мой компонент</h2><p>Договоритесь, кто какую часть делает. У каждого свой файл. Подключение к App.kt уже есть в заготовке.</p>'
         cards=head+f'<div class="grid three">{cards}</div>'
     back=f'<a href="#lessons/{n-1}">← Занятие {n-1:02}</a>' if n>1 else ''
     ahead=f'<a class="btn primary" href="#lessons/{n+1}">Занятие {n+1:02} →</a>' if n<last else ''
     heading='Что разобрали 16 декабря' if n==2 else 'Порядок работы'
     reminder=('В чат отправь ссылку на свой PR. В описании должны быть номер задачи и результаты проверок. Если застрял, приложи текст ошибки и укажи шаг. С базой и тренажёром продолжим на занятии 03.' if n==2 else item['homework'])
+    if n==2 and last>=3 and key=='makerspace':
+        reminder='Оставь ссылку на свой PR и два примера проверки. На занятии 03 применим эти функции в карточке заявки.'
     steps=''.join('<li>'+e(x)+'</li>' for x in item['steps'])
     return f"""<div data-lesson="{n}" hidden>
     <div class="eyebrow">Занятие {n:02} · {item['mode']} · 90 минут</div>
@@ -582,9 +717,10 @@ def exercise(key, p, item, last):
     <article class="card"><h2>{heading}</h2><ol>{steps}</ol></article>
 {extras}
 {cards}
+{after}
 {guide}
     <div class="grid equal section">
-    <article class="card" id="l{n}-checklist"><h2>Моя проверка</h2>{checks(item['checks'], f'lesson{n}')}<button class="btn" data-export="{n}">Скачать мои отметки</button></article>
+    <article class="card" id="l{n}-checklist"><h2>Моя проверка</h2>{checks(item['checks'], f'lesson{n}', mark_scope)}<button class="btn" data-export="{n}">Скачать мои отметки</button></article>
     <article class="card"><h2>До следующей встречи</h2><p>{e(reminder)}</p><p class="small muted">Личные отметки остаются в этом браузере. Работу над приложением отслеживаем в GitHub.</p></article></div>
 {trail}
     <div class="section-title section">{back}{ahead}</div></div>"""
@@ -617,24 +753,33 @@ def lesson_md(key, p, item):
                           f"""После просмотра изменений `git commit -m "{t['issue']} · {t['title']}"`""",
                           f"Отправка `git push -u origin feature/{num}-first` · В описании PR `Closes #{num}`"])
         lines.extend(launch_markdown(key,p,item))
-        lines.extend(homework_steps(p)[-2:])
-    if n==3:
-        lines.append('Запуск и памятка по PR на [странице ДЗ]('+p['url']+'#lessons/2/pr).')
-        item={**program(key)[1],**item}
-        lines.extend(['## SQL',item['sample_sql']])
-        if key=='makerspace':
-            lines.extend([f"[Практика в браузере]({p['url']}#lessons/2/lab)",
-                'Выполни запрос, измени количество у № 27 с 2 на 5 и верни 2. Сравни JSON с карточкой. Составь подписи для № 27 и № 29, выбери статусы и нажми «Проверить». Дополнительно посчитай заявки со статусом queued. У тренажёра отдельная база до перезагрузки страницы.'])
+        if key=='makerspace' and released(key)>=3:
+            lines.extend(['## Занятие 03 · Карточка на Compose', '[Программа и задания]('+p['url']+'#lessons/3)'])
         else:
-            lines.extend([f"[Практика в браузере]({p['url']}#lessons/2/lab)",
-                'Оцени A01, B10 и C10. Выбери под каждым фото «Норма», «Проблема» или «Не видно» и объясни свой выбор. Предскажи, что покажут «Назад» на A01 и «Вперёд» на B10. Скопируй общий ответ и отправь в чат занятия. Черновик ниже заполни после работы над кодом.'])
-        lines.extend([f"[Схема БД № 10]({p['repository']}/issues/{item['team_issue']})",
-                      '## '+item['draft_title'],item['draft_hint'],'```\n'+item['draft']+'\n```',
-                      f"[Запуск приложения]({p['repository']}#readme)"])
-    if n==3: lines.extend(['## Если осталось время',item['extension']])
+            lines.extend(homework_steps(p)[-2:])
+    if n==3 and key=='printwatch':
+        lines.extend([f"[Тренажёр]({p['url']}#lessons/3/data) · [Схема № 10]({p['repository']}/issues/10) · [Запуск]({p['repository']}#readme)",
+            '## Сигнал № 4', '~~~sql\n'+item['sample_sql']+'\n~~~',
+            'Проследи путь store.frames() → dict(row) → caption(frame, len(rows)). Временно выведи print(frame, total) перед return в caption.py. Сравни позицию, индекс списка и время от начала видео. Удали отладочный вывод.',
+            '## Оценка кадра','Сравни соседние снимки. Объясни выбор между «Норма», «Проблема» и «Не видно». После изменения оценки перезапусти приложение и проверь локальную базу.',
+            '~~~sql\n'+item['verify_sql']+'\n~~~','## Поиск',item['search_note'],'~~~python\n'+item['search_tests']+'\n~~~',
+            'Запуск из корня проекта в Windows — py -3.12 src/printwatch/check_search.py, на Mac — python3.12 src/printwatch/check_search.py.',
+            '## '+item['draft_title'],item['draft_hint'],item['draft']])
+    elif n==3:
+        lines.extend(['## Postman и Kotlin',item['postman'],*[f"- {name} · `{query}`" for name,query in item['queries']],
+            *[' → '.join(row) for row in item['mapping']], '## Пробуем Compose',item['setup'], item['demo'],
+            '~~~kotlin\n'+item['sample']+'\n~~~',item['layout'],item['restart'],'## Эскиз','~~~\n'+item['model']+'\n~~~',
+            '## '+item['draft_title'],item['draft_hint'],'~~~\n'+item['draft']+'\n~~~',
+            'Задачу № 13 про очередь сдаём отдельно. Не связывай компоненты с № 11–13.',
+            f"[Запуск приложения]({p['repository']}#readme) · [Коллекция Postman]({p['repository']}/blob/main/lesson/Makerspace.postman_collection.json)"])
+    if n==3: lines.extend(['## К чему идём' if key=='printwatch' else '## Если осталось время',item['extension']])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
         lines.extend([f'### Участник {i} · {title}',desc])
-        if n==3: lines.append(p['repository']+'/issues/'+str(p['tasks'][i-1]['number']))
+        if n==3 and key=='printwatch' and i==2: lines.append(p['url']+'#lessons/3/search')
+        elif n==3 and key=='printwatch': lines.append(p['repository']+'/issues/'+str(p['tasks'][i-1]['number']))
+        elif n==3:
+            part=item['parts'][i-1]
+            lines.extend([f"`{part['file']}` · `{part['signature']}`",f"Ветка от обновлённой main — `git switch -c {part['branch']}`",part['test'],'Дополнительно. '+part['more']])
     lines.extend(['## Проверь себя','\n'.join('- [ ] '+x for x in item['checks'])])
     if n!=2: lines.extend(['## До следующей встречи',item['homework']])
     return '\n\n'.join(lines)+'\n'
@@ -659,7 +804,7 @@ def public_source(source,key,items):
     (source/'curriculum.py').write_text(
         'from content import PROJECTS\n\nCASES = '+fmt(CASES)+'\n\n'
         'LESSONS = '+fmt(items)+'\n\n'
-        'def released():\n    return len(LESSONS)\n\n'
+        'def released(key=None):\n    return len(LESSONS)\n\n'
         f'def program(key):\n    if key != {key!r}: raise ValueError(key)\n    return LESSONS\n')
 
 
@@ -670,8 +815,9 @@ def build(key,p,destination=None,*,preview=False):
     out=project_dir/'docs'; (out/'files').mkdir(parents=True,exist_ok=True)
     (out/'.nojekyll').write_text('')
     for f in ('style.css','app.js'): shutil.copyfile(ROOT/'shared'/f,out/f)
-    items=program(key) if preview else program(key)[:released()]
+    items=program(key) if preview else program(key)[:released(key)]
     last=len(items)
+    with_signals=key=='printwatch' and last>=3
     with_lab=key=='makerspace' and last>=2
     if with_lab:
         engine=out/'sqlite.js'
@@ -681,6 +827,15 @@ def build(key,p,destination=None,*,preview=False):
             app.write('\n'+(LAB/'lab.js').read_text().replace('sqlite.js?v=BUILD_HASH','sqlite.js?v='+version))
         with (out/'style.css').open('a') as css:
             css.write('\n'+(LAB/'lab.css').read_text())
+            if last>=3: css.write(COMPOSE_STYLE)
+    elif with_signals:
+        engine=out/'sqlite.js'
+        engine.write_text(signal_engine())
+        version=sha256(engine.read_bytes()).hexdigest()[:12]
+        with (out/'app.js').open('a') as app:
+            app.write('\n'+(SIGNALS/'signals.js').read_text().replace('sqlite.js?v=BUILD_HASH','sqlite.js?v='+version))
+        with (out/'style.css').open('a') as css:
+            css.write('\n'+(SIGNALS/'signals.css').read_text())
     else:
         (out/'sqlite.js').unlink(missing_ok=True)
     if key=='printwatch' and last>=2:
@@ -695,6 +850,7 @@ def build(key,p,destination=None,*,preview=False):
     if last>=2:
         files.append(worksheet)
         if key=='printwatch': files.extend(['A01.png','B10.png','C10.png'])
+    if with_signals: files.extend(signal_assets())
     for old in (out/'files').glob('lesson[0-9][0-9]-plan.md'):
         if int(old.name[6:8])>last: old.unlink()
     if last<2: (out/'files'/worksheet).unlink(missing_ok=True)
@@ -781,7 +937,14 @@ printf '%s\\n' 'Изменения отправлены. Статус публи
                 target=source/'shared'/name
                 if last>=2: shutil.copyfile(ROOT/'shared'/name,target)
                 else: target.unlink(missing_ok=True)
-        if with_lab:
+        if with_signals:
+            (source/'shared'/'signals').mkdir(exist_ok=True)
+            for name in SIGNAL_FILES:
+                shutil.copyfile(SIGNALS/name,source/'shared'/'signals'/name)
+            (source/'shared'/'lab').mkdir(exist_ok=True)
+            for name in ['sql-wasm-inline.js','LICENSE-sql.js.txt']:
+                shutil.copyfile(LAB/name,source/'shared'/'lab'/name)
+        elif with_lab:
             (source/'shared'/'lab').mkdir(exist_ok=True)
             for name in LAB_FILES:
                 shutil.copyfile(LAB/name,source/'shared'/'lab'/name)

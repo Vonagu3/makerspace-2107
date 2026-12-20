@@ -185,3 +185,24 @@ h2.section{margin-bottom:16px}
   #sql-lab .actions, #sql-lab .lab-table { display:none }
   #lab-query { background:white; color:black }
 }
+
+/* Карточка выбранной заявки. Учебный пример работает и без сети. */
+#l3-lab .grid>*{min-width:0}
+#l3-lab pre,#l3-lab pre code,[data-lesson="3"] .task-card pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+#l3-lab .grid+p{margin-top:16px}
+#l3-lab .ms-layout{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ms-layout fieldset{margin:0;padding:0;border:0;min-width:0}
+.ms-layout legend,.ms-layout small{color:var(--muted);font-size:.875rem}
+.ms-layout label{cursor:pointer;display:inline-block;padding:6px 12px 6px 4px;font-family:var(--mono)}
+.ms-layout input{accent-color:var(--accent)}
+.ms-output{display:flex;flex-direction:column;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);padding:12px;border-radius:8px;margin:6px 0 10px;align-items:flex-start}
+.ms-output span{padding:5px 8px;background:var(--soft);border:1px solid var(--accent);border-radius:4px;font-size:.95rem}
+#ms-row:checked~.ms-output{flex-direction:row}
+.ms-order{margin:16px 0;padding:20px 24px;border-radius:15px;color:#f7fcfc;background:#172e36;max-width:760px}
+.ms-order>div:first-child{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:1.13rem;border-bottom:1px solid #496168;padding-bottom:12px;margin-bottom:8px}
+.ms-order b{color:#ffd4b8}
+.ms-attempt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font:1rem/2 var(--mono);overflow-wrap:anywhere}
+.ms-attempt span:last-child{text-align:right;color:#b7e9dd}
+.ms-order>strong{display:block;border-top:1px solid #496168;margin-top:8px;padding-top:10px}
+@media(max-width:510px){.ms-order{padding:12px}.ms-attempt{font-size:.79rem;grid-template-columns:1fr .9fr 1.2fr}.ms-layout label{padding-right:4px}.ms-output{padding:5px}.ms-output span{font-size:.81rem;padding:3px}}
+@media print{.ms-order,.ms-order b,.ms-attempt span:last-child{color:#122c33;background:white}.ms-order{border:1px solid #496168}}
