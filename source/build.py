@@ -592,6 +592,14 @@ COMPOSE_STYLE='''
 .six-pairs small{color:var(--muted);margin-top:5px}
 #l3-start,#l3-example,#l3-tasks,[id^=l3-task-]{scroll-margin-top:24px;overflow-wrap:anywhere}
 #l3-tasks+p{overflow-wrap:anywhere}
+.ms-issue{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.ms-issue .btn{font-size:.875rem;padding:8px 10px}
+.ms-issue code{white-space:nowrap}
+#ms3-role{font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--bg);padding:10px;width:min(100%,440px);min-width:0}
+#ms3-pr{min-width:0;scroll-margin-top:16px}
+#ms3-current{margin:8px 0}
+#ms3-pr [hidden]{display:none}
+#ms3-copy-pr:disabled{opacity:.6;cursor:default}
 .six-duo{margin:18px 0}
 .six-duo .task-card{display:flex;flex-direction:column;min-width:0}
 .six-duo .task-card>p:last-child{margin:auto 0 0;padding-top:10px}
@@ -727,11 +735,14 @@ def compose_start(p,item):
     </article>'''
 
 
-def compose_task(item,i):
+def compose_task(p,item,i):
     part=item['parts'][i-1]
     command='git switch -c '+part["branch"]+' origin/'
     return f'''<article class="card task-card" id="l3-task-{i}">
       <span class="number">MS-{i:02} · {e(part['pair'])}</span><h3>{e(part['title'])}</h3>
+      <div class="ms-issue"><a class="btn primary" data-issue href="{p['repository']}/issues/{part['issue']}" target="_blank" rel="noopener">Открыть Issue #{part['issue']} ↗</a>
+      <code id="ms-closes-{i}" data-closes>Closes #{part['issue']}</code>
+      <button type="button" class="btn no-print" data-copy="ms-closes-{i}" aria-label="Скопировать Closes #{part['issue']}">Скопировать</button></div>
       <p><code>{e(part['file'])}</code></p><p><code>{e(part['signature'])}</code></p>
       <p>{e(part['task'])}</p>
       <details><summary>Создать свою ветку</summary>
@@ -746,7 +757,9 @@ git diff --cached --stat</code></pre>
       <p>Проверь имя файла. В списке должна быть одна строка с твоим файлом.</p>
       <pre><code>git commit -m "MS-{i:02} · {e(part['title'])}"
 git push -u origin {e(part['branch'])}</code></pre>
-      <p>{e(item['review'])}</p><a href="#lessons/3/draft">К черновику для PR →</a></details>
+      <p>{e(item['review'])}</p>
+      <p>Под «Связанная задача» в описании PR оставь строку <code>Closes #{part['issue']}</code>. Номер PR GitHub присвоит отдельно.</p></details>
+      <p><a href="#lessons/3/draft" data-pr-issue="{part['issue']}">Черновик PR для MS-{i:02} →</a></p>
       <p class="small"><a href="#lessons/3/task-{part['mate']}">Напарник · MS-{part['mate']:02} →</a></p></article>'''
 
 
@@ -813,6 +826,8 @@ def compose_blocks(p, item):
       <p>Сравни свою часть с эскизом. Как изменится история без запусков и во время печати?</p>
       {compose_sketch(item)}
       <p class="small">У № 29 нет запусков. Проверь, что заголовок и итоги остались, а строки из предыдущей заявки исчезли.</p></details></article>'''
+    options=''.join(f'<option value="{part["issue"]}" data-role="{i}" data-file="{e(part["file"])}">MS-{i:02} · {e(part["file"])} · #{part["issue"]}</option>'
+                    for i,part in enumerate(item['parts'],1))
     end=f'''<article class="card section" id="l3-draft">
       <span class="number">70–90 мин · Проверка, показ и ДЗ</span><h2>{e(item["draft_title"])}</h2><p>{e(item["draft_hint"])}</p>
       <p>С 70-й минуты работайте по шесть минут на каждого. Автор управляет приложением. Напарник проверяет одну строку по JSON. Поменяйтесь ролями. С 82-й минуты у каждого минута на показ группе.</p>
@@ -820,9 +835,12 @@ def compose_blocks(p, item):
       <li>Вернись к № 41. Можно ли по статусам запусков понять, сколько деталей прошло приёмку?</li>
       <li>Выполни <code>git diff</code> в терминале. Проверь, что остался только твой компонент и в нём используются данные заявки или запуска.</li>
       <li>Задача <a href="{repo}/issues/13">№ 13</a> про счётчик очереди сдаётся отдельно. Не привязывай новую карточку к задачам № 11–13.</li></ol>
-      <p>{e(item["review"])}</p><div class="field"><label for="ms3-draft">Черновик для PR</label>
-      <textarea rows="7" id="ms3-draft" data-draft="lesson3-compose">{e(item['draft'])}</textarea></div>
-      <div class="actions no-print"><button class="btn primary" data-copy="ms3-draft">Скопировать черновик</button>
+      <p>{e(item["review"])}</p>
+      <div class="field" id="ms3-pr"><label for="ms3-role">Черновик PR · твоя роль</label>
+      <select id="ms3-role"><option value="">Выбери свою роль</option>{options}</select>
+      <p id="ms3-current" hidden><a target="_blank" rel="noopener"></a> · <code></code></p>
+      <textarea rows="16" id="ms3-draft" aria-label="Описание PR" hidden>{e(item['draft'])}</textarea></div>
+      <div class="actions no-print"><button type="button" class="btn primary" id="ms3-copy-pr" disabled>Скопировать описание PR</button>
       <a class="btn" href="{repo}/pulls" target="_blank" rel="noopener">Pull requests ↗</a></div>
       <p class="small muted" id="ms3-draft-status" role="status">Черновик сохраняется только в этом браузере.</p></article>'''
     return compose_start(p,item)+start,end
@@ -918,8 +936,8 @@ def exercise(key, p, item, last):
         if signals:
             head='<h2 class="section" id="l3-tasks">Вклад каждого</h2><p>Если вас двое, сначала закончите № 11 и № 13. Договоритесь, кто подготовит поиск кадра дома. У каждой задачи своя ветка.</p>'
         if compose:
-            head='<h2 class="section" id="l3-tasks">Шесть компонентов одной карточки</h2><p>Открой свой файл в composeApp/src/commonMain/kotlin/org/makerspace/student. Меняй только тело своей функции. Вызовы в App.kt уже есть. <a href="#lessons/3/start">К парам и запуску ↑</a></p>'
-            cards=''.join(f'<div class="grid equal six-duo">{compose_task(item,left)}{compose_task(item,right)}</div>' for _,left,right,_ in item['pairs'])
+            head='<h2 class="section" id="l3-tasks">Шесть компонентов одной карточки</h2><p>Открой Issue своей роли. В ней есть критерии готовности. Строка Closes понадобится при сдаче PR.<br>Открой свой файл в composeApp/src/commonMain/kotlin/org/makerspace/student. Меняй только тело своей функции. Вызовы в App.kt уже есть. <a href="#lessons/3/start">К парам и запуску ↑</a></p>'
+            cards=''.join(f'<div class="grid equal six-duo">{compose_task(p,item,left)}{compose_task(p,item,right)}</div>' for _,left,right,_ in item['pairs'])
         else:
             cards=f'<div class="grid three">{cards}</div>'
         cards=head+cards
@@ -993,7 +1011,9 @@ def lesson_md(key, p, item):
             *[f"### {c['roles']} · {c['param']}\n\n~~~kotlin\n{c['sample']}\n~~~\n\n{c['note']}\n\n~~~kotlin\n{c['styled']}\n~~~" for c in item['lab_cases']],
             *item['lab_steps'],item['layout'],item['font_hint'],item['color_hint'],item['mono_hint'],item['restart'],
             '## 35 минут на свой компонент',item['lab_finish'],'## Эскиз','~~~\n'+item['model']+'\n~~~',
-            '## '+item['draft_title'],item['draft_hint'],'~~~\n'+item['draft']+'\n~~~',
+            '## '+item['draft_title'],item['draft_hint'],f"[Черновик по ролям]({p['url']}#lessons/3/draft)",
+            'Для работы без сайта возьми строку Closes и имя файла из своей карточки ниже.',
+            '~~~\n'+item['draft'].format(issue='номер',role='MS-…',file='имя файла')+'\n~~~',
             item['review'],'Задачу № 13 про очередь сдаём отдельно. Не связывай компоненты с № 11–13.',
             f"[Запуск приложения]({p['repository']}#readme) · [Коллекция Postman]({p['repository']}/blob/main/lesson/Makerspace.postman_collection.json)"])
     if n==3: lines.extend(['## К чему идём' if key=='printwatch' else '## Если осталось время',item['extension']])
@@ -1003,7 +1023,7 @@ def lesson_md(key, p, item):
         elif n==3 and key=='printwatch': lines.append(p['repository']+'/issues/'+str(p['tasks'][i-1]['number']))
         elif n==3:
             part=item['parts'][i-1]
-            lines.extend([f"MS-{i:02} · `{part['file']}` · `{part['signature']}`",f"Напарник · MS-{part['mate']:02}. {part['question']}",part['start'],
+            lines.extend([f"[MS-{i:02} · Issue #{part['issue']}]({p['repository']}/issues/{part['issue']}) · В описание PR добавь `Closes #{part['issue']}`",f"MS-{i:02} · `{part['file']}` · `{part['signature']}`",f"Напарник · MS-{part['mate']:02}. {part['question']}",part['start'],
                 f"Ветка для работы · `git switch -c {part['branch']} origin/main`",part['test'],'Дополнительно. '+part['more']])
     lines.extend(['## Проверь себя','\n'.join('- [ ] '+x for x in item['checks'])])
     if n!=2: lines.extend(['## До следующей встречи',item['homework']])
@@ -1106,7 +1126,7 @@ def build(key,p,destination=None,*,preview=False):
 ''')
     nav=''.join(f'<a href="#{slug}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">{icon}</svg>{label}</a>' for (slug,label),icon in zip(NAV,ICONS))
     joint=key=='makerspace' and last>=3
-    issue_labels=[' · '+p['tasks'][i]['issue'] if last==2 else f' · MS-{i+1:02}' if joint and last==3 else '' for i in range(len(current['roles']))]
+    issue_labels=[' · '+p['tasks'][i]['issue'] if last==2 else f' · MS-{i+1:02} · Issue #{current["parts"][i]["issue"]}' if joint and last==3 else '' for i in range(len(current['roles']))]
     group_size='6 участников' if joint else '3 участника'
     project_title='Одна команда, шесть авторов' if joint else 'Одна команда, три автора'
     contributions='Шесть компонентов одной карточки' if joint and last==3 else 'Вклад участников' if joint else 'Три вклада в общий результат'

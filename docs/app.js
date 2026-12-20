@@ -645,3 +645,82 @@
   });
   updateExample();
 })();
+
+// В карточке и в описании PR должен быть один и тот же номер Issue.
+(() => {
+  const role = document.getElementById('ms3-role');
+  if (!role) return;
+  const draft = document.getElementById('ms3-draft');
+  const status = document.getElementById('ms3-draft-status');
+  const copy = document.getElementById('ms3-copy-pr');
+  const current = document.getElementById('ms3-current');
+  const prefix = 'project2107:makerspace:lesson3:pr:';
+  const memory = new Map();
+  function read(key) {
+    if (memory.has(key)) return memory.get(key);
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  }
+  function save(key, value) {
+    memory.set(key, value);
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  }
+  // Оставляем доступ к заметкам, написанным до привязки задач.
+  const legacy = read(document.getElementById('overview') ?
+    'project2107:makerspace:draft:lesson3-compose' : '2107.compose.ms3-draft');
+  if (typeof legacy === 'string' && legacy) role.options[0].textContent = 'Прежний черновик без роли';
+  const hint = 'Для каждой роли черновик хранится отдельно в этом браузере.';
+  function show(issue) {
+    role.value = issue || '';
+    if (!role.value) role.selectedIndex = 0;
+    const option = role.selectedOptions[0];
+    current.hidden = !role.value;
+    draft.hidden = !role.value && !legacy;
+    draft.readOnly = !role.value;
+    copy.disabled = !role.value;
+    if (!role.value) {
+      draft.value = legacy || '';
+      status.textContent = legacy ? 'Прежние заметки доступны для чтения. Выбери роль для нового описания PR.' : 'Сначала выбери свою роль.';
+      return;
+    }
+    const task = document.getElementById('l3-task-' + option.dataset.role);
+    const line = task.querySelector('[data-closes]').textContent;
+    current.querySelector('a').href = task.querySelector('[data-issue]').href;
+    current.querySelector('a').textContent = 'Issue #' + role.value + ' ↗';
+    current.querySelector('code').textContent = line;
+    const template = draft.defaultValue.replace('{issue}',role.value)
+      .replace('{role}','MS-' + option.dataset.role.padStart(2,'0')).replace('{file}',option.dataset.file);
+    draft.value = read(prefix + role.value) ?? template;
+    status.textContent = hint;
+  }
+  function choose(issue) {
+    show(issue);
+    save(prefix + 'selected',role.value);
+  }
+  document.querySelectorAll('[data-pr-issue]').forEach(a => {
+    a.addEventListener('click',() => choose(a.dataset.prIssue));
+  });
+  role.addEventListener('change',() => choose(role.value));
+  draft.addEventListener('input',() => {
+    if (role.value) status.textContent = save(prefix + role.value,draft.value)
+      ? hint : 'Хранилище недоступно. Скопируй текст до закрытия страницы.';
+  });
+  copy.addEventListener('click',async () => {
+    const expected = current.querySelector('code').textContent;
+    const lines = draft.value.split(/\r?\n/).map(x => x.trim());
+    const links = draft.value.match(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:[\w.-]+\/[\w.-]+)?#\d+/gi) || [];
+    if (!lines.includes(expected) || links.length !== 1) {
+      status.textContent = 'Проверь описание. Оставь одну отдельную строку «' + expected + '».';
+      draft.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(draft.value.trim());
+      status.textContent = 'Описание скопировано. Вставь его в PR вместо шаблона GitHub.';
+    } catch {
+      draft.focus();
+      draft.select();
+      status.textContent = 'Текст выделен. Нажми Ctrl+C или ⌘C, затем вставь в описание PR.';
+    }
+  });
+  show(read(prefix + 'selected'));
+})();

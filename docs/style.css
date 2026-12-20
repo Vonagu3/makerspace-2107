@@ -234,6 +234,14 @@ h2.section{margin-bottom:16px}
 .six-pairs small{color:var(--muted);margin-top:5px}
 #l3-start,#l3-example,#l3-tasks,[id^=l3-task-]{scroll-margin-top:24px;overflow-wrap:anywhere}
 #l3-tasks+p{overflow-wrap:anywhere}
+.ms-issue{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.ms-issue .btn{font-size:.875rem;padding:8px 10px}
+.ms-issue code{white-space:nowrap}
+#ms3-role{font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--bg);padding:10px;width:min(100%,440px);min-width:0}
+#ms3-pr{min-width:0;scroll-margin-top:16px}
+#ms3-current{margin:8px 0}
+#ms3-pr [hidden]{display:none}
+#ms3-copy-pr:disabled{opacity:.6;cursor:default}
 .six-duo{margin:18px 0}
 .six-duo .task-card{display:flex;flex-direction:column;min-width:0}
 .six-duo .task-card>p:last-child{margin:auto 0 0;padding-top:10px}
