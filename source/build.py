@@ -559,15 +559,30 @@ COMPOSE_STYLE='''
 #l3-lab .ms-workspace{gap:16px;margin-bottom:20px}
 #l3-lab .ms-workspace h3{margin:0 0 10px}
 #l3-lab .ms-workspace>div{padding:17px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
-#l3-lab .ms-workspace pre{margin:8px 0 12px}
+#l3-lab .ms-workspace pre{margin:8px 0 12px;padding-inline:12px;font-size:.8125rem}
 .ms-layout label{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 0}
 .ms-output{display:flex;flex-direction:row;background:#172e36;color:#fff;padding:18px 14px;border-radius:8px;margin:12px 0;align-items:flex-start;font-size:1rem}
 .ms-output[data-flow=column]{flex-direction:column}
 .ms-output[data-pad=true]{gap:8px}
-.ms-output span:last-child{color:#b7e9dd;font-variant-numeric:tabular-nums}
+#l3-lab .ms-layout fieldset+fieldset{margin-top:11px;padding-top:5px}
+#l3-lab .ms-layout legend{padding:0 0 2px}
+.ms-fonts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:0 6px}
+.ms-layout .ms-fonts label{padding-right:0}
+.ms-compare label{font-size:.9rem}
+.ms-compare label:has(input:checked){color:var(--accent);font-weight:600}
+.ms-output span{min-width:0;overflow-wrap:anywhere}
+.ms-output span:last-child{font-variant-numeric:tabular-nums}
+.ms-output[data-large=true] span:last-child{font-size:18px}
+.ms-output[data-bold=true] span:last-child{font-weight:700}
+.ms-output[data-mono=true] span:last-child{font-family:var(--mono)}
+.ms-output[data-tint=true] span:last-child{color:var(--ms-tint)}
+#l3-lab #ms-mono-tip{display:block;color:var(--muted);overflow-wrap:anywhere;margin-top:12px}
+#l3-lab #ms-mono-tip[hidden]{display:none}
+#l3-lab details code{overflow-wrap:anywhere}
+#l3-lab .ms-workspace code{tab-size:4}
 @media(max-width:840px){#l3-lab .ms-choices{grid-template-columns:1fr;gap:6px}.ms-choices label{padding:9px 12px}.ms-choices label span{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}}
 @media(max-width:420px){#l3-lab .ms-workspace>div{padding:12px}.ms-output{font-size:.88rem;padding:13px 8px}}
-@media print{.ms-output,.ms-output span:last-child{background:white;color:#172e36}.ms-output{border:1px solid #172e36}}
+@media print{.ms-output,.ms-output span:last-child{background:white;color:#172e36!important}.ms-output{border:1px solid #172e36}}
 .six-pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:12px;margin:18px 0}
 .six-pairs>div{display:grid;gap:7px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:15px}
 .six-pairs a{display:flex;align-items:baseline;gap:8px;line-height:1.35;text-decoration:none}
@@ -749,18 +764,35 @@ def compose_lab(item):
       <div class="grid equal ms-workspace">
         <div><h3 id="ms-param">Параметр · {e(sample["param"])}</h3>
         <pre><code id="ms3-example">{e(sample["sample"])}</code></pre>
-        <button type="button" class="btn no-print" data-copy="ms3-example">Скопировать код</button></div>
-        <div class="ms-layout"><h3>Карточка № 28</h3>
-        <fieldset><legend>Как расположить значения?</legend>
+        <button type="button" class="btn no-print" data-copy="ms3-example">Скопировать код</button>
+        <small id="ms-mono-tip" hidden>Полное имя FontFamily в этом фрагменте позволяет вставить его без нового импорта.</small></div>
+        <div class="ms-layout"><h3>Как изменится карточка?</h3>
+        <fieldset><legend>Расположение</legend>
           <label><input type="radio" name="ms-flow" id="ms-row" checked> Row</label>
           <label><input type="radio" name="ms-flow" id="ms-column"> Column</label>
           <label><input type="checkbox" id="ms-pad"> Отступ 8.dp</label>
         </fieldset>
-        <div class="ms-output" aria-live="polite"><span>{e(sample['values'][0])}</span><span>{e(sample['values'][1])}</span></div>
+        <fieldset><legend>Оформление второго Text</legend>
+          <div class="ms-fonts">
+            <label><input type="checkbox" id="ms-size"> Размер 18.sp</label>
+            <label><input type="checkbox" id="ms-bold"> Жирный</label>
+            <label><input type="checkbox" id="ms-mono"> Моноширинный</label>
+            <label><input type="checkbox" id="ms-color"> Цвет по условию</label>
+          </div>
+        </fieldset>
+        <fieldset class="ms-compare"><legend>Данные для сравнения</legend>
+          <label><input type="radio" name="ms-state" value="0" checked><span>{e(sample['states'][0][0])}</span></label>
+          <label><input type="radio" name="ms-state" value="1"><span>{e(sample['states'][1][0])}</span></label>
+        </fieldset>
+        <div class="ms-output" aria-live="polite"><span>{e(sample['states'][0][1])}</span><span>{e(sample['states'][0][2])}</span></div>
         <small id="ms-note">{e(sample["note"])}</small></div>
       </div>
-      <h3>Теперь в приложении</h3><ol>{''.join('<li>'+e(step)+'</li>' for step in item['lab_steps'])}</ol>
-      <details><summary>Как прочитать код</summary><p>{e(item["kotlin_hint"])}</p><p>{e(item["layout"])}</p></details>
+      <h3>От примера к своему файлу</h3><ol>{''.join('<li>'+e(step)+'</li>' for step in item['lab_steps'])}</ol>
+      <details><summary>Чем отличаются dp, sp и FontWeight?</summary><p>{e(item["layout"])}</p><p>{e(item["font_hint"])}</p><p>{e(item["mono_hint"])}</p></details>
+      <details><summary>Как выбрать цвет по статусу?</summary><p>{e(item['color_hint'])}</p>
+        <p>Сравни отменённый и завершённый запуски. Код выделен для тренировки. В итоговой карточке оставь текст исхода и задай ему цвет.</p>
+        <pre><code>{e(cases[1]['tint'])}</code></pre></details>
+      <details><summary>Откуда берутся данные?</summary><p>{e(item["kotlin_hint"])}</p></details>
       <p class="callout">{e(item["restart"])}</p></article>'''
 
 
@@ -958,8 +990,8 @@ def lesson_md(key, p, item):
             item['setup'], item['git_note'],f"[Заготовки в main]({p['repository']}/pull/{item['starter_pr']})",
             '## Postman и Kotlin',item['postman'],*[f"- {name} · `{query}`" for name,query in item['queries']],
             *attempt_markdown(item),'## От ответа к экрану',*[' → '.join(row) for row in item['mapping']], '## 20–30 мин · '+item['lab_title'],item['demo'],
-            *[f"### {c['roles']} · {c['param']}\n\n~~~kotlin\n{c['sample']}\n~~~\n\n{c['note']}" for c in item['lab_cases']],
-            *item['lab_steps'],item['layout'],'Пример отступа в Row · `Text(attempt.jobId, Modifier.padding(start = 8.dp))`',item['restart'],
+            *[f"### {c['roles']} · {c['param']}\n\n~~~kotlin\n{c['sample']}\n~~~\n\n{c['note']}\n\n~~~kotlin\n{c['styled']}\n~~~" for c in item['lab_cases']],
+            *item['lab_steps'],item['layout'],item['font_hint'],item['color_hint'],item['mono_hint'],item['restart'],
             '## 35 минут на свой компонент',item['lab_finish'],'## Эскиз','~~~\n'+item['model']+'\n~~~',
             '## '+item['draft_title'],item['draft_hint'],'~~~\n'+item['draft']+'\n~~~',
             item['review'],'Задачу № 13 про очередь сдаём отдельно. Не связывай компоненты с № 11–13.',

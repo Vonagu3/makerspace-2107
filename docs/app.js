@@ -587,31 +587,61 @@
   });
 })();
 
-// Вид карточки и копируемый фрагмент зависят от одной и той же пары настроек.
+// Один и тот же пример для кода, буфера обмена и карточки.
 (() => {
   const lab = document.getElementById('l3-lab');
   if (!lab) return;
   const cases = JSON.parse(lab.querySelector('#ms-examples').textContent);
   const preview = lab.querySelector('.ms-output');
   const code = lab.querySelector('#ms3-example');
+  const checked = id => lab.querySelector('#ms-' + id).checked;
+
   function updateExample() {
     const example = cases[lab.querySelector('[name="ms-pair"]:checked').value];
-    const column = lab.querySelector('#ms-column').checked;
-    const padded = lab.querySelector('#ms-pad').checked;
+    const column = checked('column');
+    const padded = checked('pad');
+    const large = checked('size');
+    const bold = checked('bold');
+    const mono = checked('mono');
+    const colored = checked('color');
+    const layout = column ? 'Column' : 'Row';
     const edge = column ? 'top' : 'start';
-    const pad = padded ? ', Modifier.padding(' + edge + ' = 8.dp)' : '';
-    code.textContent = [
-      (column ? 'Column' : 'Row') + ' {',
+    const pad = 'Modifier.padding(' + edge + ' = 8.dp)';
+    const args = [example.fields[1]];
+    if (padded) args.push('modifier = ' + pad);
+    if (large) args.push('fontSize = 18.sp');
+    if (bold) args.push('fontWeight = FontWeight.Bold');
+    if (mono) args.push('fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace');
+    if (colored) args.push('color = tint');
+    const second = large || bold || mono || colored
+      ? 'Text(\n        ' + args.join(',\n        ') + '\n    )'
+      : 'Text(' + example.fields[1] + (padded ? ', ' + pad : '') + ')';
+    code.textContent = (colored ? example.tint + '\n' : '') + [
+      layout + ' {',
       '    Text(' + example.fields[0] + ')',
-      '    Text(' + example.fields[1] + pad + ')',
+      '    ' + second,
       '}'
     ].join('\n');
     lab.querySelector('#ms-param').textContent = 'Параметр · ' + example.param;
+    lab.querySelector('#ms-mono-tip').hidden = !mono;
+    lab.querySelectorAll('.ms-compare label span').forEach((el, i) => {
+      el.textContent = example.states[i][0];
+    });
+    const [, first, value, highlight] = example.states[lab.querySelector('[name="ms-state"]:checked').value];
     lab.querySelector('#ms-note').textContent = example.note;
-    preview.dataset.flow = column ? 'column' : 'row';
-    preview.dataset.pad = String(padded);
-    example.values.forEach((value,i)=>{preview.children[i].textContent=value;});
+    preview.dataset.flow = layout.toLowerCase();
+    preview.dataset.pad = padded;
+    preview.dataset.large = large;
+    preview.dataset.bold = bold;
+    preview.dataset.mono = mono;
+    preview.dataset.tint = colored;
+    preview.style.setProperty('--ms-tint', '#' + (highlight ? example.accent : example.regular));
+    preview.children[0].textContent = first;
+    preview.children[1].textContent = value;
   }
-  lab.addEventListener('change', updateExample);
+  lab.addEventListener('change', event => {
+    if (event.target.name === 'ms-pair') lab.querySelector('[name="ms-state"][value="0"]').checked = true;
+    updateExample();
+  });
   updateExample();
 })();
