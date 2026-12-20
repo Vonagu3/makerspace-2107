@@ -586,3 +586,32 @@
     fields[0].input.focus();
   });
 })();
+
+// Вид карточки и копируемый фрагмент зависят от одной и той же пары настроек.
+(() => {
+  const lab = document.getElementById('l3-lab');
+  if (!lab) return;
+  const cases = JSON.parse(lab.querySelector('#ms-examples').textContent);
+  const preview = lab.querySelector('.ms-output');
+  const code = lab.querySelector('#ms3-example');
+  function updateExample() {
+    const example = cases[lab.querySelector('[name="ms-pair"]:checked').value];
+    const column = lab.querySelector('#ms-column').checked;
+    const padded = lab.querySelector('#ms-pad').checked;
+    const edge = column ? 'top' : 'start';
+    const pad = padded ? ', Modifier.padding(' + edge + ' = 8.dp)' : '';
+    code.textContent = [
+      (column ? 'Column' : 'Row') + ' {',
+      '    Text(' + example.fields[0] + ')',
+      '    Text(' + example.fields[1] + pad + ')',
+      '}'
+    ].join('\n');
+    lab.querySelector('#ms-param').textContent = 'Параметр · ' + example.param;
+    lab.querySelector('#ms-note').textContent = example.note;
+    preview.dataset.flow = column ? 'column' : 'row';
+    preview.dataset.pad = String(padded);
+    example.values.forEach((value,i)=>{preview.children[i].textContent=value;});
+  }
+  lab.addEventListener('change', updateExample);
+  updateExample();
+})();

@@ -547,16 +547,27 @@ COMPOSE_STYLE='''
 /* Карточка выбранной заявки. Учебный пример работает и без сети. */
 #l3-lab .grid>*{min-width:0}
 #l3-lab pre,#l3-lab pre code,[data-lesson="3"] .task-card pre code{white-space:pre-wrap;overflow-wrap:anywhere}
-#l3-lab .grid+p{margin-top:16px}
-#l3-lab .ms-layout{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
-.ms-layout fieldset{margin:0;padding:0;border:0;min-width:0}
-.ms-layout legend,.ms-layout small{color:var(--muted);font-size:.875rem}
-.ms-layout label{cursor:pointer;display:inline-block;padding:6px 12px 6px 4px;font-family:var(--mono)}
-.ms-layout input{accent-color:var(--accent)}
-.ms-output{display:flex;flex-direction:column;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);padding:12px;border-radius:8px;margin:6px 0 10px;align-items:flex-start}
-.ms-output span{padding:5px 8px;background:var(--soft);border:1px solid var(--accent);border-radius:4px;font-size:.95rem}
-#ms-row:checked~.ms-output{flex-direction:row}
-@media(max-width:510px){.ms-layout label{padding-right:4px}.ms-output{padding:5px}.ms-output span{font-size:.81rem;padding:3px}}
+#l3-lab{scroll-margin-top:24px}
+#l3-lab fieldset{margin:0;padding:0;border:0;min-width:0}
+#l3-lab label{cursor:pointer}
+#l3-lab input{accent-color:var(--accent);margin:0}
+#l3-lab legend{padding:0 0 7px;font-size:.92rem;font-weight:600}
+#l3-lab .ms-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.ms-choices label{display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--line);border-radius:10px}
+.ms-choices label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.ms-choices small,.ms-layout small{display:block;color:var(--muted);font-size:.875rem}
+#l3-lab .ms-workspace{gap:16px;margin-bottom:20px}
+#l3-lab .ms-workspace h3{margin:0 0 10px}
+#l3-lab .ms-workspace>div{padding:17px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+#l3-lab .ms-workspace pre{margin:8px 0 12px}
+.ms-layout label{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 0}
+.ms-output{display:flex;flex-direction:row;background:#172e36;color:#fff;padding:18px 14px;border-radius:8px;margin:12px 0;align-items:flex-start;font-size:1rem}
+.ms-output[data-flow=column]{flex-direction:column}
+.ms-output[data-pad=true]{gap:8px}
+.ms-output span:last-child{color:#b7e9dd;font-variant-numeric:tabular-nums}
+@media(max-width:840px){#l3-lab .ms-choices{grid-template-columns:1fr;gap:6px}.ms-choices label{padding:9px 12px}.ms-choices label span{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}}
+@media(max-width:420px){#l3-lab .ms-workspace>div{padding:12px}.ms-output{font-size:.88rem;padding:13px 8px}}
+@media print{.ms-output,.ms-output span:last-child{background:white;color:#172e36}.ms-output{border:1px solid #172e36}}
 .six-pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:12px;margin:18px 0}
 .six-pairs>div{display:grid;gap:7px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:15px}
 .six-pairs a{display:flex;align-items:baseline;gap:8px;line-height:1.35;text-decoration:none}
@@ -694,7 +705,7 @@ def compose_start(p,item):
       <p>Если ты уже работал с Kotlin, помоги напарнику запустить проект. У каждого своя копия. Пишите код одновременно, затем проверьте друг друга.</p>
       {compose_pairs(item)}
       <p>{e(item["setup"])}</p>
-      <p><a href="#lessons/2/launch">Первый запуск и JDK 17</a> · <a href="{p['repository']}/pull/{item['starter_pr']}">Статус заготовки · PR № {item['starter_pr']} ↗</a></p>
+      <p><a href="#lessons/2/launch">Первый запуск и JDK 17</a> · <a href="{p['repository']}/pull/{item['starter_pr']}">Заготовки в main · PR № {item['starter_pr']} ↗</a></p>
       <p>{e(item['git_note'])}</p>
       <p>После создания своей ветки закрой старое окно приложения и запусти проект заново. В Windows выполни <code>.\\run.bat</code>, на macOS и Linux — <code>./run.sh</code>.</p>
       <p>Выбери № 27. В тёмной карточке под очередью найди подписи MS-01…06. Открой свой файл рядом с App.kt. В этой ветке у остальных могут остаться пробные подписи.</p>
@@ -709,8 +720,7 @@ def compose_task(item,i):
       <p><code>{e(part['file'])}</code></p><p><code>{e(part['signature'])}</code></p>
       <p>{e(part['task'])}</p>
       <details><summary>Создать свою ветку</summary>
-      <p>{e(item['git_note'])}</p><p>Если PR № 18 открыт</p>{code(command+item['starter_branch'],f'ms-open-{i}')}
-      <p>Если PR № 18 уже объединили</p>{code(command+'main',f'ms-main-{i}')}</details>
+      <p>{e(item['git_note'])}</p>{code(command+'main',f'ms-main-{i}')}</details>
       <details><summary>С чего начать</summary><p>{e(part['start'])}</p><a href="#lessons/3/lab">Пример на Kotlin</a></details>
       <p><strong>Проверка.</strong> {e(part["test"])}</p>
       <details><summary>Если успел</summary><p>{e(part["more"])}</p></details>
@@ -725,6 +735,35 @@ git push -u origin {e(part['branch'])}</code></pre>
       <p class="small"><a href="#lessons/3/task-{part['mate']}">Напарник · MS-{part['mate']:02} →</a></p></article>'''
 
 
+def compose_lab(item):
+    cases=item['lab_cases']
+    sample=cases[1]
+    choices=''.join(f'''<label><input type="radio" name="ms-pair" value="{i}" {"checked" if i==1 else ""}>
+        <span><b>{e(c["name"])}</b><small>{e(c["roles"])}</small></span></label>''' for i,c in enumerate(cases))
+    data=json.dumps(cases,ensure_ascii=False).replace('<','\\u003c')
+    return f'''<article class="card section" id="l3-lab">
+      <span class="number">20–30 мин · Вместе</span><h2>{e(item["lab_title"])}</h2>
+      <p>{e(item["demo"])}</p>
+      <script type="application/json" id="ms-examples">{data}</script>
+      <fieldset class="ms-choices"><legend>Для какой пары показать код?</legend>{choices}</fieldset>
+      <div class="grid equal ms-workspace">
+        <div><h3 id="ms-param">Параметр · {e(sample["param"])}</h3>
+        <pre><code id="ms3-example">{e(sample["sample"])}</code></pre>
+        <button type="button" class="btn no-print" data-copy="ms3-example">Скопировать код</button></div>
+        <div class="ms-layout"><h3>Карточка № 28</h3>
+        <fieldset><legend>Как расположить значения?</legend>
+          <label><input type="radio" name="ms-flow" id="ms-row" checked> Row</label>
+          <label><input type="radio" name="ms-flow" id="ms-column"> Column</label>
+          <label><input type="checkbox" id="ms-pad"> Отступ 8.dp</label>
+        </fieldset>
+        <div class="ms-output" aria-live="polite"><span>{e(sample['values'][0])}</span><span>{e(sample['values'][1])}</span></div>
+        <small id="ms-note">{e(sample["note"])}</small></div>
+      </div>
+      <h3>Теперь в приложении</h3><ol>{''.join('<li>'+e(step)+'</li>' for step in item['lab_steps'])}</ol>
+      <details><summary>Как прочитать код</summary><p>{e(item["kotlin_hint"])}</p><p>{e(item["layout"])}</p></details>
+      <p class="callout">{e(item["restart"])}</p></article>'''
+
+
 def compose_blocks(p, item):
     repo=p['repository']
     start=f'''<article class="card section" id="l3-data">
@@ -734,25 +773,14 @@ def compose_blocks(p, item):
       <h3>От ответа к экрану</h3>{table(['Поле JSON','Свойство в Kotlin','Что покажем'],item['mapping'])}
       <p class="small"><a href="{repo}/blob/main/lesson/Makerspace.postman_collection.json">Коллекция проекта ↗</a> ·
       <a href="{repo}/blob/main/composeApp/src/commonMain/kotlin/org/makerspace/student/Models.kt">Models.kt ↗</a></p></article>
-      <article class="card section" id="l3-lab">
-      <span class="number">20–40 мин · Все вместе</span><h2>Два текста в Compose</h2><details><summary>Если впервые пишешь на Kotlin</summary><p>{e(item["kotlin_hint"])}</p>
-      <p>В Kotlin val задаёт значение, when выбирает подпись, а знак $ вставляет значение в текст. Пример для чтения</p>
-      {code(item['kotlin_sample'],'ms-first-kotlin')}</details>
-      <p>{e(item["demo"])}</p>
-      <div class="grid equal"><div>{code(item['sample'],'ms3-example')}</div>
-      <div class="ms-layout"><h3>Как расположатся два текста?</h3>
-      <fieldset><legend>Проверь свой прогноз</legend>
-      <input type="radio" name="ms-flow" id="ms-column" checked><label for="ms-column">Column</label>
-      <input type="radio" name="ms-flow" id="ms-row"><label for="ms-row">Row</label>
-      <div class="ms-output"><span>Принтер</span><span>FullHeat</span></div></fieldset>
-      <small>Здесь меняется только схема. Напиши и запусти код у себя.</small></div></div>
-      <p>{e(item["layout"])}</p><p class="callout">{e(item["restart"])}</p></article>
+      {compose_lab(item)}
       <article class="card section" id="l3-example">
-      <span class="number">45–70 мин · Работа по ролям</span><h2>Как собрать карточку заявки</h2>
+      <span class="number">30–40 и 45–70 мин · Самостоятельно</span><h2>35 минут на свой компонент</h2>
+      <p>{e(item['lab_finish'])}</p><p><a href="#lessons/3/tasks">Открыть задания по ролям ↓</a></p>
       <details class="ms-sketch"><summary>После задания в Postman · сравнить три заявки</summary>
-      <p>Это эскиз общей карточки. В своей ветке замени только свою подпись. Как изменится история без запусков и во время печати?</p>
+      <p>Сравни свою часть с эскизом. Как изменится история без запусков и во время печати?</p>
       {compose_sketch(item)}
-      <p class="small">Подбери удобные отступы. Например, <code>Row(horizontalArrangement = Arrangement.spacedBy(8.dp))</code> оставит промежуток между текстами.</p></details></article>'''
+      <p class="small">У № 29 нет запусков. Проверь, что заголовок и итоги остались, а строки из предыдущей заявки исчезли.</p></details></article>'''
     end=f'''<article class="card section" id="l3-draft">
       <span class="number">70–90 мин · Проверка, показ и ДЗ</span><h2>{e(item["draft_title"])}</h2><p>{e(item["draft_hint"])}</p>
       <p>С 70-й минуты работайте по шесть минут на каждого. Автор управляет приложением. Напарник проверяет одну строку по JSON. Поменяйтесь ролями. С 82-й минуты у каждого минута на показ группе.</p>
@@ -817,7 +845,7 @@ def exercise(key, p, item, last):
     elif signals:
         links='<a class="btn primary" href="#lessons/3/data">Сигнал № 4 · SQL ↓</a><a class="btn" href="#lessons/3/python">Python</a><a class="btn" href="#lessons/3/lab">Три снимка</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'+links
     elif compose:
-        links='<a class="btn primary" href="#lessons/3/start">Пары и запуск ↓</a><a class="btn" href="#lessons/3/data">Postman и таблица</a><a class="btn" href="#lessons/3/lab">Пробуем Compose</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
+        links='<a class="btn primary" href="#lessons/3/start">Пары и запуск ↓</a><a class="btn" href="#lessons/3/data">Postman и таблица</a><a class="btn" href="#lessons/3/lab">Compose · № 28</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=trail=guide=''
     if n==2:
@@ -927,10 +955,12 @@ def lesson_md(key, p, item):
             '## '+item['draft_title'],item['draft_hint'],item['draft']])
     elif n==3:
         lines.extend(['## Три пары, шесть авторов',*[f'{label} · MS-{left:02} и MS-{right:02}. {question}' for label,left,right,question in item['pairs']],
-            item['setup'], item['git_note'],f"[Статус заготовки]({p['repository']}/pull/{item['starter_pr']})",
+            item['setup'], item['git_note'],f"[Заготовки в main]({p['repository']}/pull/{item['starter_pr']})",
             '## Postman и Kotlin',item['postman'],*[f"- {name} · `{query}`" for name,query in item['queries']],
-            *attempt_markdown(item),'## От ответа к экрану',*[' → '.join(row) for row in item['mapping']], '## Пробуем Compose',item['kotlin_hint'],item['demo'],
-            '~~~kotlin\n'+item['sample']+'\n~~~',item['layout'],item['restart'],'## Эскиз','~~~\n'+item['model']+'\n~~~',
+            *attempt_markdown(item),'## От ответа к экрану',*[' → '.join(row) for row in item['mapping']], '## 20–30 мин · '+item['lab_title'],item['demo'],
+            *[f"### {c['roles']} · {c['param']}\n\n~~~kotlin\n{c['sample']}\n~~~\n\n{c['note']}" for c in item['lab_cases']],
+            *item['lab_steps'],item['layout'],'Пример отступа в Row · `Text(attempt.jobId, Modifier.padding(start = 8.dp))`',item['restart'],
+            '## 35 минут на свой компонент',item['lab_finish'],'## Эскиз','~~~\n'+item['model']+'\n~~~',
             '## '+item['draft_title'],item['draft_hint'],'~~~\n'+item['draft']+'\n~~~',
             item['review'],'Задачу № 13 про очередь сдаём отдельно. Не связывай компоненты с № 11–13.',
             f"[Запуск приложения]({p['repository']}#readme) · [Коллекция Postman]({p['repository']}/blob/main/lesson/Makerspace.postman_collection.json)"])
@@ -942,8 +972,7 @@ def lesson_md(key, p, item):
         elif n==3:
             part=item['parts'][i-1]
             lines.extend([f"MS-{i:02} · `{part['file']}` · `{part['signature']}`",f"Напарник · MS-{part['mate']:02}. {part['question']}",part['start'],
-                f"До объединения PR № 18 · `git switch -c {part['branch']} origin/{item['starter_branch']}`",
-                f"После объединения · `git switch -c {part['branch']} origin/main`",part['test'],'Дополнительно. '+part['more']])
+                f"Ветка для работы · `git switch -c {part['branch']} origin/main`",part['test'],'Дополнительно. '+part['more']])
     lines.extend(['## Проверь себя','\n'.join('- [ ] '+x for x in item['checks'])])
     if n!=2: lines.extend(['## До следующей встречи',item['homework']])
     return '\n\n'.join(lines)+'\n'
