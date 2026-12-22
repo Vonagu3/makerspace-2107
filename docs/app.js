@@ -815,16 +815,13 @@
       }},
     "print_attempts": {"title": "Попытка печати", "pair": "Б", "why": "Соединяет одну плановую работу с одним заданием принтера после подтверждения руководителя. У заказа № 28 три попытки. В примере показана последняя.", "fields": {
         "id": ["INTEGER", 203, "Номер попытки в базе мастерской."],
-        "run_id": ["INTEGER", 103, "Какую плановую работу выполняли. Одна работа может участвовать только в одной попытке."],
+        "run_id": ["INTEGER", 103, "Ссылка на работу. В строке № 103 таблицы print_runs уже указаны заявка № 28 и принтер № 1."],
         "printer_job_id": ["INTEGER", 9, "Внутренний номер задания в printer_jobs. Для кода 0000C9 это строка 9."],
-        "request_id": ["INTEGER", 28, "Заказ, для которого выполняли работу."],
-        "printer_id": ["INTEGER", 1, "Номер принтера из плановой работы. База сверяет его с принтером из периода истории задания."],
         "outcome": ["TEXT", "completed", "Состояние или исход попытки. После completed деталь ещё нужно осмотреть."]
       }},
     "quality_checks": {"title": "Акт приёмки", "pair": "В", "why": "Фиксирует результат проверки человеком. До приёмки у попытки № 203 акта нет. В примере показана запись, которая появляется после отметки о приёмке втулки.", "fields": {
         "id": ["INTEGER", 3, "Номер акта осмотра."],
-        "attempt_id": ["INTEGER", 203, "Какую попытку проверили. В учебной базе для одной попытки допускается один акт."],
-        "request_id": ["INTEGER", 28, "Номер заявки должен совпасть с заявкой попытки."],
+        "attempt_id": ["INTEGER", 203, "Ссылка на проверенную попытку. От акта № 3 идём к попытке № 203, затем к работе № 103 и заявке № 28."],
         "accepted_quantity": ["INTEGER", 1, "Сколько деталей признали годными."],
         "rejected_quantity": ["INTEGER", 0, "Сколько изготовленных деталей забраковали."],
         "not_produced_quantity": ["INTEGER", 0, "Сколько деталей из плана не изготовили. Сумма трёх количеств равна плану работы."]
@@ -836,8 +833,8 @@
     ["printers", ["id"], "printer_sessions", ["printer_id"], "0..N"],
     ["printer_sessions", ["id"], "printer_jobs", ["printer_session_id"], "0..N"],
     ["printer_jobs", ["id"], "print_attempts", ["printer_job_id"], "0..1"],
-    ["print_runs", ["id", "request_id", "printer_id"], "print_attempts", ["run_id", "request_id", "printer_id"], "0..1"],
-    ["print_attempts", ["id", "request_id"], "quality_checks", ["attempt_id", "request_id"], "0..1"]
+    ["print_runs", ["id"], "print_attempts", ["run_id"], "0..1"],
+    ["print_attempts", ["id"], "quality_checks", ["attempt_id"], "0..1"]
   ]};
   const {entities,links}=model;
   const keys=Object.keys(entities);
