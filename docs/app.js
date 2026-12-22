@@ -870,7 +870,7 @@
       <text x="13" y="22" font-size="18" font-weight="700" fill="${ink}">${title}</text>
       <text x="13" y="43" class="mono" font-size="15" font-weight="600" fill="${ink}">${t}</text>
       ${pair?`<rect x="254" y="14" width="64" height="25" rx="7" fill="${ink}"/>
-      <text x="286" y="31" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">Пара ${pair}</text>`:''}
+      <text x="286" y="31" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">SQL · ${pair}</text>`:''}
       ${rows}
       <rect class="edge" fill="none" stroke="${ink}" stroke-width="1.5" width="330" height="${h}" rx="10"/>
     </g>`
@@ -986,7 +986,7 @@
           <button type="button" class="jump">К описанию полей ↓</button>
         </div>
         <div class="paper" tabindex="0" role="region" aria-label="Схема с прокруткой">${diagram()}</div>
-        <p class="sub">Нажмите на таблицу или выберите её ниже. В пяти готовых таблицах хранятся сведения о заказе, плане и принтере. У трёх оставшихся указаны пары, которые дорабатывают их на уроке.</p>
+        <p class="sub">Нажмите на таблицу или выберите её ниже. Каждая пара проектировала все три новые таблицы. Метки «SQL» показывают, какую из них пара доработает в SQLite.</p>
         <div class="pick" tabindex="-1">
           <div class="bar"><span class="title">Поля и связи</span>
             <label>Таблица <select>${keys.map(t=>`<option value="${t}">${entities[t].title} · ${t}</option>`).join('')}</select></label>
@@ -1016,7 +1016,7 @@
             ${left.map((k,i)=>`<div class="match"><code>${a}.${k}</code><b>= ${entities[a].fields[k][1]} =</b><code>${b}.${right[i]}</code></div>`).join('')}
             <button type="button" data-other="${other}">Открыть · ${entities[other].title} →</button></div>`
         }).join('');
-        info.innerHTML=`<div class="title">${title} · <code>${t}</code> <span class="pair">${pair?'Пара '+pair:'Готовая таблица'}</span></div>
+        info.innerHTML=`<div class="title">${title} · <code>${t}</code> <span class="pair">${pair?'SQL · пара '+pair:'Готовая таблица'}</span></div>
           <p>${why}</p>
           <div class="sub">Пример одной строки для заявки № 28 после приёмки втулки</div>
           <dl>${entries}</dl>

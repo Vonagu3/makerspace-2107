@@ -864,6 +864,7 @@ def fullheat_blocks(item):
     version=sha256(lab).hexdigest()[:12]
     text=lab.decode()
     _,editor=fullheat_mermaid(text)
+    scenario=text.split('<div id="design-case" class="hint">',1)[1].split('</div>',1)[0]
     def fragment(name):
         return text.split(f'<template id="{name}">',1)[1].split('</template>',1)[0].strip()
     tasks=''.join(f"""<article class="card task-card" id="l4-task-{i}">
@@ -907,20 +908,20 @@ def fullheat_blocks(item):
       <h2>Проектирование БД в Mermaid</h2>
       <p><b>25–30 мин.</b> На вкладке «Два API» сгруппируйте строки <code>inbox</code> по исходу печати. В архиве у четырёх заданий совпало имя файла. Можно ли по нему понять, для кого была печать?</p>
       <div class="resources"><a class="btn" href="#lessons/4/lab">Посчитать запуски</a></div>
-      <p><b>30–37 мин.</b> В Mermaid Live Editor уже есть пять таблиц. Добавьте свою таблицу, типы полей, первичный ключ <code>PK</code>, внешние ключи <code>FK</code> и связи.</p>
-      <ul><li><b>Пара А · История.</b> В <code>printer_jobs</code> укажите период истории через <code>printer_session_id</code>. По нему можно найти принтер.</li>
-      <li><b>Пара Б · Привязка.</b> В <code>print_attempts</code> свяжите работу с заданием принтера. Номер заявки и принтер уже есть в <code>print_runs</code>.</li>
-      <li><b>Пара В · Приёмка.</b> В <code>quality_checks</code> укажите проверенную попытку через <code>attempt_id</code>. Как по ней найти заявку?</li></ul>
+      <p><b>30–40 мин · Одно задание для всех пар.</b> Откройте пять стартовых таблиц. Каждая пара самостоятельно проектирует все три недостающие таблицы. Придумайте названия, укажите поля, типы, ключи PK и FK и связи.</p>
+      <div class="callout">{scenario}</div>
       <div class="resources"><a class="btn primary" href="{e(editor)}" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
-      <a class="btn" href="#lessons/4/lab-mermaid">Задания пар и подсказки ↓</a>
+      <a class="btn" href="#lessons/4/lab-mermaid">Задание и вопросы для проверки ↓</a>
       <a class="btn" href="files/{FULLHEAT_STARTER}" download>Скачать пять таблиц · .mmd</a></div>
-      <p><b>37–40 мин.</b> На одном компьютере добавьте в конец стартового кода только новые фрагменты пар А, Б и В. Оставьте одну строку <code>erDiagram</code>. Проверьте, что у всех восьми таблиц видны поля. Сохраните общий код в файле <code>FullHeat-04.mmd</code>.</p>
-      <p><b>40–45 мин · Перерыв.</b> После перерыва сравните свою диаграмму с эталоном. Покажите одно отличие и объясните его устно.</p>
-      <details id="l4-er"><summary>После общей сборки · эталонная ER-диаграмма восьми таблиц</summary>
+      <p>К 40-й минуте сохраните восемь таблиц в одном файле своей пары, например <code>FullHeat-04-А.mmd</code>. Оставьте диаграмму открытой. С 40-й по 45-ю минуту перерыв.</p>
+      <h3>45–50 мин · Сравните три решения</h3>
+      <p>У каждой пары одна минута на показ одной связи. Как сохранить запуск без заявки? Как связать несколько запусков с одним заказом? Как узнать, что проверка ещё не состоялась?</p>
+      <p>После показа откройте эталон. Где одни и те же данные повторяются? Устно объясните одно отличие вашей схемы от эталона.</p>
+      <details id="l4-er"><summary>После сравнения решений · эталонная ER-диаграмма восьми таблиц</summary>
         <div><fullheat-erd></fullheat-erd></div>
       </details></article>
-      <div class="section" id="l4-tasks"><span class="number">45–65 мин · Три пары</span><h2>Одно правило и один запрос на пару</h2>
-      <p>Найдите в <code>CREATE TABLE</code> ключи, которые вы отметили на своей диаграмме Mermaid. Первый участник меняет ограничение и запускает проверку. На 55-й минуте передайте клавиатуру напарнику для запроса под редактором. Сохраните обе части SQL.</p></div>
+      <div class="section" id="l4-tasks"><span class="number">50–65 мин · SQL по парам</span><h2>Одно правило и один запрос на пару</h2>
+      <p>Сейчас у каждой пары своё задание. Используйте имена из эталона. С 50-й по 57-ю минуту первый участник меняет ограничение в <code>CREATE TABLE</code> и запускает проверку. На 57-й минуте передайте клавиатуру напарнику для запроса под редактором. Сохраните обе части SQL.</p></div>
       <div class="grid three">{tasks}</div>
       <section id="l4-lab" class="section no-print">
       <div class="section-title"><h2>Практикум · Postman, Mermaid и SQLite</h2><a id="fh-full" href="files/{second}?v={version}" target="_blank" rel="noopener">На весь экран ↗</a></div>
@@ -997,7 +998,7 @@ def exercise(key, p, item, last):
     elif heat:
         links=('<a class="btn primary" href="#lessons/4/lab">Открыть практикум ↓</a>'
                '<a class="btn" href="#lessons/4/api">Два API</a><a class="btn" href="#lessons/4/gcode">Что такое G-code?</a><a class="btn" href="#lessons/4/lab-live">Наблюдения</a><a class="btn" href="#lessons/4/lab-mermaid">Mermaid</a><a class="btn" href="#lessons/4/model">Проектирование БД</a>'
-               '<a class="btn" href="#lessons/4/tasks">Пары</a><a class="btn" href="#lessons/4/report">Общий отчёт</a>'
+               '<a class="btn" href="#lessons/4/tasks">SQL по парам</a><a class="btn" href="#lessons/4/report">Общий отчёт</a>'
                '<a class="btn" href="files/fullheat-04.html" download>Скачать для работы без сети</a>')
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=trail=guide=''
@@ -1151,16 +1152,18 @@ def lesson_md(key, p, item):
             'Нет подключения? В практикуме есть ответы обоих API. Сравните коды № 28 с архивом принтера. В inbox загружайте только историю из папки 2.',
             'В архиве FullHeat от 19.11.2026 четыре задания одного файла. Сопоставьте их с тремя подтверждёнными попытками № 28. Номера заказов и акты учебные.',
             '### Проектирование БД в Mermaid',
-            'Откройте [задания пар](fullheat-04.html#mermaid). Перейдите в [Mermaid Live Editor](https://mermaid.live/edit) и вставьте [код пяти таблиц](FullHeat-04-start.mmd) или воспользуйтесь кнопкой в практикуме. Добавьте свою таблицу, поля с типами, PK, FK и связи.',
-            'А · свяжите `printer_jobs` с `printer_sessions` через `printer_session_id`. По периоду можно найти принтер. Б · через `print_attempts` соедините `print_runs` и `printer_jobs`. Номер заявки и принтер уже есть в `print_runs`. В · свяжите `quality_checks` с попыткой через `attempt_id`.',
-            'На общем компьютере оставьте стартовые таблицы в одном экземпляре. Вставьте только новые фрагменты в порядке А → Б → В. Проверьте восемь таблиц и сохраните код в файле `FullHeat-04.mmd`. После перерыва устно сравните решения.',
-            '### После общей сборки · [Эталонная ER-диаграмма восьми таблиц](fullheat-04.html#er)',
-            'Пройдите от акта № 3 через попытку № 203 и работу № 103 к заявке № 28. Нажмите на таблицу своей пары и найдите первичный ключ (PK) и поля внешнего ключа (FK). Объясните, как попытка № 203 связывает плановую работу с заданием 0000C9. Какое поле из вашей версии таблицы вы бы изменили?',
+            '30–40 мин · [Одно задание для всех пар](fullheat-04.html#mermaid). Откройте [пять стартовых таблиц](FullHeat-04-start.mmd) в [Mermaid Live Editor](https://mermaid.live/edit) или воспользуйтесь кнопкой в практикуме.',
+            'Один файл запускали четыре раза. Руководитель связал три запуска с работами по заявке № 28. Один запуск остался без заявки. При осмотре мастер считает, сколько деталей приняли, забраковали и не изготовили.',
+            'Каждая пара самостоятельно добавляет все три недостающие таблицы. Придумайте названия, укажите типы полей, PK, FK и связи. На 35-й минуте поменяйтесь ролями. К перерыву сохраните все восемь таблиц в файле своей пары, например `FullHeat-04-А.mmd`.',
+            '### 45–50 мин · Сравните три решения',
+            'За минуту покажите одну связь. Обсудите, как сохранить запуск без заявки, повторную печать и результат осмотра. После трёх показов откройте [эталонную ER-диаграмму](fullheat-04.html#er). Где данные повторяются? Устно объясните одно отличие вашей схемы.',
+            '### 50–65 мин · SQL по парам',
+            'Используйте имена из эталона. До 57-й минуты первый участник проверяет ограничение в CREATE TABLE, затем второй пишет SELECT. Сохраните оба файла SQL.',
             'Вкладка «Итог» должна показать две заявки, в том числе № 29 без запусков. Проверьте числа до и после акта. Скачайте SQL и SQLite.'])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
         lines.extend([f'### Участник {i} · {title}',desc])
         if item.get('fullheat'):
-            lines[-2]=f"### Пара {item['pairs'][i-1]} · {title}"
+            lines[-2]=f"### SQL · Пара {item['pairs'][i-1]} · {title}"
         if n==3 and key=='printwatch':
             part=item['parts'][i-1]
             lines.extend(['Файл — src/printwatch/'+part['file'],*[f'{j}. {x}' for j,x in enumerate(part['steps'],1)],part['test'],'Если успел. '+part['more']])
@@ -1294,7 +1297,7 @@ def build(key,p,destination=None,*,preview=False):
     team_links=('<article class="card section"><h2>Занятие 03 · Общая карточка</h2><p>'+next_project+'</p>'+compose_pairs(items[2])+'<p>'+e(items[2]['review'])+'</p></article>') if joint else ''
     badges=[f'Участник {i+1}{tag}' for i,tag in enumerate(issue_labels)]
     if current.get('fullheat'):
-        contributions='Три пары собирают одну базу'
+        contributions='После сравнения схем · SQL по парам'
         badges=['Пара '+letter for letter in current['pairs']]
     task_cards=''.join(f'<article class="card task-card"><span class="number">{badges[i-1]}</span><h3>{e(title)}</h3><p>{e(desc)}</p><a href="#lessons/{last}/task-{i}">Открыть задание</a></article>' for i,(title,desc) in enumerate(current["roles"],1))
     if task_cards:
