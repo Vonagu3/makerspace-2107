@@ -1,10 +1,15 @@
 {
   "info": {
-    "name": "2107 · FullHeat · чтение Moonraker",
-    "description": "Укажи в printer адрес Moonraker от преподавателя со схемой http или https, без слеша на конце. Запросы 1–3 выполняй по одному. В uid можно записать любой код запуска из ответа 2. Доступ к локальной сети нужен только для этих запросов.",
+    "name": "2107 · 04 · Мейкерспейс и FullHeat",
+    "description": "Сначала откройте учебное приложение и выполните два GET из папки 1. Повторите их для № 28, изменив eq.27 на eq.28 в Params обоих запросов. В переменную printer впишите адрес Moonraker от руководителя с протоколом и без слеша на конце. По порядку выполните три GET из папки 2. При пустой истории пропустите последний запрос.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:21070/rest/v1",
+      "type": "string"
+    },
     {
       "key": "printer",
       "value": "",
@@ -14,81 +19,159 @@
       "key": "uid",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "lastOrder",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "01 · Состояние принтера",
-      "request": {
-        "method": "GET",
-        "url": "{{printer}}/printer/objects/query?print_stats&virtual_sdcard",
-        "description": "Найди result.status.print_stats.state. Сопоставь со статусом последнего задания."
-      },
-      "protocolProfileBehavior": {
-        "followRedirects": false
-      },
-      "event": [
+      "name": "1 · Мейкерспейс",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "const data = pm.response.json().result;",
-              "pm.test(\"Получено состояние\", () => pm.expect(data.status.print_stats.state).to.be.a(\"string\"));"
-            ]
-          }
+          "name": "Две башенки",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/requests?id=eq.27",
+            "description": "Сравните id, название детали и количество. Для № 28 измените id в Params на eq.28. Выполните этот запрос перед запросом запусков."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "const id = Number(pm.request.url.query.get(\"id\").replace(/^eq[.]/, \"\"));",
+                  "pm.test(\"Ответ — массив\", () => pm.expect(rows).to.be.an(\"array\"));",
+                  "pm.test(\"Одна заявка с нужным id\", () => {",
+                  "  pm.expect(rows).to.have.lengthOf(1);",
+                  "  pm.expect(rows[0].id).to.eql(id);",
+                  "  pm.expect(rows[0].quantity).to.be.a(\"number\");",
+                  "});",
+                  "pm.collectionVariables.set(\"lastOrder\", rows.length === 1 ? String(rows[0].id) : \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Запуски для заказа 27",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/print_attempts?request_id=eq.27",
+            "description": "Посчитайте попытки и сравните request_id с id заявки. Для № 28 укажите request_id со значением eq.28. Пустой массив означает отсутствие запусков."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "const id = Number(pm.request.url.query.get(\"request_id\").replace(/^eq[.]/, \"\"));",
+                  "pm.test(\"Ответ — массив\", () => pm.expect(rows).to.be.an(\"array\"));",
+                  "pm.test(\"У всех попыток нужный request_id\", () => {",
+                  "  rows.forEach(row => pm.expect(row.request_id).to.eql(id));",
+                  "});",
+                  "pm.test(\"Фильтры обоих запросов совпадают\", () => {",
+                  "  pm.expect(pm.collectionVariables.get(\"lastOrder\"), \"Сначала отправьте запрос заявки с тем же номером\").to.eql(String(id));",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "02 · Последние четыре задания",
-      "request": {
-        "method": "GET",
-        "url": "{{printer}}/server/history/list?limit=4&order=desc",
-        "description": "Скопируй тело ответа в практикум. Запрос сохраняет код первой записи как uid. При пустом списке пропусти третий запрос."
-      },
-      "protocolProfileBehavior": {
-        "followRedirects": false
-      },
-      "event": [
+      "name": "2 · Принтер FullHeat",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "const data = pm.response.json().result;",
-              "const jobs = data.jobs;",
-              "pm.test(\"Получена история\", () => pm.expect(jobs).to.be.an(\"array\"));",
-              "pm.collectionVariables.set(\"uid\", jobs.length ? jobs[0].job_id : \"\");",
-              "// Ниже добавь свой подсчёт завершённых заданий."
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "03 · Одно задание по коду",
-      "request": {
-        "method": "GET",
-        "url": "{{printer}}/server/history/job?uid={{uid}}",
-        "description": "Сверь время старта и код с историей. Коды храним как строки."
-      },
-      "protocolProfileBehavior": {
-        "followRedirects": false
-      },
-      "event": [
+          "name": "01 · Состояние принтера",
+          "request": {
+            "method": "GET",
+            "url": "{{printer}}/printer/objects/query?print_stats&virtual_sdcard",
+            "description": "Найди result.status.print_stats.state. Сопоставь со статусом последнего задания."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const moonResult = pm.response.json().result;",
+                  "pm.test(\"Получено состояние\", () => pm.expect(moonResult.status.print_stats.state).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "const data = pm.response.json().result;",
-              "pm.test(\"Код сохранился как текст\", () => pm.expect(data.job.job_id).to.eql(pm.variables.get(\"uid\")));"
-            ]
-          }
+          "name": "02 · Последние четыре задания",
+          "request": {
+            "method": "GET",
+            "url": "{{printer}}/server/history/list?limit=4&order=desc",
+            "description": "Скопируй тело ответа в практикум. Запрос сохраняет код первой записи как uid. При пустом списке пропусти третий запрос."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"uid\", \"\");",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const moonResult = pm.response.json().result;",
+                  "const jobs = moonResult.jobs;",
+                  "pm.test(\"Получена история\", () => pm.expect(jobs).to.be.an(\"array\"));",
+                  "pm.collectionVariables.set(\"uid\", jobs.length ? jobs[0].job_id : \"\");",
+                  "// Ниже добавь свой подсчёт завершённых заданий."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 · Одно задание по коду",
+          "request": {
+            "method": "GET",
+            "url": "{{printer}}/server/history/job?uid={{uid}}",
+            "description": "Сверь время старта и код с историей. Коды храним как строки."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const moonResult = pm.response.json().result;",
+                  "pm.test(\"Код сохранился как текст\", () => pm.expect(moonResult.job.job_id).to.eql(pm.variables.get(\"uid\")));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

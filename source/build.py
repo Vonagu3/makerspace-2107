@@ -857,16 +857,29 @@ def fullheat_blocks(item):
       <a class="btn" href="#lessons/4/lab-{step}">Писать SQL · {item['pairs'][i-1]} →</a></article>"""
       for i,((label,text),step) in enumerate(zip(item['roles'],'ABC'),1))
     return f"""<article class="card section" id="l4-api">
-      <span class="number">0–25 мин · Вся группа</span><h2>Что знает принтер о заказе?</h2>
-      <p>Если пропустил прошлую встречу, начни с запроса. В учебной таблице <code>requests</code> строка с <code>id = 28</code> означает заказ на одну втулку. В <code>print_attempts</code> у неё три строки с <code>request_id = 28</code>. Найди, какие из этих данных есть у самого принтера.</p>
-      <div class="resources"><a class="btn primary" href="files/{first}" download>Скачать коллекцию Postman</a>
-      <a class="btn" href="#lessons/4/lab">Открыть архив и SQL ↓</a></div>
-      <p>Импортируйте коллекцию в Postman Desktop. В Variables у коллекции задайте <code>printer</code> по адресу, который дал руководитель. Сохраните. Выполните по порядку три GET. Если ответ недоступен, откройте архивный JSON в практикуме.</p>
-      <ol><li><b>Состояние.</b> Найдите <code>print_stats.state</code>. Что происходит сейчас?</li>
-      <li><b>История.</b> Сравните коды и время старта в <code>result.jobs</code>. Повторите запрос. Если записей нет, перейдите к архиву.</li>
-      <li><b>Одно задание.</b> Проверьте, что <code>uid</code> совпадает с кодом из списка. Сохранились ли нули в начале?</li></ol>
+      <span class="number">0–10 мин · Папка 1</span><h2>Что знает о заказе «Мейкерспейс»?</h2>
+      <p>Откройте приложение на том же компьютере, где работает Postman Desktop. Оставьте его запущенным. Скачайте коллекцию занятия 04, нажмите Import и выберите файл. Внутри две папки. Если раньше у вас было только три запроса, импортируйте обновлённый файл.</p>
+      <div class="resources"><a class="btn primary" href="files/{first}" download>Postman · все 5 запросов</a>
+      <a class="btn" href="#lessons/4/lab">Примеры без подключения ↓</a>
+      <a class="btn" href="#lessons/3/start">Как запустить приложение</a></div>
+      <p class="section">В папке «Мейкерспейс» отправьте оба запроса по порядку кнопкой <b>Send</b>. Адрес учебного приложения уже задан в переменной <code>base</code>.</p>
+      {table(['В коллекции Postman','Запрос'],item['app_gets'])}
+      <ol><li>В первом ответе найдите <code>id</code>, <code>part_name</code> и <code>quantity</code>. Во втором найдите у каждой попытки <code>request_id</code>. Почему у попытки есть ещё и собственный <code>id</code>?</li>
+      <li>В Params обоих запросов замените <code>eq.27</code> на <code>eq.28</code>. Снова отправьте сначала заявку, затем запуски. Сравните заказанное количество, длину массива и число завершённых попыток.</li>
+      <li>Выпишите три <code>job_id</code> заявки № 28. Сохраните начальные нули. Они понадобятся при сравнении с архивом.</li></ol>
+      <details><summary>Приложение не отвечает или проверка фильтров не прошла</summary>
+      <p>Сверьте <code>base</code> с адресом HTTP в приложении, включая <code>/rest/v1</code>. Если видите только SQLite, откройте примеры в практикуме. Если проверка фильтров красная, укажите одинаковые номера в Params и повторите оба запроса в одной коллекции.</p></details>
+      </article>
+      <article class="card section" id="l4-printer">
+      <span class="number">10–25 мин · Папка 2</span><h2>Что видит сам принтер?</h2>
+      <p>В Variables у коллекции задайте <code>printer</code> по адресу от руководителя с протоколом и без слеша на конце. Сохраните. Оставьте <code>base</code> без изменений. Откройте папку «Принтер FullHeat».</p>
+      {table(['В коллекции Postman','Запрос'],item['printer_gets'])}
+      <ol><li><b>Состояние.</b> Найдите <code>result.status.print_stats.state</code>. Что происходит сейчас?</li>
+      <li><b>История.</b> Сравните <code>job_id</code> и <code>start_time</code> в <code>result.jobs</code>. Повторите запрос. Если записей нет, пропустите последний запрос и откройте архив.</li>
+      <li><b>Одно задание.</b> Запрос истории записал первый код в <code>uid</code>. Сверьте его и время старта с ответом на последний запрос.</li></ol>
+      <div class="callout"><strong>Теперь сравните два API.</strong> Верните архив FullHeat в практикуме. Найдите в нём три кода из № 28. Какого кода нет в ответе приложения? Есть ли у принтера поле <code>request_id</code>?</div>
       <details><summary>Как проверить данные и не перепутать источники</summary>
-      <p>Для первого запроса SQL используйте ответ истории без личных данных или архив. Не вставляйте адрес принтера, заголовки и ключи доступа. В браузере сохраняются только отметки чек-листа. На следующих шагах все пары используют одну выборку за 19 ноября 2026 года.</p>
+      <p>Для первого SQL используйте только ответ «Последние четыре задания» из папки 2 без личных данных или архив. Ответы приложения — массивы. У принтера список находится внутри result.jobs. Не вставляйте адрес принтера, заголовки и ключи доступа. В браузере сохраняются только отметки чек-листа. На следующих шагах все пары используют одну выборку за 19 ноября 2026 года.</p>
       <p>Коды и исходы из архива FullHeat настоящие. Заявки, связи и акты составлены для занятия. Принтер в кабинете сегодня может вернуть другие записи.</p></details></article>
       <article class="card section" id="l4-model"><span class="number">25–40 мин · Схема базы</span>
       <h2>Где встречаются заказ и принтер?</h2>
@@ -950,7 +963,7 @@ def exercise(key, p, item, last):
         links='<a class="btn primary" href="#lessons/3/start">Пары и запуск ↓</a><a class="btn" href="#lessons/3/data">Postman и таблица</a><a class="btn" href="#lessons/3/lab">Compose · № 28</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
     elif heat:
         links=('<a class="btn primary" href="#lessons/4/lab">Открыть практикум ↓</a>'
-               '<a class="btn" href="#lessons/4/api">Подключение</a><a class="btn" href="#lessons/4/model">Схема БД</a>'
+               '<a class="btn" href="#lessons/4/api">Два API</a><a class="btn" href="#lessons/4/model">Схема БД</a>'
                '<a class="btn" href="#lessons/4/tasks">Пары</a><a class="btn" href="#lessons/4/report">Общий отчёт</a>'
                '<a class="btn" href="files/fullheat-04.html" download>Скачать для работы без сети</a>')
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
@@ -1090,7 +1103,14 @@ def lesson_md(key, p, item):
     if n==3: lines.extend(['## К чему идём' if key=='printwatch' else '## Если осталось время',item['extension']])
     if item.get('fullheat'):
         lines.extend(['## Практикум', '[SQLite и архив](fullheat-04.html) · [Коллекция для Postman Desktop](FullHeat-04.postman_collection.json)',
-            'Введите в printer адрес Moonraker, который назвал руководитель. Выполните три GET из коллекции. Если принтер недоступен, откройте архив в практикуме.',
+            '### Папка 1 · Мейкерспейс',
+            'Запустите приложение, оставьте его открытым. В Postman Desktop импортируйте коллекцию 04. Адрес приложения уже в base. Отправьте оба запроса по порядку кнопкой Send.',
+            *[f'- {name} — `{path}`' for name,path in item['app_gets']],
+            'Сверьте requests.id и print_attempts.request_id. В Params обоих запросов замените eq.27 на eq.28, повторите оба GET по порядку. Сколько деталей заказали, сколько раз запускали печать? Выпишите три job_id.',
+            '### Папка 2 · Принтер FullHeat',
+            'Задайте в printer адрес Moonraker от руководителя с протоколом и без слеша на конце. Не меняйте base. Отправьте три запроса по порядку. История заполнит uid. При пустом списке пропустите последний запрос.',
+            *[f'- {name} — `{path}`' for name,path in item['printer_gets']],
+            'Нет подключения? В практикуме есть ответы обоих API. Сравните коды № 28 с архивом принтера. В inbox загружайте только историю из папки 2.',
             'В архиве FullHeat от 19.11.2026 четыре задания одного файла. Сопоставьте их с тремя подтверждёнными попытками № 28. Номера заказов и акты учебные.',
             'Вкладка «Итог» должна показать две заявки, в том числе № 29 без запусков. Проверьте числа до и после акта. Скачайте SQL и SQLite.'])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
