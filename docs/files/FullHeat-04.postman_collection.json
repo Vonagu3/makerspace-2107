@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "2107 · 04 · Мейкерспейс и FullHeat",
-    "description": "Сначала откройте учебное приложение и выполните два GET из папки 1. Повторите их для № 28, изменив eq.27 на eq.28 в Params обоих запросов. В переменную printer впишите адрес Moonraker от руководителя с протоколом и без слеша на конце. По порядку выполните три GET из папки 2. При пустой истории пропустите последний запрос.",
+    "description": "Один принтер для трёх пар. В Collections нажмите на название коллекции → Variables. Укажите в printer адрес от руководителя с протоколом, без слеша на конце. Оставьте base для приложения. Запросы сами заполнят lastOrder и uid. В папке 1 прочитайте заявку и попытки № 27, затем замените eq.27 на eq.28 в обоих Params и повторите. В папке 2 по сигналу руководителя повторяйте 01, затем дважды выполните 02. При непустой истории выполните 03. Все пять запросов только читают данные.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -102,7 +102,7 @@
           "request": {
             "method": "GET",
             "url": "{{printer}}/printer/objects/query?print_stats&virtual_sdcard",
-            "description": "Найди result.status.print_stats.state. Сопоставь со статусом последнего задания."
+            "description": "Один сигнал руководителя — одно нажатие Send. Запишите из result.status три поля для журнала наблюдений. В print_stats найдите state и filename, в virtual_sdcard — progress. Пауза и возобновление выполняются руководителем. Пропущенные события отметьте в журнале."
           },
           "protocolProfileBehavior": {
             "followRedirects": false
@@ -115,7 +115,9 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const moonResult = pm.response.json().result;",
-                  "pm.test(\"Получено состояние\", () => pm.expect(moonResult.status.print_stats.state).to.be.a(\"string\"));"
+                  "pm.test(\"Получено состояние\", () => pm.expect(moonResult.status.print_stats.state).to.be.a(\"string\"));",
+                  "const snapshot = moonResult.status;",
+                  "console.log(\"Наблюдение · state, progress, filename\", snapshot.print_stats.state, snapshot.virtual_sdcard?.progress, snapshot.print_stats.filename);"
                 ]
               }
             }

@@ -10,3 +10,4 @@
 #l4-lab .section-title{flex-wrap:wrap}
 [data-lesson="4"] code{overflow-wrap:anywhere;white-space:normal}
 @media(max-width:520px){.fh-map{font-size:.85rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.fh-map>div>div{padding:6px}.fh-map code{font-size:.7rem}}
+#l4-printer .resources+p,#l4-printer .tablewrap+p,#l4-model .resources+p{margin-top:14px}

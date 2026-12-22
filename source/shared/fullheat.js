@@ -3,10 +3,13 @@
   if (!frame) return;
   const block = document.getElementById('l4-lab');
   let step = 'api';
+  const full = document.getElementById('fh-full');
+  const updateLink = () => { full.href = frame.dataset.src + '#' + step; };
   const display = () => {
-    const route = location.hash.match(/^#lessons\/4\/lab(?:-(A|B|C|end))?$/);
+    const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|draft|A|B|C|end))?$/);
     if (!route && !frame.hasAttribute('src')) return;
     if (route) step = route[1] || 'api';
+    updateLink();
     if (!frame.hasAttribute('src')) frame.src = frame.dataset.src + '#' + step;
     else if (route) frame.contentWindow.postMessage({openFullHeat:step}, '*');
     if (route) block.scrollIntoView();
@@ -16,8 +19,9 @@
     const h = event.data.fullHeatHeight;
     if (Number.isFinite(h) && h > 200 && h < 80000) frame.style.height = Math.ceil(h) + 2 + 'px';
     const dest = event.data.fullHeatStep;
-    if (['api','A','B','C','end'].includes(dest) && dest !== step && !block.closest('[hidden]')) {
+    if (['api','live','draft','A','B','C','end'].includes(dest) && dest !== step && !block.closest('[hidden]')) {
       step = dest;
+      updateLink();
       history.replaceState(null, '', '#lessons/4/lab' + (step === 'api' ? '' : '-' + step));
       block.scrollIntoView();
     }
