@@ -853,7 +853,9 @@ def fullheat_blocks(item):
     first,second=FULLHEAT_ASSETS
     lab=(ROOT/'materials'/second).read_bytes()
     version=sha256(lab).hexdigest()[:12]
-    setup=lab.decode().split('<template id="printer-setup">',1)[1].split('</template>',1)[0].strip()
+    text=lab.decode()
+    def fragment(name):
+        return text.split(f'<template id="{name}">',1)[1].split('</template>',1)[0].strip()
     branch=lambda n: ''.join(f'<div><b>{e(row[n+1])}</b><code>{row[n]}</code></div>' for row in item['paths'])
     tasks=''.join(f"""<article class="card task-card" id="l4-task-{i}">
       <span class="number">Пара {item['pairs'][i-1]}</span><h3>{e(label)}</h3><p>{e(text)}</p>
@@ -878,8 +880,12 @@ def fullheat_blocks(item):
       <span class="number">10–25 мин · Папка 2</span><h2>Одна печать глазами трёх пар</h2>
       <p><b>Принтером управляет руководитель.</b> Все пары используют один адрес и отправляют только GET. Договоритесь о сигнале для одновременного чтения.</p>
       <h3>Как задать адрес принтера в Postman</h3>
-      {setup}
+      {fragment('printer-setup')}
       {table(['В коллекции Postman','Запрос'],item['printer_gets'])}
+      <div class="callout" id="l4-gcode">
+        <h3>Что такое G-code?</h3>
+        {fragment('gcode-info')}
+      </div>
       <p><b>10–21 мин.</b> Откройте «Наблюдения» до запуска. На каждом сигнале нажимайте Send в запросе 01. Один участник читает ответ, второй записывает <code>state</code>, <code>progress</code> и <code>filename</code>. На паузе поменяйтесь ролями.</p>
       <div class="resources"><a href="#lessons/4/lab-live" class="btn primary">Записать шесть наблюдений ↓</a></div>
       <p>До запуска → после запуска → во время печати → пауза → возобновление → завершение. Если событие пропустили, отметьте это в таблице. Если паузы не было, поменяйтесь ролями после третьего замера. При отсутствии связи переключитесь на учебные снимки.</p>
@@ -976,7 +982,7 @@ def exercise(key, p, item, last):
         links='<a class="btn primary" href="#lessons/3/start">Пары и запуск ↓</a><a class="btn" href="#lessons/3/data">Postman и таблица</a><a class="btn" href="#lessons/3/lab">Compose · № 28</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
     elif heat:
         links=('<a class="btn primary" href="#lessons/4/lab">Открыть практикум ↓</a>'
-               '<a class="btn" href="#lessons/4/api">Два API</a><a class="btn" href="#lessons/4/lab-live">Наблюдения</a><a class="btn" href="#lessons/4/lab-draft">Черновик БД</a><a class="btn" href="#lessons/4/model">Схема БД</a>'
+               '<a class="btn" href="#lessons/4/api">Два API</a><a class="btn" href="#lessons/4/gcode">Что такое G-code?</a><a class="btn" href="#lessons/4/lab-live">Наблюдения</a><a class="btn" href="#lessons/4/lab-draft">Черновик БД</a><a class="btn" href="#lessons/4/model">Схема БД</a>'
                '<a class="btn" href="#lessons/4/tasks">Пары</a><a class="btn" href="#lessons/4/report">Общий отчёт</a>'
                '<a class="btn" href="files/fullheat-04.html" download>Скачать для работы без сети</a>')
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
@@ -1121,6 +1127,8 @@ def lesson_md(key, p, item):
             *[f'- {name} — `{path}`' for name,path in item['app_gets']],
             'Сверьте requests.id и print_attempts.request_id. В Params обоих запросов замените eq.27 на eq.28, повторите оба GET по порядку. Сколько деталей заказали, сколько раз запускали печать? Выпишите три job_id.',
             '### Папка 2 · Принтер FullHeat',
+            'G-code — язык команд для 3D-принтера. Программа-слайсер делит 3D-модель на слои, рассчитывает движения сопла и сохраняет команды в файл с расширением `.gcode`. Поле `filename` в ответе API содержит имя этого файла.',
+            'В архиве FullHeat имя `3_втулка.gcode` встречается четыре раза. Сравните `job_id` и `start_time`. Почему `filename` нельзя сделать первичным ключом таблицы запусков?',
             'Три пары работают с одним принтером. В Postman Desktop выберите Collections → 2107 · 04 · Мейкерспейс и FullHeat → Variables. В строке printer введите локальное значение адреса от руководителя с протоколом, без слеша в конце. Если видна кнопка Save, нажмите её. Оставьте base для приложения. Запросы сами заполнят lastOrder и uid. Environments здесь не требуется.',
             'Принтером управляет руководитель. В запросе 01 нажимайте Send по сигналу. Один читает, второй заполняет [наблюдения](fullheat-04.html#live). На паузе поменяйтесь. В result.status найдите print_stats.state, virtual_sdcard.progress и print_stats.filename. Процент равен progress × 100.',
             '\n'.join(['| Событие | state | progress | filename |','|---|---|---|---|']+['| '+label+' | | | |' for label in ('До запуска','После запуска','Во время печати','Пауза','Возобновление','Завершение')]),

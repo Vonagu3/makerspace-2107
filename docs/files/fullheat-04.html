@@ -89,6 +89,24 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
   <li>Откройте папку «2 · Принтер FullHeat» → «01 · Состояние принтера». Наведите указатель на <code>{{printer}}</code> в URL и сверьте адрес. Если подставился другой адрес, отключите выбранное окружение. Нажмите <b>Send</b>. При успехе вы увидите HTTP 200 и <code>result.status</code>.</li>
 </ol>
 </template>
+<template id="gcode-info">
+<p><b>G-code</b> — язык команд для 3D-принтера. В файле с расширением <code>.gcode</code> записано, куда перемещать сопло, когда подавать пластик и как менять температуру.</p>
+<p><b>Как из модели получается деталь?</b> Вы открываете 3D-модель втулки, например файл <code>втулка.stl</code>, в программе для подготовки печати. Она называется <b>слайсером</b>. Слайсер делит модель на слои, рассчитывает путь сопла для каждого слоя и записывает команды в файл <code>.gcode</code>. Принтер выполняет их по порядку.</p>
+<details><summary>Как прочитать три команды G-code</summary>
+<div>
+<p>Примеры для чтения. На занятии команды принтеру отправляет только руководитель.</p>
+<ul>
+<li><code>G28</code> — определить исходное положение осей.</li>
+<li><code>G90</code> — отсчитывать координаты от начала системы координат.</li>
+<li><code>G1 X50 Y30</code> — в режиме <code>G90</code> переместить сопло относительно стола к точке X = 50 мм, Y = 30 мм.</li>
+</ul>
+<p class="small">Подробнее о <a href="https://help.prusa3d.com/article/first-print-with-prusaslicer-2-9_1753" target="_blank" rel="noopener">подготовке модели в слайсере</a> и <a href="https://www.klipper3d.org/G-Codes.html" target="_blank" rel="noopener">командах Klipper</a>.</p>
+</div></details>
+<p>В журнал наблюдений перенесите имя файла из поля <code>filename</code>. В архиве FullHeat у четырёх заданий оно одинаковое — <code>3_втулка.gcode</code>.</p>
+<details><summary>Один файл запустили четыре раза. Сколько строк нужно в истории?</summary>
+<div><p><b>Четыре.</b> Каждый запуск получает отдельную строку, даже если его отменили. Сравните в архиве <code>job_id</code> и <code>start_time</code>. Имя файла повторяется, поэтому <code>filename</code> не подходит для первичного ключа. Если ещё раз прочитать те же записи через GET, новых запусков не появится.</p></div>
+</details>
+</template>
 <template id="live-view">
   <article class="workshop">
     <div class="bar"><span class="eyebrow">10–21 мин · Три пары, один принтер</span>
@@ -103,6 +121,7 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
       <div><b>Имя файла</b><code>print_stats.filename</code></div>
     </div>
     <p class="small">Все три поля ищите внутри <code>result.status</code>. Значение от 0 до 1 показывает, какая часть файла прочитана. Например, 0,25 соответствует 25 % файла. Время до конца по ней точно не определить.</p>
+    <details id="gcode-help"><summary>Что такое G-code и что записать в filename?</summary></details>
     <div class="hint" id="device-note">Для пустого имени запишите «—». Уберите путь и личные данные из имени файла. Если событие пропустили, отметьте «Нет замера». Без доступа к принтеру выберите «Учебные снимки» сверху.</div>
     <div id="examples" hidden>
       <p class="hint">Это шесть вымышленных ответов для тренировки. Выберите событие и перенесите поля из JSON в строку с тем же названием. Реальные замеры хранятся отдельно.</p>
@@ -440,6 +459,7 @@ function showDraft(){
 function showLive(){
   $('root').replaceChildren($('live-view').content.cloneNode(true));
   $('setup').append($('printer-setup').content.cloneNode(true));
+  $('gcode-help').append($('gcode-info').content.cloneNode(true));
   $('source').value=source;
   $('source').onchange=()=>{source=$('source').value;showLive()};
   const demo=source==='demo',book=books[source];
@@ -514,6 +534,7 @@ const apiTask=`
 <p>Все три пары читают данные одного принтера. Запуском, паузой и возобновлением управляет руководитель.</p>
 <details><summary>Настройка Postman · Collections → Variables</summary>${$('printer-setup').innerHTML}</details>
 <div class="path"><b>1 · Состояние сейчас</b><pre>GET /printer/objects/query?print_stats&amp;virtual_sdcard</pre>До запуска откройте журнал. По сигналу запишите состояние, долю файла и его имя. На паузе поменяйтесь ролями.</div>
+<details><summary>Что такое G-code и как читать filename?</summary>${$('gcode-info').innerHTML}</details>
 <p><button class="primary" id="to-live">Открыть наблюдения →</button></p>
 <div class="path"><b>2 · История</b><pre>GET /server/history/list?limit=4&amp;order=desc</pre>Сравните <code>job_id</code>, <code>start_time</code>, <code>filename</code> и <code>status</code> внутри <code>result.jobs</code>. Повторите запрос. Сколько действительно новых запусков появилось?</div>
 <div class="path"><b>3 · Одна запись</b><pre>GET /server/history/job?uid={{uid}}</pre>Запрос истории сохранил код первой записи в <code>uid</code>. Сверьте его и время старта. При пустой истории пропустите этот шаг.</div>
