@@ -84,6 +84,7 @@ def signal_blocks(p,item):
         for name,alt,txt in zip(samples['4']['photos'],('Кадр перед сигналом','Кадр сигнала','Кадр после сигнала'),('За 5 с','Сигнал','Через 5 с')))
     subs={'REPO':p['repository'],'SRC':p['repository']+'/blob/main/src/printwatch','BUTTONS':buttons,'PHOTOS':photos,
           'SQL':e(item['sample_sql']),'TITLE':e(item['draft_title']),'DRAFT':e(item['draft']),'HINT':e(item['draft_hint']),
+          'LOOP':code(item['loop_example'],'sig-loop-example'),'SAVE':e(item['save_note']),
           'NOTE':e(item['search_note']),'TESTS':code(item['search_tests'],'search-tests'),'VERIFY':code(item['verify_sql'],'verify-label')}
     def fill(filename):
         text=(SIGNALS/filename).read_text()
@@ -846,12 +847,61 @@ def compose_blocks(p, item):
     return compose_start(p,item)+start,end
 
 
+FULLHEAT_ASSETS=('FullHeat-04.postman_collection.json','fullheat-04.html')
+
+def fullheat_blocks(item):
+    first,second=FULLHEAT_ASSETS
+    branch=lambda n: ''.join(f'<div><b>{e(row[n+1])}</b><code>{row[n]}</code></div>' for row in item['paths'])
+    tasks=''.join(f"""<article class="card task-card" id="l4-task-{i}">
+      <span class="number">Пара {item['pairs'][i-1]}</span><h3>{e(label)}</h3><p>{e(text)}</p>
+      <a class="btn" href="#lessons/4/lab-{step}">Писать SQL · {item['pairs'][i-1]} →</a></article>"""
+      for i,((label,text),step) in enumerate(zip(item['roles'],'ABC'),1))
+    return f"""<article class="card section" id="l4-api">
+      <span class="number">0–25 мин · Вся группа</span><h2>Что знает принтер о заказе?</h2>
+      <p>Если пропустил прошлую встречу, начни с запроса. В учебной таблице <code>requests</code> строка с <code>id = 28</code> означает заказ на одну втулку. В <code>print_attempts</code> у неё три строки с <code>request_id = 28</code>. Найди, какие из этих данных есть у самого принтера.</p>
+      <div class="resources"><a class="btn primary" href="files/{first}" download>Скачать коллекцию Postman</a>
+      <a class="btn" href="#lessons/4/lab">Открыть архив и SQL ↓</a></div>
+      <p>Импортируйте коллекцию в Postman Desktop. В Variables у коллекции задайте <code>printer</code> по адресу, который дал руководитель. Сохраните. Выполните по порядку три GET. Если ответ недоступен, откройте архивный JSON в практикуме.</p>
+      <ol><li><b>Состояние.</b> Найдите <code>print_stats.state</code>. Что происходит сейчас?</li>
+      <li><b>История.</b> Сравните коды и время старта в <code>result.jobs</code>. Повторите запрос. Если записей нет, перейдите к архиву.</li>
+      <li><b>Одно задание.</b> Проверьте, что <code>uid</code> совпадает с кодом из списка. Сохранились ли нули в начале?</li></ol>
+      <details><summary>Как проверить данные и не перепутать источники</summary>
+      <p>Для первого запроса SQL используйте ответ истории без личных данных или архив. Не вставляйте адрес принтера, заголовки и ключи доступа. В браузере сохраняются только отметки чек-листа. На следующих шагах все пары используют одну выборку за 19 ноября 2026 года.</p>
+      <p>Коды и исходы из архива FullHeat настоящие. Заявки, связи и акты составлены для занятия. Принтер в кабинете сегодня может вернуть другие записи.</p></details></article>
+      <article class="card section" id="l4-model"><span class="number">25–40 мин · Схема базы</span>
+      <h2>Где встречаются заказ и принтер?</h2>
+      <p>В практикуме выполните запрос к <code>inbox</code>. Получите по строке на каждый исход. В архиве у четырёх заданий совпало имя файла. Можно ли по нему понять, для кого была печать?</p>
+      <div class="fh-map"><div>{branch(0)}</div><div>{branch(2)}</div></div>
+      <div class="fh-join"><b>Руководитель подтверждает связь</b><br><code>print_attempts</code> · попытка печати<br>↓<br><code>quality_checks</code> · акт приёмки, когда проверили деталь</div>
+      <details><summary>Как читать восемь таблиц</summary><p>Слева выбрали версию заявки и запланировали работу. Справа принтер сохранил задание в своей истории. Их связывает отдельная строка попытки. До подтверждения задание можно хранить отдельно.</p>
+      <p><code>PRIMARY KEY</code> отличает строку. <code>FOREIGN KEY</code> ссылается на другую таблицу. <code>UNIQUE</code> запрещает повторы. <code>CHECK</code> проверяет условие, например количество деталей.</p></details></article>
+      <div class="section" id="l4-tasks"><span class="number">45–65 мин · Три пары</span><h2>Одно правило и один запрос на пару</h2>
+      <p>Сначала предложите правило словами. Первый участник меняет схему и запускает проверку. Второй раскрывает задание под редактором и пишет запрос. Сохраните обе части SQL.</p></div>
+      <div class="grid three">{tasks}</div>
+      <section id="l4-lab" class="section no-print">
+      <div class="section-title"><h2>Практикум · Postman и SQLite</h2><a href="files/{second}" target="_blank" rel="noopener">На весь экран ↗</a></div>
+      <p class="small">Каждый запуск создаёт новую копию базы. Перед обновлением страницы или переходом в отдельное окно скачайте свой SQL.</p>
+      <iframe id="fh-frame" title="FullHeat · запросы и редактор SQL" data-src="files/{second}" loading="lazy"></iframe></section>
+      <article class="card section" id="l4-report"><span class="number">65–90 мин · Общая проверка</span>
+      <h2>Почему из отчёта исчез заказ?</h2>
+      <ol><li>Соберите на одном компьютере три исправленных <code>CREATE TABLE</code>. Выполните каждую проверку. На вкладке «Итог» раскройте «Как собирается база» и проверьте авторство.</li>
+      <li>Запустите отчёт. В № 29 заказали три держателя, но печать ещё не начинали. Как показать заявку без попыток и попытку без акта?</li>
+      <li>Поставьте отметку о приёмке втулки. Сравните число попыток, актов и принятых деталей. Скачайте общую базу и SQL.</li></ol>
+      <div class="resources"><a class="btn primary" href="#lessons/4/lab-end">Собрать отчёт ↑</a>
+      <a class="btn" href="#lessons/4/checklist">Что показать</a></div>
+      <details><summary>Как это устроено в рабочем «Мейкерспейсе»</summary>
+      <p>Программа читает историю до и после запроса состояния. Если за это время началась другая печать, она оставляет связь на проверку. Внешний идентификатор включает код и время старта. Одинаковое имя файла ничего не доказывает.</p>
+      <p>Результат печати, приёмку и выдачу хранят отдельно. Для выдачи проверяют готовность заказа, принятое количество и закрытие работ. Сегодняшняя SQLite моделирует только часть этих правил. Какой проверки ещё не хватает вашей схеме?</p></details>
+      <p>В следующий раз вернёмся к <a href="#lessons/3/lab">строке запуска в Compose</a>. Найдите в результате SQL два значения для неё.</p></article>"""
+
+
 def exercise(key, p, item, last):
     n=item['number']
     extras=after=''
     signals=n==3 and key=='printwatch'
     compose=n==3 and key=='makerspace'
     mark_scope="lesson3-compose" if compose else None
+    heat=item.get('fullheat')
     downloads=[]
     if n==1:
         downloads=[('start.pdf','Практика • PDF'),('FullHeat.postman_collection.json','Примеры Postman')]
@@ -885,6 +935,8 @@ def exercise(key, p, item, last):
         downloads=[('signals.pdf','Рабочий лист · PDF')]
     elif compose:
         extras,after=compose_blocks(p,item)
+    elif heat:
+        extras=fullheat_blocks(item)
     links=''.join(f'<a class="btn" href="files/{file}" download>{e(label)}</a>' for file,label in downloads)
     if n==1:
         links+='<a class="btn" href="#lessons/1/schema">Командное ДЗ ↓</a>'
@@ -893,9 +945,14 @@ def exercise(key, p, item, last):
     elif n==2:
         links+=f'''<a class="btn primary" href="#lessons/2/tasks">Домашнее задание ↓</a><a class="btn" href="#lessons/2/learn">Разборы перед ДЗ ↓</a><a class="btn" href="#lessons/2/pr">Как открыть PR ↓</a><a class="btn" href="#lessons/2/launch">Запуск ↓</a><a class="btn" href="{p['repository']}/issues/10" target="_blank" rel="noopener">Схема БД № 10 ↗</a>'''
     elif signals:
-        links='<a class="btn primary" href="#lessons/3/data">Сигнал № 4 · SQL ↓</a><a class="btn" href="#lessons/3/python">Python</a><a class="btn" href="#lessons/3/lab">Три снимка</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'+links
+        links='<a class="btn primary" href="#lessons/3/tasks">Моя задача ↓</a><a class="btn" href="#lessons/3/data">Сигнал № 4 · SQL</a><a class="btn" href="#lessons/3/python">Словарь</a><a class="btn" href="#lessons/3/loop">Цикл</a><a class="btn" href="#lessons/3/lab">Три снимка</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'+links
     elif compose:
         links='<a class="btn primary" href="#lessons/3/start">Пары и запуск ↓</a><a class="btn" href="#lessons/3/data">Postman и таблица</a><a class="btn" href="#lessons/3/lab">Compose · № 28</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
+    elif heat:
+        links=('<a class="btn primary" href="#lessons/4/lab">Открыть практикум ↓</a>'
+               '<a class="btn" href="#lessons/4/api">Подключение</a><a class="btn" href="#lessons/4/model">Схема БД</a>'
+               '<a class="btn" href="#lessons/4/tasks">Пары</a><a class="btn" href="#lessons/4/report">Общий отчёт</a>'
+               '<a class="btn" href="files/fullheat-04.html" download>Скачать для работы без сети</a>')
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     cards=trail=guide=''
     if n==2:
@@ -912,7 +969,7 @@ def exercise(key, p, item, last):
         trail=f'<article class="card section"><h2>К чему идём</h2><p>{e(item["extension"])}</p></article>'
     elif n==3:
         trail=f'<article class="card section"><h2>Если осталось время</h2><p>{e(item["extension"])}</p></article>'
-    for i,(label,desc) in enumerate([] if compose else item['roles'],1):
+    for i,(label,desc) in enumerate([] if compose or heat else item['roles'],1):
         task=p['tasks'][i-1] if n==2 or signals else None
         gh=ref=''
         if n==2:
@@ -921,12 +978,19 @@ def exercise(key, p, item, last):
             gh+=f'<p class="task-actions"><a class="btn primary" href="#lessons/2/learn-{task["number"]}">{e(topic)} →</a><a class="btn" href="#lessons/2/pr-{task["number"]}">Команды для № {task["number"]} →</a></p>'
             ref=f'<p><code>{e(task["file"])}</code></p><p><code>{e(task["signature"])}</code></p><p>{e(task["doc_task"])}</p>'
         if signals:
+            part=item['parts'][i-1]
+            hints=''.join(f'<li>{e(step)}</li>' for step in part['steps'])
+            ref=f'''<p><code>{e(part["file"])}</code></p>
+              <details><summary>По шагам</summary><ol>{hints}</ol></details>
+              <details><summary>Что проверить</summary><p>{e(part["test"])}</p></details>
+              <details><summary>Если успел</summary><p>{e(part["more"])}</p></details>'''
             if i==2:
-                gh='<a href="#lessons/3/search">Пример, проверка и отправка ↓</a>'
+                gh='<a href="#lessons/3/search">Ветка, проверки и PR ↓</a>'
             else:
                 num=task['number']
-                gh=f'<a target="_blank" rel="noopener" href="{p["repository"]}/issues/{num}">Задача № {num} ↗</a> · <a href="#lessons/2/pr-{num}">Как сдать PR</a>'
-        cards+=f'<article class="card task-card" id="l{n}-task-{i}"><span class="number">Участник {i}</span><h3>{e(label)}</h3><p>{e(desc)}</p>{ref}{gh}</article>'
+                gh=f'<a target="_blank" rel="noopener" href="{p["repository"]}/issues/{num}">№ {num} ↗</a> · <a href="#lessons/2/learn-{num}">Пример</a> · <a href="#lessons/2/pr-{num}">Как сдать PR</a>'
+        badge=f'VC-0{i}' if signals else f'Участник {i}'
+        cards+=f'<article class="card task-card" id="l{n}-task-{i}"><span class="number">{badge}</span><h3>{e(label)}</h3><p>{e(desc)}</p>{ref}{gh}</article>'
     if cards or compose:
         head='<h2 class="section">Вклад каждого</h2>'
         if n==2:
@@ -934,13 +998,16 @@ def exercise(key, p, item, last):
             <p>{e(item['homework'])}</p>
             <p><strong>С чего начать?</strong> Открой разбор в своей карточке. На примере плеера потренируйся читать код, затем переходи к командам Git. Ответы на самопроверку сдавать не нужно.</p></div>'''
         if signals:
-            head='<h2 class="section" id="l3-tasks">Вклад каждого</h2><p>Если вас двое, сначала закончите № 11 и № 13. Договоритесь, кто подготовит поиск кадра дома. У каждой задачи своя ветка.</p>'
+            head='<h2 class="section" id="l3-tasks">10–30 мин · Три задачи команды</h2><p>Открой свой файл в <code>src/printwatch/</code>. Для № 11 и № 13 продолжай в начатой ветке. Если ещё не начинал, открой «Как сдать PR». После изменения кода перезапусти приложение.</p>'
         if compose:
             head='<h2 class="section" id="l3-tasks">Шесть компонентов одной карточки</h2><p>Открой Issue своей роли. В ней есть критерии готовности. Строка Closes понадобится при сдаче PR.<br>Открой свой файл в composeApp/src/commonMain/kotlin/org/makerspace/student. Меняй только тело своей функции. Вызовы в App.kt уже есть. <a href="#lessons/3/start">К парам и запуску ↑</a></p>'
             cards=''.join(f'<div class="grid equal six-duo">{compose_task(p,item,left)}{compose_task(p,item,right)}</div>' for _,left,right,_ in item['pairs'])
         else:
             cards=f'<div class="grid three">{cards}</div>'
         cards=head+cards
+    if signals:
+        # Встреча начинается с работы в своих ветках, затем идёт общая практика.
+        extras,cards=cards,extras
     back=f'<a href="#lessons/{n-1}">← Занятие {n-1:02}</a>' if n>1 else ''
     ahead=f'<a class="btn primary" href="#lessons/{n+1}">Занятие {n+1:02} →</a>' if n<last else ''
     heading='Что разобрали 16 декабря' if n==2 else 'Порядок работы'
@@ -948,11 +1015,13 @@ def exercise(key, p, item, last):
     if n==2 and last>=3 and key=='makerspace':
         reminder='Оставь ссылку на свой PR и два примера проверки. На занятии 03 применим эти функции в карточке заявки.'
     steps=''.join('<li>'+e(x)+'</li>' for x in item['steps'])
+    schedule=f'<article class="card"><h2>{heading}</h2><ol>{steps}</ol></article>'
+    if heat: schedule=f'<details class="card"><summary>План на 90 минут · перерыв с 40-й по 45-ю минуту</summary><ol>{steps}</ol></details>'
     return f"""<div data-lesson="{n}" hidden>
     <div class="eyebrow">Занятие {n:02} · {item['mode']} · 90 минут</div>
     <h1>{e(item['title'])}</h1><p class="lead">{e(item['goal'])}</p>{files}
     <div class="callout">{e(item['theory'])}</div>
-    <article class="card"><h2>{heading}</h2><ol>{steps}</ol></article>
+    {schedule}
 {extras}
 {cards}
 {after}
@@ -999,7 +1068,9 @@ def lesson_md(key, p, item):
         lines.extend([f"[Тренажёр]({p['url']}#lessons/3/data) · [Схема № 10]({p['repository']}/issues/10) · [Запуск]({p['repository']}#readme)",
             '## Сигнал № 4', '~~~sql\n'+item['sample_sql']+'\n~~~',
             'Проследи путь store.frames() → dict(row) → caption(frame, len(rows)). Временно выведи print(frame, total) перед return в caption.py. Сравни позицию, индекс списка и время от начала видео. Удали отладочный вывод.',
-            '## Оценка кадра','Сравни соседние снимки. Объясни выбор между «Норма», «Проблема» и «Не видно». После изменения оценки перезапусти приложение и проверь локальную базу.',
+            '## Цикл на трёх кадрах', 'Предскажи результат, запусти пример и убери первый элемент. Что изменится у B08?',
+            '~~~python\n'+item['loop_example']+'\n~~~',
+            '## Оценка кадра','Сравни соседние снимки. Объясни выбор между «Норма», «Проблема» и «Не видно».', item['save_note'],
             '~~~sql\n'+item['verify_sql']+'\n~~~','## Поиск',item['search_note'],'~~~python\n'+item['search_tests']+'\n~~~',
             'Запуск из корня проекта в Windows — py -3.12 src/printwatch/check_search.py, на Mac — python3.12 src/printwatch/check_search.py.',
             '## '+item['draft_title'],item['draft_hint'],item['draft']])
@@ -1017,10 +1088,19 @@ def lesson_md(key, p, item):
             item['review'],'Задачу № 13 про очередь сдаём отдельно. Не связывай компоненты с № 11–13.',
             f"[Запуск приложения]({p['repository']}#readme) · [Коллекция Postman]({p['repository']}/blob/main/lesson/Makerspace.postman_collection.json)"])
     if n==3: lines.extend(['## К чему идём' if key=='printwatch' else '## Если осталось время',item['extension']])
+    if item.get('fullheat'):
+        lines.extend(['## Практикум', '[SQLite и архив](fullheat-04.html) · [Коллекция для Postman Desktop](FullHeat-04.postman_collection.json)',
+            'Введите в printer адрес Moonraker, который назвал руководитель. Выполните три GET из коллекции. Если принтер недоступен, откройте архив в практикуме.',
+            'В архиве FullHeat от 19.11.2026 четыре задания одного файла. Сопоставьте их с тремя подтверждёнными попытками № 28. Номера заказов и акты учебные.',
+            'Вкладка «Итог» должна показать две заявки, в том числе № 29 без запусков. Проверьте числа до и после акта. Скачайте SQL и SQLite.'])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
         lines.extend([f'### Участник {i} · {title}',desc])
-        if n==3 and key=='printwatch' and i==2: lines.append(p['url']+'#lessons/3/search')
-        elif n==3 and key=='printwatch': lines.append(p['repository']+'/issues/'+str(p['tasks'][i-1]['number']))
+        if item.get('fullheat'):
+            lines[-2]=f"### Пара {item['pairs'][i-1]} · {title}"
+        if n==3 and key=='printwatch':
+            part=item['parts'][i-1]
+            lines.extend(['Файл — src/printwatch/'+part['file'],*[f'{j}. {x}' for j,x in enumerate(part['steps'],1)],part['test'],'Если успел. '+part['more']])
+            lines.append(p['url']+'#lessons/3/search' if i==2 else p['repository']+'/issues/'+str(p['tasks'][i-1]['number']))
         elif n==3:
             part=item['parts'][i-1]
             lines.extend([f"[MS-{i:02} · Issue #{part['issue']}]({p['repository']}/issues/{part['issue']}) · В описание PR добавь `Closes #{part['issue']}`",f"MS-{i:02} · `{part['file']}` · `{part['signature']}`",f"Напарник · MS-{part['mate']:02}. {part['question']}",part['start'],
@@ -1090,6 +1170,11 @@ def build(key,p,destination=None,*,preview=False):
         for target,extra in [('app.js','frames.js'),('style.css','frames.css')]:
             with (out/target).open('a') as dest:
                 dest.write('\n'+(ROOT/'shared'/extra).read_text())
+    heat=key=='makerspace' and last>=4
+    if heat:
+        for target,extra in [('app.js','fullheat.js'),('style.css','fullheat.css')]:
+            with (out/target).open('a') as dest:
+                dest.write('\n'+(ROOT/'shared'/extra).read_text())
     style_version=sha256((out/'style.css').read_bytes()).hexdigest()[:12]
     app_version=sha256((out/'app.js').read_bytes()).hexdigest()[:12]
     current=items[-1]
@@ -1098,6 +1183,9 @@ def build(key,p,destination=None,*,preview=False):
     if last>=2:
         files.append(worksheet)
         if key=='printwatch': files.extend(['A01.png','B10.png','C10.png'])
+    if heat: files.extend(FULLHEAT_ASSETS)
+    else:
+        for name in FULLHEAT_ASSETS: (out/'files'/name).unlink(missing_ok=True)
     if with_signals: files.extend(signal_assets())
     for old in (out/'files').glob('lesson[0-9][0-9]-plan.md'):
         if int(old.name[6:8])>last: old.unlink()
@@ -1133,7 +1221,11 @@ def build(key,p,destination=None,*,preview=False):
     next_project='Сначала все шестеро работаем над заявками и печатью в «Мейкерспейсе». Затем вместе переходим к «Видеоконтролю». У проектов отдельные репозитории. Общий результат — сигнал камеры в карточке запуска и решение руководителя.'
     connection='<strong>Как связаны проекты.</strong> '+next_project if joint else '<strong>Совместная задача двух команд:</strong> Видеоконтроль передаёт тревогу, Мейкерспейс показывает доказательство и решение руководителя. У каждой команды свой репозиторий; общая задача связывает issues обеих команд.'
     team_links=('<article class="card section"><h2>Занятие 03 · Общая карточка</h2><p>'+next_project+'</p>'+compose_pairs(items[2])+'<p>'+e(items[2]['review'])+'</p></article>') if joint else ''
-    task_cards=''.join(f'<article class="card task-card"><span class="number">Участник {i}{issue_labels[i-1]}</span><h3>{e(title)}</h3><p>{e(desc)}</p><a href="#lessons/{last}/task-{i}">Открыть задание</a></article>' for i,(title,desc) in enumerate(current["roles"],1))
+    badges=[f'Участник {i+1}{tag}' for i,tag in enumerate(issue_labels)]
+    if current.get('fullheat'):
+        contributions='Три пары собирают одну базу'
+        badges=['Пара '+letter for letter in current['pairs']]
+    task_cards=''.join(f'<article class="card task-card"><span class="number">{badges[i-1]}</span><h3>{e(title)}</h3><p>{e(desc)}</p><a href="#lessons/{last}/task-{i}">Открыть задание</a></article>' for i,(title,desc) in enumerate(current["roles"],1))
     if task_cards:
         task_cards=f'<div class="section-title section"><h2>{contributions}</h2><a href="#team">Как работаем вместе</a></div><div class="grid three">{task_cards}</div>'
     milestone=''.join(f'<article class="milestone"><span class="number">{e(month)}</span><div><h3>{e(title)}</h3><p>{e(desc)}</p></div></article>' for month,title,desc in p['roadmap'])
@@ -1183,6 +1275,12 @@ printf '%s\\n' 'Изменения отправлены. Статус публи
         source=project_dir/'source'; (source/'shared').mkdir(parents=True,exist_ok=True)
         shutil.copyfile(ROOT/'build.py',source/'build.py')
         public_source(source,key,items)
+        for name in ('fullheat.js','fullheat.css'):
+            target=source/'shared'/name
+            if heat: shutil.copyfile(ROOT/'shared'/name,target)
+            else: target.unlink(missing_ok=True)
+        if not heat:
+            for name in FULLHEAT_ASSETS: (source/'materials'/name).unlink(missing_ok=True)
         if last<2:
             for name in [worksheet,'A01.png','B10.png','C10.png']:
                 (source/'materials'/name).unlink(missing_ok=True)
