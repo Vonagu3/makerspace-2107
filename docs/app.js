@@ -807,8 +807,7 @@
       }},
     "printer_jobs": {"title": "Задание принтера", "pair": "А", "why": "Хранит один фактический запуск из истории. Файл можно печатать несколько раз. Запуск 0000C6 остаётся здесь, хотя руководитель пока не подтвердил его связь с заказом.", "fields": {
         "id": ["INTEGER", 9, "Внутренний номер строки. В попытке печати на него ссылается printer_job_id."],
-        "printer_id": ["INTEGER", 1, "Принтер, выполнивший задание. Он должен совпадать с принтером периода."],
-        "printer_session_id": ["INTEGER", 11, "В каком периоде истории найдено задание."],
+        "printer_session_id": ["INTEGER", 11, "Период истории задания. У запуска 0000C9 это период № 11. В printer_sessions он ведёт к принтеру № 1 (FullHeat)."],
         "external_job_id": ["TEXT", "moonraker:0000C9:1.7758538443052092E9", "Внешняя метка из кода запуска и времени старта с префиксом moonraker. В одном периоде такая метка встречается один раз."],
         "job_id": ["TEXT", "0000C9", "Код из ответа принтера. Храним как текст, чтобы сохранить начальные нули."],
         "filename": ["TEXT", "3_втулка.gcode", "Имя файла G-code. В архиве оно совпадает у четырёх запусков."],
@@ -819,7 +818,7 @@
         "run_id": ["INTEGER", 103, "Какую плановую работу выполняли. Одна работа может участвовать только в одной попытке."],
         "printer_job_id": ["INTEGER", 9, "Внутренний номер задания в printer_jobs. Для кода 0000C9 это строка 9."],
         "request_id": ["INTEGER", 28, "Заказ, для которого выполняли работу."],
-        "printer_id": ["INTEGER", 1, "Устройство должно совпасть у работы и у задания."],
+        "printer_id": ["INTEGER", 1, "Номер принтера из плановой работы. База сверяет его с принтером из периода истории задания."],
         "outcome": ["TEXT", "completed", "Состояние или исход попытки. После completed деталь ещё нужно осмотреть."]
       }},
     "quality_checks": {"title": "Акт приёмки", "pair": "В", "why": "Фиксирует результат проверки человеком. До приёмки у попытки № 203 акта нет. В примере показана запись, которая появляется после отметки о приёмке втулки.", "fields": {
@@ -835,8 +834,8 @@
     ["request_revisions", ["request_id", "id"], "print_runs", ["request_id", "revision_id"], "0..N"],
     ["printers", ["id"], "print_runs", ["printer_id"], "0..N"],
     ["printers", ["id"], "printer_sessions", ["printer_id"], "0..N"],
-    ["printer_sessions", ["id", "printer_id"], "printer_jobs", ["printer_session_id", "printer_id"], "0..N"],
-    ["printer_jobs", ["id", "printer_id"], "print_attempts", ["printer_job_id", "printer_id"], "0..1"],
+    ["printer_sessions", ["id"], "printer_jobs", ["printer_session_id"], "0..N"],
+    ["printer_jobs", ["id"], "print_attempts", ["printer_job_id"], "0..1"],
     ["print_runs", ["id", "request_id", "printer_id"], "print_attempts", ["run_id", "request_id", "printer_id"], "0..1"],
     ["print_attempts", ["id", "request_id"], "quality_checks", ["attempt_id", "request_id"], "0..1"]
   ]};
@@ -1012,7 +1011,8 @@
           return `<div><dt><code>${k}</code><small>${[type,role(t,k)].filter(Boolean).join(' · ')}</small></dt>
             <dd>${help}</dd><dd><span class="sub">Пример</span><br><code>${value}</code></dd></div>`
         }).join('');
-        const matches=links.filter(([a,,b])=>a===t||b===t).map(([a,left,b,right,count])=>{
+        const nearby=links.filter(([a,,b])=>a===t||b===t);
+        const matches=nearby.map(([a,left,b,right,count])=>{
           const other=t===a?b:a;
           return `<div class="link">
             <p><b>${entities[a].title} → ${entities[b].title}</b> · 1 → ${count}</p>
@@ -1024,7 +1024,7 @@
           <div class="sub">Пример одной строки для заявки № 28 после приёмки втулки</div>
           <dl>${entries}</dl>
           <div class="title">Какие значения должны совпасть?</div>
-          <p class="sub">В каждом блоке показана одна связь. Если в блоке несколько равенств, они должны выполняться одновременно. Вместе эти поля образуют составной внешний ключ.</p>${matches}`;
+          <p class="sub">В каждом блоке показана одна связь.${nearby.some(([,columns])=>columns.length>1)?' В составном внешнем ключе должны совпасть все указанные значения.':''}</p>${matches}`;
       }
       const select=t=>{render(t);jumpTo(pick)};
       const start=this.getAttribute('start');

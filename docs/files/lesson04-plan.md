@@ -71,7 +71,7 @@ G-code — язык команд для 3D-принтера. Программа-
 
 Откройте [задания пар](fullheat-04.html#mermaid). Перейдите в [Mermaid Live Editor](https://mermaid.live/edit) и вставьте [код пяти таблиц](FullHeat-04-start.mmd) или воспользуйтесь кнопкой в практикуме. Добавьте свою таблицу, поля с типами, PK, FK и связи.
 
-А · свяжите `printer_jobs` с `printer_sessions`. Б · через `print_attempts` соедините `print_runs` и `printer_jobs`. В · свяжите `quality_checks` с `print_attempts`.
+А · свяжите `printer_jobs` с `printer_sessions` через `printer_session_id`. По периоду можно найти принтер. Б · через `print_attempts` соедините `print_runs` и `printer_jobs`. В · свяжите `quality_checks` с `print_attempts`.
 
 На общем компьютере оставьте стартовые таблицы в одном экземпляре. Вставьте только новые фрагменты в порядке А → Б → В. Проверьте восемь таблиц и сохраните код в файле `FullHeat-04.mmd`. После перерыва устно сравните решения.
 
