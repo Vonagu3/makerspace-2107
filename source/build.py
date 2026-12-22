@@ -849,11 +849,21 @@ def compose_blocks(p, item):
 
 FULLHEAT_ASSETS=('FullHeat-04.postman_collection.json','fullheat-04.html')
 
+FULLHEAT_STARTER='FullHeat-04-start.mmd'
+
+def fullheat_mermaid(lab):
+    """Единственный исходник стартовой схемы хранится в автономном практикуме."""
+    source=lab.split('<pre id="mmd-start" tabindex="0">',1)[1].split('</pre>',1)[0]
+    editor=lab.split('id="open-mermaid" href="',1)[1].split('"',1)[0]
+    return source,editor
+
+
 def fullheat_blocks(item):
     first,second=FULLHEAT_ASSETS
     lab=(ROOT/'materials'/second).read_bytes()
     version=sha256(lab).hexdigest()[:12]
     text=lab.decode()
+    _,editor=fullheat_mermaid(text)
     def fragment(name):
         return text.split(f'<template id="{name}">',1)[1].split('</template>',1)[0].strip()
     tasks=''.join(f"""<article class="card task-card" id="l4-task-{i}">
@@ -891,22 +901,29 @@ def fullheat_blocks(item):
       <p><b>21–25 мин.</b> Даже если печать продолжается, переходите к запросу 02. Прочитайте историю дважды, сравните <code>job_id</code> и <code>start_time</code> в <code>result.jobs</code>. Если список непустой, выполните 03 и сверьте код и время с первой записью. При пустом списке откройте архив.</p>
       <div class="callout"><strong>Теперь сравните два API.</strong> Верните архив FullHeat в практикуме. Найдите в нём три кода из № 28. Какого кода нет в ответе приложения? Есть ли у принтера поле <code>request_id</code>?</div>
       <details><summary>Как проверить данные и не перепутать источники</summary>
-      <p>Для первого SQL используйте только ответ «Последние четыре задания» из папки 2 без личных данных или архив. Ответы приложения — массивы. У принтера список находится внутри result.jobs. Не вставляйте адрес принтера, заголовки и ключи доступа. Для сохранения работы скачайте наблюдения, черновик и SQL. На следующих шагах все пары используют одну выборку за 19 ноября 2026 года.</p>
+      <p>Для первого SQL используйте только ответ «Последние четыре задания» из папки 2 без личных данных или архив. Ответы приложения — массивы. У принтера список находится внутри result.jobs. Не вставляйте адрес принтера, заголовки и ключи доступа. Для сохранения работы скачайте наблюдения, схему Mermaid и SQL. На следующих шагах все пары используют одну выборку за 19 ноября 2026 года.</p>
       <p>Коды и исходы из архива FullHeat настоящие. Заявки, связи и акты составлены для занятия. Принтер в кабинете сегодня может вернуть другие записи.</p></details></article>
       <article class="card section" id="l4-model"><span class="number">25–40 мин · Схема базы</span>
-      <h2>Какую таблицу предложит ваша пара?</h2>
+      <h2>Проектирование БД в Mermaid</h2>
       <p><b>25–30 мин.</b> На вкладке «Два API» сгруппируйте строки <code>inbox</code> по исходу печати. В архиве у четырёх заданий совпало имя файла. Можно ли по нему понять, для кого была печать?</p>
-      <p><b>30–40 мин.</b> Сначала придумайте свою таблицу. Пара А хранит историю, Б связывает заказ с запуском, В фиксирует результат осмотра. Что означает одна строка? Какие поля и типы нужны? Как связать таблицы и распознать повтор?</p>
-      <div class="resources"><a class="btn" href="#lessons/4/lab">Посчитать запуски</a><a class="btn primary" href="#lessons/4/lab-draft">Составить черновик ↓</a></div>
-      <p>Покажите свой вариант соседней паре. Пусть она предложит ошибочную запись. Скачайте черновик до перерыва с 40-й по 45-ю минуту.</p>
-      <details id="l4-er"><summary>После черновика · ER-диаграмма восьми таблиц</summary>
+      <div class="resources"><a class="btn" href="#lessons/4/lab">Посчитать запуски</a></div>
+      <p><b>30–37 мин.</b> В Mermaid Live Editor уже есть пять таблиц. Добавьте свою таблицу, типы полей, первичный ключ <code>PK</code>, внешние ключи <code>FK</code> и связи.</p>
+      <ul><li><b>Пара А · История.</b> Свяжите <code>printer_jobs</code> с периодом истории принтера.</li>
+      <li><b>Пара Б · Привязка.</b> Через <code>print_attempts</code> соедините плановую работу и задание принтера.</li>
+      <li><b>Пара В · Приёмка.</b> Свяжите <code>quality_checks</code> с попыткой печати.</li></ul>
+      <div class="resources"><a class="btn primary" href="{e(editor)}" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
+      <a class="btn" href="#lessons/4/lab-mermaid">Задания пар и подсказки ↓</a>
+      <a class="btn" href="files/{FULLHEAT_STARTER}" download>Скачать пять таблиц · .mmd</a></div>
+      <p><b>37–40 мин.</b> На одном компьютере добавьте в конец стартового кода только новые фрагменты пар А, Б и В. Оставьте одну строку <code>erDiagram</code>. Проверьте, что у всех восьми таблиц видны поля. Сохраните общий код в файле <code>FullHeat-04.mmd</code>.</p>
+      <p><b>40–45 мин · Перерыв.</b> После перерыва сравните свою диаграмму с эталоном. Покажите одно отличие и объясните его устно.</p>
+      <details id="l4-er"><summary>После общей сборки · эталонная ER-диаграмма восьми таблиц</summary>
         <div><fullheat-erd></fullheat-erd></div>
       </details></article>
       <div class="section" id="l4-tasks"><span class="number">45–65 мин · Три пары</span><h2>Одно правило и один запрос на пару</h2>
-      <p>Сравните свой черновик с заготовкой. Объясните одно отличие. Первый участник меняет ограничение и запускает проверку. На 55-й минуте передайте клавиатуру напарнику для запроса под редактором. Сохраните обе части SQL.</p></div>
+      <p>Найдите в <code>CREATE TABLE</code> ключи, которые вы отметили на своей диаграмме Mermaid. Первый участник меняет ограничение и запускает проверку. На 55-й минуте передайте клавиатуру напарнику для запроса под редактором. Сохраните обе части SQL.</p></div>
       <div class="grid three">{tasks}</div>
       <section id="l4-lab" class="section no-print">
-      <div class="section-title"><h2>Практикум · Postman и SQLite</h2><a id="fh-full" href="files/{second}?v={version}" target="_blank" rel="noopener">На весь экран ↗</a></div>
+      <div class="section-title"><h2>Практикум · Postman, Mermaid и SQLite</h2><a id="fh-full" href="files/{second}?v={version}" target="_blank" rel="noopener">На весь экран ↗</a></div>
       <p class="small">Каждый запуск создаёт новую копию базы. Перед обновлением страницы или переходом в отдельное окно скачайте записи и свой SQL.</p>
       <iframe id="fh-frame" title="FullHeat · запросы и редактор SQL" data-src="files/{second}?v={version}" loading="lazy"></iframe></section>
       <article class="card section" id="l4-report"><span class="number">65–90 мин · Общая проверка</span>
@@ -979,7 +996,7 @@ def exercise(key, p, item, last):
         links='<a class="btn primary" href="#lessons/3/start">Пары и запуск ↓</a><a class="btn" href="#lessons/3/data">Postman и таблица</a><a class="btn" href="#lessons/3/lab">Compose · № 28</a><a class="btn" href="#lessons/3/example">Эскиз</a><a class="btn" href="#lessons/3/tasks">Моя задача</a><a class="btn" href="#lessons/3/draft">Черновик</a><a class="btn" href="#lessons/2/launch">Запуск</a>'
     elif heat:
         links=('<a class="btn primary" href="#lessons/4/lab">Открыть практикум ↓</a>'
-               '<a class="btn" href="#lessons/4/api">Два API</a><a class="btn" href="#lessons/4/gcode">Что такое G-code?</a><a class="btn" href="#lessons/4/lab-live">Наблюдения</a><a class="btn" href="#lessons/4/lab-draft">Черновик БД</a><a class="btn" href="#lessons/4/model">Схема БД</a>'
+               '<a class="btn" href="#lessons/4/api">Два API</a><a class="btn" href="#lessons/4/gcode">Что такое G-code?</a><a class="btn" href="#lessons/4/lab-live">Наблюдения</a><a class="btn" href="#lessons/4/lab-mermaid">Mermaid</a><a class="btn" href="#lessons/4/model">Проектирование БД</a>'
                '<a class="btn" href="#lessons/4/tasks">Пары</a><a class="btn" href="#lessons/4/report">Общий отчёт</a>'
                '<a class="btn" href="files/fullheat-04.html" download>Скачать для работы без сети</a>')
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
@@ -1133,9 +1150,11 @@ def lesson_md(key, p, item):
             *[f'- {name} — `{path}`' for name,path in item['printer_gets']],
             'Нет подключения? В практикуме есть ответы обоих API. Сравните коды № 28 с архивом принтера. В inbox загружайте только историю из папки 2.',
             'В архиве FullHeat от 19.11.2026 четыре задания одного файла. Сопоставьте их с тремя подтверждёнными попытками № 28. Номера заказов и акты учебные.',
-            '### Черновик до открытия SQL',
-            'В [черновике](fullheat-04.html#draft) выберите пару. Опишите одну строку, три поля с типами, первичный ключ, связь с другой таблицей и правило проверки. Обменяйтесь ошибочными примерами по кругу А → Б → В → А. Скачайте черновик. После перерыва сравните его с заготовкой и объясните одно отличие.',
-            '### После черновика · [ER-диаграмма восьми таблиц](fullheat-04.html#er)',
+            '### Проектирование БД в Mermaid',
+            'Откройте [задания пар](fullheat-04.html#mermaid). Перейдите в [Mermaid Live Editor](https://mermaid.live/edit) и вставьте [код пяти таблиц](FullHeat-04-start.mmd) или воспользуйтесь кнопкой в практикуме. Добавьте свою таблицу, поля с типами, PK, FK и связи.',
+            'А · свяжите `printer_jobs` с `printer_sessions`. Б · через `print_attempts` соедините `print_runs` и `printer_jobs`. В · свяжите `quality_checks` с `print_attempts`.',
+            'На общем компьютере оставьте стартовые таблицы в одном экземпляре. Вставьте только новые фрагменты в порядке А → Б → В. Проверьте восемь таблиц и сохраните код в файле `FullHeat-04.mmd`. После перерыва устно сравните решения.',
+            '### После общей сборки · [Эталонная ER-диаграмма восьми таблиц](fullheat-04.html#er)',
             'Проследите путь от заявки № 28 до акта приёмки. Нажмите на таблицу своей пары и найдите первичный ключ (PK) и поля внешнего ключа (FK). Объясните, как попытка № 203 связывает плановую работу с заданием 0000C9. Какое поле из вашей версии таблицы вы бы изменили?',
             'Вкладка «Итог» должна показать две заявки, в том числе № 29 без запусков. Проверьте числа до и после акта. Скачайте SQL и SQLite.'])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
@@ -1222,6 +1241,8 @@ def build(key,p,destination=None,*,preview=False):
                 dest.write('\n'+(ROOT/'shared'/extra).read_text())
         # Ученики видят один и тот же компонент на сайте и в автономном HTML.
         lab=(ROOT/'materials'/FULLHEAT_ASSETS[1]).read_text()
+        starter,_=fullheat_mermaid(lab)
+        (out/'files'/FULLHEAT_STARTER).write_text(starter)
         er=lab.split('<script id="fullheat-er">',1)[1].split('</script>',1)[0]
         with (out/'app.js').open('a') as app:
             app.write(er)
@@ -1235,7 +1256,7 @@ def build(key,p,destination=None,*,preview=False):
         if key=='printwatch': files.extend(['A01.png','B10.png','C10.png'])
     if heat: files.extend(FULLHEAT_ASSETS)
     else:
-        for name in FULLHEAT_ASSETS: (out/'files'/name).unlink(missing_ok=True)
+        for name in (*FULLHEAT_ASSETS,FULLHEAT_STARTER): (out/'files'/name).unlink(missing_ok=True)
     if with_signals: files.extend(signal_assets())
     for old in (out/'files').glob('lesson[0-9][0-9]-plan.md'):
         if int(old.name[6:8])>last: old.unlink()

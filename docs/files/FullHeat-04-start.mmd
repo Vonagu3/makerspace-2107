@@ -1,0 +1,45 @@
+erDiagram
+    direction LR
+
+    %% Заявка
+    print_requests {
+        INTEGER id PK
+        TEXT status
+    }
+
+    %% Версия заявки
+    request_revisions {
+        INTEGER id PK
+        INTEGER request_id FK
+        INTEGER revision_no
+        TEXT title
+        INTEGER quantity
+    }
+    print_requests ||..o{ request_revisions : "содержит"
+
+    %% Принтер
+    printers {
+        INTEGER id PK
+        TEXT name
+    }
+
+    %% Период истории
+    printer_sessions {
+        INTEGER id PK
+        INTEGER printer_id FK
+    }
+    printers ||..o{ printer_sessions : "имеет"
+
+    %% Плановая работа
+    print_runs {
+        INTEGER id PK
+        INTEGER request_id FK
+        INTEGER revision_id FK
+        INTEGER printer_id FK
+        INTEGER planned_quantity
+        TEXT state
+    }
+    request_revisions ||..o{ print_runs : "задаёт работу"
+    printers ||..o{ print_runs : "выполняет"
+
+    %% Ниже добавьте свою таблицу и связи.
