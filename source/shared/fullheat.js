@@ -5,7 +5,13 @@
   let step = 'api';
   const full = document.getElementById('fh-full');
   const updateLink = () => { full.href = frame.dataset.src + '#' + step; };
+  const er=document.getElementById('l4-er');
   const display = () => {
+    if(location.hash==='#lessons/4/er'){
+      er.open=true;
+      er.scrollIntoView();
+      return;
+    }
     const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|draft|A|B|C|end))?$/);
     if (!route && !frame.hasAttribute('src')) return;
     if (route) step = route[1] || 'api';

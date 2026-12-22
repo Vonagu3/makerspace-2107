@@ -521,9 +521,6 @@ LESSONS = [{'title': 'От заявки к схеме данных',
   'printer_gets': [('Состояние принтера', 'GET /printer/objects/query?print_stats&virtual_sdcard'),
                    ('Последние четыре задания', 'GET /server/history/list?limit=4&order=desc'),
                    ('Одно задание по коду', 'GET /server/history/job?uid={{uid}}')],
-  'paths': [('print_requests', 'Заявка', 'printers', 'Принтер'),
-            ('request_revisions', 'Версия заявки', 'printer_sessions', 'Период истории'),
-            ('print_runs', 'Плановая работа', 'printer_jobs', 'Задание принтера')],
   'number': 4,
   'mode': 'Очно'}]
 

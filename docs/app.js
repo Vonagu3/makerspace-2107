@@ -732,7 +732,13 @@
   let step = 'api';
   const full = document.getElementById('fh-full');
   const updateLink = () => { full.href = frame.dataset.src + '#' + step; };
+  const er=document.getElementById('l4-er');
   const display = () => {
+    if(location.hash==='#lessons/4/er'){
+      er.open=true;
+      er.scrollIntoView();
+      return;
+    }
     const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|draft|A|B|C|end))?$/);
     if (!route && !frame.hasAttribute('src')) return;
     if (route) step = route[1] || 'api';
@@ -766,4 +772,295 @@
     if (a && a.hash === location.hash && a.hash.startsWith('#lessons/4/lab')) display();
   });
   display();
+})();
+
+;(()=>{
+  // Разметка одна для портала и автономного практикума.
+  const model={"entities": {
+    "print_requests": {"title": "Заявка", "pair": "", "why": "Одна строка на заказ. Номер заявки сохраняется, даже когда уточняют, что и в каком количестве нужно напечатать.", "fields": {
+        "id": ["INTEGER", 28, "Номер заявки, по которому мы находим её в системе."],
+        "status": ["TEXT", "awaiting_review", "Этап заказа. Здесь печать завершена и заявка ожидает проверки. Добавление учебного акта само по себе этот статус не меняет."]
+      }},
+    "request_revisions": {"title": "Версия заявки", "pair": "", "why": "Сохраняет условия заказа на конкретный момент. Если количество деталей изменилось, можно создать новую версию и сохранить прежнюю.", "fields": {
+        "id": ["INTEGER", 128, "Внутренний номер записи о версии."],
+        "request_id": ["INTEGER", 28, "К какой заявке относится версия."],
+        "revision_no": ["INTEGER", 1, "Порядковый номер версии внутри заявки. У разных заявок может быть версия 1."],
+        "title": ["TEXT", "Втулка", "Название детали в этой версии заказа."],
+        "quantity": ["INTEGER", 1, "Сколько деталей попросил заказчик. В заявке № 28 нужна одна втулка."]
+      }},
+    "print_runs": {"title": "Плановая работа", "pair": "", "why": "Что мастерская собирается напечатать, на каком принтере и по какой версии заявки. Работа может появиться раньше печати. Например, работа № 104 по заявке № 29 ещё стоит в очереди.", "fields": {
+        "id": ["INTEGER", 103, "Номер запланированной работы."],
+        "request_id": ["INTEGER", 28, "Номер заказа. Он должен совпасть с заказом выбранной версии."],
+        "revision_id": ["INTEGER", 128, "По какой версии заявки готовят печать."],
+        "printer_id": ["INTEGER", 1, "На каком принтере запланирована работа."],
+        "planned_quantity": ["INTEGER", 1, "Сколько деталей планируют изготовить за эту работу."],
+        "state": ["TEXT", "awaiting_review", "Этап работы. В примере работа ожидает проверки."]
+      }},
+    "printers": {"title": "Принтер", "pair": "", "why": "Одна строка на устройство. На один принтер можно запланировать много работ, а его историю хранить по периодам.", "fields": {
+        "id": ["INTEGER", 1, "Внутренний номер устройства."],
+        "name": ["TEXT", "FullHeat", "Уникальное имя принтера в мастерской."]
+      }},
+    "printer_sessions": {"title": "Период истории", "pair": "", "why": "Объединяет записи одной истории принтера. После сброса истории коды могут повториться. Новое чтение через GET само по себе период не меняет.", "fields": {
+        "id": ["INTEGER", 11, "Номер периода, внутри которого сравниваем задания."],
+        "printer_id": ["INTEGER", 1, "Какому принтеру принадлежит этот период."]
+      }},
+    "printer_jobs": {"title": "Задание принтера", "pair": "А", "why": "Хранит один фактический запуск из истории. Файл можно печатать несколько раз. Запуск 0000C6 остаётся здесь, хотя руководитель пока не подтвердил его связь с заказом.", "fields": {
+        "id": ["INTEGER", 9, "Внутренний номер строки. В попытке печати на него ссылается printer_job_id."],
+        "printer_id": ["INTEGER", 1, "Принтер, выполнивший задание. Он должен совпадать с принтером периода."],
+        "printer_session_id": ["INTEGER", 11, "В каком периоде истории найдено задание."],
+        "external_job_id": ["TEXT", "moonraker:0000C9:1.7758538443052092E9", "Внешняя метка из кода запуска и времени старта с префиксом moonraker. В одном периоде такая метка встречается один раз."],
+        "job_id": ["TEXT", "0000C9", "Код из ответа принтера. Храним как текст, чтобы сохранить начальные нули."],
+        "filename": ["TEXT", "3_втулка.gcode", "Имя файла G-code. В архиве оно совпадает у четырёх запусков."],
+        "outcome": ["TEXT", "completed", "Исход, который сообщил принтер. Здесь печать завершена. Если исход ещё неизвестен, допустим NULL."]
+      }},
+    "print_attempts": {"title": "Попытка печати", "pair": "Б", "why": "Соединяет одну плановую работу с одним заданием принтера после подтверждения руководителя. У заказа № 28 три попытки. В примере показана последняя.", "fields": {
+        "id": ["INTEGER", 203, "Номер попытки в базе мастерской."],
+        "run_id": ["INTEGER", 103, "Какую плановую работу выполняли. Одна работа может участвовать только в одной попытке."],
+        "printer_job_id": ["INTEGER", 9, "Внутренний номер задания в printer_jobs. Для кода 0000C9 это строка 9."],
+        "request_id": ["INTEGER", 28, "Заказ, для которого выполняли работу."],
+        "printer_id": ["INTEGER", 1, "Устройство должно совпасть у работы и у задания."],
+        "outcome": ["TEXT", "completed", "Состояние или исход попытки. После completed деталь ещё нужно осмотреть."]
+      }},
+    "quality_checks": {"title": "Акт приёмки", "pair": "В", "why": "Фиксирует результат проверки человеком. До приёмки у попытки № 203 акта нет. В примере показана запись, которая появляется после отметки о приёмке втулки.", "fields": {
+        "id": ["INTEGER", 3, "Номер акта осмотра."],
+        "attempt_id": ["INTEGER", 203, "Какую попытку проверили. В учебной базе для одной попытки допускается один акт."],
+        "request_id": ["INTEGER", 28, "Номер заявки должен совпасть с заявкой попытки."],
+        "accepted_quantity": ["INTEGER", 1, "Сколько деталей признали годными."],
+        "rejected_quantity": ["INTEGER", 0, "Сколько изготовленных деталей забраковали."],
+        "not_produced_quantity": ["INTEGER", 0, "Сколько деталей из плана не изготовили. Сумма трёх количеств равна плану работы."]
+      }}
+  }, "links": [
+    ["print_requests", ["id"], "request_revisions", ["request_id"], "0..N"],
+    ["request_revisions", ["request_id", "id"], "print_runs", ["request_id", "revision_id"], "0..N"],
+    ["printers", ["id"], "print_runs", ["printer_id"], "0..N"],
+    ["printers", ["id"], "printer_sessions", ["printer_id"], "0..N"],
+    ["printer_sessions", ["id", "printer_id"], "printer_jobs", ["printer_session_id", "printer_id"], "0..N"],
+    ["printer_jobs", ["id", "printer_id"], "print_attempts", ["printer_job_id", "printer_id"], "0..1"],
+    ["print_runs", ["id", "request_id", "printer_id"], "print_attempts", ["run_id", "request_id", "printer_id"], "0..1"],
+    ["print_attempts", ["id", "request_id"], "quality_checks", ["attempt_id", "request_id"], "0..1"]
+  ]};
+  const {entities,links}=model;
+  const keys=Object.keys(entities);
+  const fieldsOf=t=>Object.keys(entities[t].fields);
+  const role=(t,k)=>k==='id'?'PK':links.some(([, ,child,fields])=>child===t&&fields.includes(k))?'FK':'';
+  const theme={
+    order:['#875016','#fff3df'],device:['#195d88','#e8f4fd'],
+    job:['#086a60','#ddf5ee'],attempt:['#5c4092','#f1eafe'],check:['#8e3b57','#fbeaf1']
+  };
+  const pos={
+    print_requests:[16,16,'order'], printers:[424,16,'device'], printer_sessions:[832,16,'device'],
+    request_revisions:[16,190,'order'], print_runs:[424,190,'order'], printer_jobs:[832,190,'job'],
+    quality_checks:[16,490,'check'], print_attempts:[424,490,'attempt']
+  };
+  const width=330, height=t=>62+24*fieldsOf(t).length;
+  function box(t){
+    const [x,y,tint]=pos[t], [ink,bg]=theme[tint], {title,pair,fields}=entities[t];
+    let h=height(t);
+    const rows=fieldsOf(t).map((field,i)=>{
+      const key=role(t,field),top=57+24*i;
+      return `<g transform="translate(0 ${top})">
+        ${i%2?'<rect x="2" width="326" height="24" fill="#f3f6f9"/>':''}
+        ${key?`<rect x="10" y="3" width="30" height="18" rx="4" fill="${key==='PK'?'#ffebc1':'#dbeef7'}"/>
+        <text x="25" y="16" text-anchor="middle" fill="${key==='PK'?'#814312':'#16546e'}" font-size="12" font-weight="700">${key}</text>`:''}
+        <text x="48" y="17" font-size="15" class="mono">${field}</text>
+        <text x="318" y="17" font-size="13" class="mono" text-anchor="end" fill="#485d70">${fields[field][0]}</text>
+      </g>`
+    }).join('');
+    return `<g class="entity" data-t="${t}" role="button" aria-label="${title} · ${t}. Показать поля и связи" tabindex="0" transform="translate(${x} ${y})">
+      <title>${title} · ${t}</title>
+      <rect width="330" height="${h}" rx="10" fill="#fff"/>
+      <path d="M0 10Q0 0 10 0H320Q330 0 330 10V54H0Z" fill="${bg}"/>
+      <text x="13" y="22" font-size="18" font-weight="700" fill="${ink}">${title}</text>
+      <text x="13" y="43" class="mono" font-size="15" font-weight="600" fill="${ink}">${t}</text>
+      ${pair?`<rect x="254" y="14" width="64" height="25" rx="7" fill="${ink}"/>
+      <text x="286" y="31" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">Пара ${pair}</text>`:''}
+      ${rows}
+      <rect class="edge" fill="none" stroke="${ink}" stroke-width="1.5" width="330" height="${h}" rx="10"/>
+    </g>`
+  }
+  function line([parent,,child,,howMany]){
+    const [x0,y0]=pos[parent], [x1,y1]=pos[child];
+    const label=(x,y,text)=>`<text x="${x}" y="${y}">${text}</text>`;
+    let d,labels;
+    if(x0===x1){
+      const x=x0+width/2,y=y0+height(parent);
+      d=`M${x} ${y}V${y1-5}`;
+      labels=label(x+18,y+18,'1')+label(x+27,y1-10,howMany);
+    }else if(y0===y1){
+      const dir=x0<x1?1:-1,x=x0+(dir===1?width:0),end=x1+(dir===1?0:width),y=y0+height(parent)/2;
+      d=`M${x} ${y}H${end-5*dir}`;
+      labels=label(x+dir*11,y-10,'1')+label(end-26*dir,y-10,howMany);
+    }else{
+      // Задание принтера → попытка. Обходим правый нижний угол схемы.
+      const x=x0+width/2,y=y0+height(parent),end=x1+width,h=y1+height(child)/2;
+      d=`M${x} ${y}V${h-12}Q${x} ${h} ${x-12} ${h}H${end+5}`;
+      labels=label(x+18,y+20,'1')+label(end+28,h-10,howMany);
+    }
+    return `<g data-link="${parent} ${child}" text-anchor="middle" font-weight="700" font-size="15" fill="#344e63">
+      <path d="${d}" fill="none" stroke="#51697c" stroke-width="2.4" marker-end="url(#arr)"/>${labels}</g>`
+  }
+  function diagram(){
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1178 714" width="1178" height="714" role="group"
+      aria-label="ER-диаграмма учебной базы мастерской" font-family="Arial, sans-serif" fill="#17344a">
+      <title>Мейкерспейс · Восемь таблиц учебной базы</title>
+      <desc>Заявка и версия ведут к плановой работе. Принтер связан с работой и периодами истории. Работа и задание встречаются в попытке. После осмотра появляется акт.</desc>
+      <style>
+       .mono{font-family:Menlo,Consolas,monospace}
+       .entity[role=button]{cursor:pointer}
+       .entity[role=button]:is(:focus,:hover) .edge,.entity[aria-pressed=true] .edge{stroke-width:4}
+       .entity:focus{outline:none}
+       .lit path{stroke:#0b8476;stroke-width:4}
+      </style>
+      <defs><marker id="arr" markerWidth="12" markerHeight="12" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#51697c"/></marker></defs>
+      <rect width="1178" height="714" fill="#f8fafc" rx="12"/>
+      ${links.map(line).join('')}${Object.keys(pos).map(box).join('')}
+      <g transform="translate(815 615)" font-size="15">
+        <text font-weight="700" fill="#814312" y="12">PK</text><text x="58" y="12">Первичный ключ</text>
+        <text font-weight="700" fill="#16546e" y="33">FK</text><text x="58" y="33">Поле внешнего ключа</text>
+        <text font-weight="700" y="54">0..N</text><text x="58" y="54">Ноль, одна или много строк</text>
+        <text font-weight="700" y="75">0..1</text><text x="58" y="75">Ноль или одна строка</text>
+      </g>
+    </svg>`;
+  }
+  const skin=`
+  :host{display:block;color:var(--ink,#193547);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;--border:var(--line,#cedbe1);--paper:var(--panel,#fff);--pale:var(--bg,#f4f7f9);--tint:var(--accent,#09645d)}
+  *{box-sizing:border-box}
+  p{margin:8px 0 14px}h3{margin:0 0 8px;line-height:1.28;font-size:21px}
+  .bar,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .bar{justify-content:space-between;margin-bottom:12px}
+  button,select{cursor:pointer;max-width:100%;border:1px solid var(--border);border-radius:8px;color:inherit;background:var(--paper);font:600 14px/1.45 system-ui,sans-serif;padding:9px 12px}
+  button:hover,button[aria-pressed=true]{border-color:var(--tint);color:var(--tint)}
+  button:focus-visible,select:focus-visible,.paper:focus-visible{outline:3px solid var(--tint);outline-offset:3px}
+  .paper{overflow:auto;max-width:100%;border:1px solid #cbd9e2;border-radius:12px;background:#f8fafc;scrollbar-color:#879cac #e5ecf2}
+  .paper svg{display:block;width:100%;min-width:860px;height:auto}
+  .paper.zoom svg{min-width:1280px}
+  .paper.fit svg{min-width:0}
+  .sub{font-size:14px;color:var(--muted,#455d71)}
+  .chip{flex:1 1 200px;min-width:0;padding:10px 12px;border-radius:9px;background:var(--pale);font-size:14px}
+  .chip b{display:block;font-size:15px}
+  label{display:block;min-width:0}
+  code{font:500 14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .pick{margin-top:22px;border-top:1px solid var(--border);padding:16px 0 0;scroll-margin-top:16px}
+  .pick:focus{outline:none}
+  .title{font-size:19px;font-weight:700}
+  .pair{display:inline-block;font-size:13px;font-weight:650;border-radius:6px;padding:3px 8px;background:var(--pale);color:var(--tint)}
+  dl{margin:14px 0 18px;font-size:15px}
+  dl>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.9fr) minmax(0,.92fr);gap:12px;padding:11px 9px;border-bottom:1px solid var(--border);align-items:start}
+  dt,dd{margin:0;min-width:0}
+  dt code{font-weight:650}
+  dd:last-child{font-size:14px}
+  dt small{display:block;font-size:12px;margin:2px 0;color:var(--muted,#435b6d)}
+  .link{margin:10px 0 0;background:var(--pale);padding:12px 14px;border-radius:10px}
+  .link p{margin:2px 0 8px;font-size:14px}
+  .match{display:grid;grid-template-columns:1fr minmax(46px,auto) 1fr;gap:10px;align-items:center}
+  .match code{font-size:13.5px}
+  .match b{font-size:14px;color:var(--tint);text-align:center}
+  .match code:first-child{text-align:right}
+  .link button{margin-top:8px;padding:6px 10px;font-size:13px}
+  .back{margin-top:14px}
+  @container diagram (max-width:675px){
+   dl>div{grid-template-columns:1fr;gap:4px;padding:12px 0}
+   .match{display:flex;flex-direction:column;gap:1px;padding:6px 0}
+   .match code{text-align:center!important}
+   .match+.match{border-top:1px solid var(--border)}
+   .chip{flex-basis:100%}
+   button,select{font-size:13px}
+   .paper:not(.zoom):not(.fit) svg{min-width:840px}
+  }
+  @media print{.paper svg{min-width:0!important}.buttons,.back,button,select{display:none}.paper{break-inside:avoid}dl>div,.link{break-inside:avoid}}
+  `;
+  class FullHeatER extends HTMLElement{
+    connectedCallback(){
+      if(this.shadowRoot)return;
+      const root=this.attachShadow({mode:'open'});
+      const $=s=>root.querySelector(s);
+      root.innerHTML=`<style>${skin}</style><div style="container:diagram / inline-size">
+        <h3>От заявки до приёмки</h3>
+        <p>На ER-диаграмме каждый прямоугольник — таблица. Начните с заявки № 28 и проследите путь до акта. Затем найдите, где к этой цепочке присоединяется задание принтера <code>0000C9</code>.</p>
+        <div class="bar">
+          <div class="chip"><b>PK · Первичный ключ</b>Отличает одну строку от всех остальных в таблице.</div>
+          <div class="chip"><b>FK · Внешний ключ</b>Одно поле или несколько полей вместе указывают на строку другой таблицы.</div>
+          <div class="chip"><b>Как читать стрелку</b>От одной строки к связанным с ней. Например, у заявки может быть несколько версий.</div>
+        </div>
+        <div class="bar">
+          <div class="buttons"><button type="button" class="scale" aria-pressed="false">Увеличить</button>
+            <button type="button" class="fit" aria-pressed="false">Вся схема</button>
+            <button type="button" class="download">↓ Скачать SVG</button></div>
+          <button type="button" class="jump">К описанию полей ↓</button>
+        </div>
+        <div class="paper" tabindex="0" role="region" aria-label="Схема с прокруткой">${diagram()}</div>
+        <p class="sub">Нажмите на таблицу или выберите её ниже. В пяти готовых таблицах хранятся сведения о заказе, плане и принтере. У трёх оставшихся указаны пары, которые дорабатывают их на уроке.</p>
+        <div class="pick" tabindex="-1">
+          <div class="bar"><span class="title">Поля и связи</span>
+            <label>Таблица <select>${keys.map(t=>`<option value="${t}">${entities[t].title} · ${t}</option>`).join('')}</select></label>
+          </div>
+          <div class="info" aria-live="polite"></div>
+          <button type="button" class="back">↑ Вернуться к диаграмме</button>
+        </div>
+        <p class="sub">Это учебная база SQLite. Пример показывает заявку № 28 после добавления акта. Для проверки правил в SQL используйте <code>UNIQUE</code> для уникальности и <code>CHECK</code> для проверки условия.</p>
+      </div>`;
+      const paper=$('.paper'),pick=$('.pick'),choice=$('select'),info=$('.info');
+      const jumpTo=target=>{target.focus({preventScroll:true});target.scrollIntoView({block:'start'})};
+      function render(t){
+        const {fields,title,why,pair}=entities[t];
+        choice.value=t;
+        root.querySelectorAll('[data-t]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.t===t)));
+        root.querySelectorAll('[data-link]').forEach(node=>node.classList.toggle('lit',node.dataset.link.split(' ').includes(t)));
+        const entries=fieldsOf(t).map(k=>{
+          const [type,value,help]=fields[k];
+          return `<div><dt><code>${k}</code><small>${[type,role(t,k)].filter(Boolean).join(' · ')}</small></dt>
+            <dd>${help}</dd><dd><span class="sub">Пример</span><br><code>${value}</code></dd></div>`
+        }).join('');
+        const matches=links.filter(([a,,b])=>a===t||b===t).map(([a,left,b,right,count])=>{
+          const other=t===a?b:a;
+          return `<div class="link">
+            <p><b>${entities[a].title} → ${entities[b].title}</b> · 1 → ${count}</p>
+            ${left.map((k,i)=>`<div class="match"><code>${a}.${k}</code><b>= ${entities[a].fields[k][1]} =</b><code>${b}.${right[i]}</code></div>`).join('')}
+            <button type="button" data-other="${other}">Открыть · ${entities[other].title} →</button></div>`
+        }).join('');
+        info.innerHTML=`<div class="title">${title} · <code>${t}</code> <span class="pair">${pair?'Пара '+pair:'Готовая таблица'}</span></div>
+          <p>${why}</p>
+          <div class="sub">Пример одной строки для заявки № 28 после приёмки втулки</div>
+          <dl>${entries}</dl>
+          <div class="title">Какие значения должны совпасть?</div>
+          <p class="sub">В каждом блоке показана одна связь. Если в блоке несколько равенств, они должны выполняться одновременно. Вместе эти поля образуют составной внешний ключ.</p>${matches}`;
+      }
+      const select=t=>{render(t);jumpTo(pick)};
+      const start=this.getAttribute('start');
+      render(keys.includes(start)?start:'print_attempts');
+      choice.onchange=()=>render(choice.value);
+      info.onclick=e=>{const b=e.target.closest('[data-other]');if(b)select(b.dataset.other)};
+      $('.jump').onclick=()=>jumpTo(pick);
+      $('.back').onclick=()=>{
+        jumpTo(paper);
+        const box=$('[data-t="'+choice.value+'"]');
+        const rect=box.getBoundingClientRect(),area=paper.getBoundingClientRect();
+        paper.scrollLeft+=rect.x-area.x+(rect.width-area.width)/2
+      };
+      paper.onclick=e=>{const node=e.target.closest('[data-t]');if(node)select(node.dataset.t)};
+      paper.onkeydown=e=>{
+        if(e.target.dataset.t&&['Enter',' '].includes(e.key)){e.preventDefault();select(e.target.dataset.t)}
+      };
+      function scale(mode){
+        const next=paper.classList.contains(mode)?'':mode;
+        for(const [cls,btn] of [['zoom','.scale'],['fit','button.fit']]){
+          paper.classList.toggle(cls,cls===next);
+          $(btn).setAttribute('aria-pressed',String(cls===next));
+        }
+      }
+      $('.scale').onclick=()=>scale('zoom');
+      $('button.fit').onclick=()=>scale('fit');
+      $('.download').onclick=()=>{
+        const svg=$('svg').cloneNode(true);
+        svg.querySelectorAll('[data-t]').forEach(el=>{
+          for(const k of ['tabindex','aria-label','role','aria-pressed'])el.removeAttribute(k)
+        });
+        svg.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
+        const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
+        const a=document.createElement('a');a.download='FullHeat-04-ER.svg';a.href=url;a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),2000)
+      }
+    }
+  }
+  customElements.define('fullheat-erd',FullHeatER)
 })();

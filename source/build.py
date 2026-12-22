@@ -856,7 +856,6 @@ def fullheat_blocks(item):
     text=lab.decode()
     def fragment(name):
         return text.split(f'<template id="{name}">',1)[1].split('</template>',1)[0].strip()
-    branch=lambda n: ''.join(f'<div><b>{e(row[n+1])}</b><code>{row[n]}</code></div>' for row in item['paths'])
     tasks=''.join(f"""<article class="card task-card" id="l4-task-{i}">
       <span class="number">Пара {item['pairs'][i-1]}</span><h3>{e(label)}</h3><p>{e(text)}</p>
       <a class="btn" href="#lessons/4/lab-{step}">Писать SQL · {item['pairs'][i-1]} →</a></article>"""
@@ -900,11 +899,9 @@ def fullheat_blocks(item):
       <p><b>30–40 мин.</b> Сначала придумайте свою таблицу. Пара А хранит историю, Б связывает заказ с запуском, В фиксирует результат осмотра. Что означает одна строка? Какие поля и типы нужны? Как связать таблицы и распознать повтор?</p>
       <div class="resources"><a class="btn" href="#lessons/4/lab">Посчитать запуски</a><a class="btn primary" href="#lessons/4/lab-draft">Составить черновик ↓</a></div>
       <p>Покажите свой вариант соседней паре. Пусть она предложит ошибочную запись. Скачайте черновик до перерыва с 40-й по 45-ю минуту.</p>
-      <details><summary>После черновика · сверить связи восьми таблиц</summary>
-      <div class="fh-map"><div>{branch(0)}</div><div>{branch(2)}</div></div>
-      <div class="fh-join"><b>Руководитель подтверждает связь</b><br><code>print_attempts</code> · попытка печати<br>↓<br><code>quality_checks</code> · акт приёмки, когда проверили деталь</div>
-      <p>Слева выбрали версию заявки и запланировали работу. Справа принтер сохранил задание в своей истории. Их связывает отдельная строка попытки. До подтверждения задание можно хранить отдельно.</p>
-      <p><code>PRIMARY KEY</code> отличает строку. <code>FOREIGN KEY</code> ссылается на другую таблицу. <code>UNIQUE</code> запрещает повторы. <code>CHECK</code> проверяет условие, например количество деталей.</p></details></article>
+      <details id="l4-er"><summary>После черновика · ER-диаграмма восьми таблиц</summary>
+        <div><fullheat-erd></fullheat-erd></div>
+      </details></article>
       <div class="section" id="l4-tasks"><span class="number">45–65 мин · Три пары</span><h2>Одно правило и один запрос на пару</h2>
       <p>Сравните свой черновик с заготовкой. Объясните одно отличие. Первый участник меняет ограничение и запускает проверку. На 55-й минуте передайте клавиатуру напарнику для запроса под редактором. Сохраните обе части SQL.</p></div>
       <div class="grid three">{tasks}</div>
@@ -1138,6 +1135,8 @@ def lesson_md(key, p, item):
             'В архиве FullHeat от 19.11.2026 четыре задания одного файла. Сопоставьте их с тремя подтверждёнными попытками № 28. Номера заказов и акты учебные.',
             '### Черновик до открытия SQL',
             'В [черновике](fullheat-04.html#draft) выберите пару. Опишите одну строку, три поля с типами, первичный ключ, связь с другой таблицей и правило проверки. Обменяйтесь ошибочными примерами по кругу А → Б → В → А. Скачайте черновик. После перерыва сравните его с заготовкой и объясните одно отличие.',
+            '### После черновика · [ER-диаграмма восьми таблиц](fullheat-04.html#er)',
+            'Проследите путь от заявки № 28 до акта приёмки. Нажмите на таблицу своей пары и найдите первичный ключ (PK) и поля внешнего ключа (FK). Объясните, как попытка № 203 связывает плановую работу с заданием 0000C9. Какое поле из вашей версии таблицы вы бы изменили?',
             'Вкладка «Итог» должна показать две заявки, в том числе № 29 без запусков. Проверьте числа до и после акта. Скачайте SQL и SQLite.'])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
         lines.extend([f'### Участник {i} · {title}',desc])
@@ -1221,6 +1220,11 @@ def build(key,p,destination=None,*,preview=False):
         for target,extra in [('app.js','fullheat.js'),('style.css','fullheat.css')]:
             with (out/target).open('a') as dest:
                 dest.write('\n'+(ROOT/'shared'/extra).read_text())
+        # Ученики видят один и тот же компонент на сайте и в автономном HTML.
+        lab=(ROOT/'materials'/FULLHEAT_ASSETS[1]).read_text()
+        er=lab.split('<script id="fullheat-er">',1)[1].split('</script>',1)[0]
+        with (out/'app.js').open('a') as app:
+            app.write(er)
     style_version=sha256((out/'style.css').read_bytes()).hexdigest()[:12]
     app_version=sha256((out/'app.js').read_bytes()).hexdigest()[:12]
     current=items[-1]

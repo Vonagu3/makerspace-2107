@@ -1,13 +1,7 @@
 @media(min-width:1000px){.sessions:has(>a:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 #fh-frame{border:1px solid var(--line);border-radius:var(--radius);width:100%;height:940px;display:block}
-.fh-map{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fh-map>div>div,.fh-join{padding:10px;background:var(--chip);border-radius:10px;text-align:center;overflow-wrap:anywhere}
-.fh-map code{display:block;color:var(--muted);padding:0;background:transparent}
-.fh-map>div>div+div{margin-top:24px;position:relative}
-.fh-map>div>div+div:before,.fh-map>div:after{content:"↓";display:block;color:var(--accent);line-height:24px;text-align:center}
-.fh-map>div>div+div:before{position:absolute;top:-24px;left:0;right:0}
-.fh-join{background:var(--soft);margin-bottom:16px}
 #l4-lab .section-title{flex-wrap:wrap}
 [data-lesson="4"] code{overflow-wrap:anywhere;white-space:normal}
-@media(max-width:520px){.fh-map{font-size:.85rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.fh-map>div>div{padding:6px}.fh-map code{font-size:.7rem}}
 #l4-printer .resources+p,#l4-printer .tablewrap+p,#l4-model .resources+p{margin-top:14px}
+#l4-er{scroll-margin:20px}
+@media(max-width:520px){#l4-er>div{padding:0 9px 12px}#l4-er>summary{padding:13px 10px}}
