@@ -1088,7 +1088,7 @@
     try{
       if(window.frameElement?.id==='fh-frame' && window.parent.watchHeatReference){
         const off=window.parent.watchHeatReference(received);
-        window.addEventListener('unload',off,{once:true});
+        window.addEventListener('pagehide',event=>{if(!event.persisted)off()});
         return
       }
     }catch{} // У файлов на диске нет общего источника.
