@@ -33,14 +33,16 @@ def table(headers, rows):
 def code(text, ident):
     return f'<div class="actions no-print"><button class="btn" data-copy="{ident}">Скопировать пример</button></div><pre><code id="{ident}">{e(text)}</code></pre>'
 
-def checks(items, group, scope=None):
+def checks(items, group, scope=None, later=()):
     # Старая отметка личного ответа не подтверждает сдачу командной схемы.
     def check_id(i):
         if scope: return f"{scope}-{i}"
         if group=="lesson2": return f"lesson2-pr-{i}"
         if group=="lesson3" and i<3: return f"lesson2-code-{i}"
         return "lesson1-team-schema" if group=="lesson1" and i==3 else f"{group}-{i}"
-    return '<div class="checks">'+''.join(f'<label class="check"><input type="checkbox" data-group="{group}" data-check="{check_id(i)}"><span>{e(t)}</span></label>' for i,t in enumerate(items))+'</div>'
+    def visibility(i):
+        return ' data-stage-two hidden' if i in later else ''
+    return '<div class="checks">'+''.join(f'<label class="check"{visibility(i)}><input type="checkbox" data-group="{group}" data-check="{check_id(i)}"><span>{e(t)}</span></label>' for i,t in enumerate(items))+'</div>'
 
 LAB = ROOT/'shared'/'lab'
 LAB_FILES = ('lab.css', 'lab.js', 'view.html', 'worker.js', 'seed.sql',
@@ -920,18 +922,18 @@ def fullheat_blocks(item):
       <p>Сохраните все восемь таблиц в одном файле пары, например <code>FullHeat-04-А.mmd</code>. Оставьте диаграмму открытой.</p>
       <h3>После перерыва сравните три решения</h3>
       <p>Покажите по одной связи из каждой схемы. Как сохранить запуск без заявки? Как связать несколько запусков с одним заказом? Как узнать, что проверка ещё не состоялась?</p>
-      <p>Когда руководитель покажет эталон, сравните его со своими схемами. Где одни и те же данные повторяются? Устно объясните одно отличие вашей схемы от эталона.</p>
+      <p>После обсуждения руководитель откроет эталон и SQL. Сравните схемы. Где одни и те же данные повторяются? Устно объясните одно отличие вашей схемы от эталона.</p>
       <details id="l4-er" hidden><summary>После сравнения решений · эталонная ER-диаграмма восьми таблиц</summary>
         <div data-er-slot></div>
       </details></article>
-      <div class="section" id="l4-tasks"><span class="number">SQL по парам</span><h2>Одно правило и один запрос на пару</h2>
+      <div class="section" data-stage-two hidden id="l4-tasks"><span class="number">SQL по парам</span><h2>Одно правило и один запрос на пару</h2>
       <p>Сейчас у каждой пары своё задание. Используйте имена из заготовки SQL. Первый участник меняет ограничение в <code>CREATE TABLE</code> и запускает проверку. Затем напарник пишет <code>SELECT</code> по заданию под редактором. Сохраните обе части SQL.</p></div>
-      <div class="grid three">{tasks}</div>
+      <div class="grid three" data-stage-two hidden>{tasks}</div>
       <section id="l4-lab" class="section no-print">
       <div class="section-title"><h2>Практикум · Postman, Mermaid и SQLite</h2><a id="fh-full" href="files/{second}?v={version}" target="_blank" rel="noopener">На весь экран ↗</a></div>
       <p class="small">Каждый запуск создаёт новую копию базы. Перед обновлением страницы или переходом в отдельное окно скачайте записи и свой SQL.</p>
       <iframe id="fh-frame" title="FullHeat · запросы и редактор SQL" data-src="files/{second}?v={version}" loading="lazy"></iframe></section>
-      <article class="card section" id="l4-report"><span class="number">Общая проверка</span>
+      <article class="card section" data-stage-two hidden id="l4-report"><span class="number">Общая проверка</span>
       <h2>Почему из отчёта исчез заказ?</h2>
       <ol><li>Соберите на одном компьютере три исправленных <code>CREATE TABLE</code>. Выполните каждую проверку. На вкладке «Итог» раскройте «Как собирается база» и проверьте авторство.</li>
       <li>Запустите отчёт. У заявки № 29 есть работа № 104, но печать ещё не начинали. Как показать заявку без попыток и попытку без акта?</li>
@@ -1002,9 +1004,11 @@ def exercise(key, p, item, last):
     elif heat:
         links=('<a class="btn primary" href="#lessons/4/lab">Открыть практикум ↓</a>'
                '<a class="btn" href="#lessons/4/api">Два API</a><a class="btn" href="#lessons/4/gcode">Что такое G-code?</a><a class="btn" href="#lessons/4/lab-live">Наблюдения</a><a class="btn" href="#lessons/4/lab-mermaid">Mermaid</a><a class="btn" href="#lessons/4/model">Проектирование БД</a>'
-               '<a class="btn" href="#lessons/4/tasks">SQL по парам</a><a class="btn" href="#lessons/4/report">Общий отчёт</a>'
-               '<a class="btn" href="files/fullheat-04.html" download>Скачать для работы без сети</a>')
+               '<a class="btn" data-stage-two hidden href="#lessons/4/tasks">SQL по парам</a><a class="btn" data-stage-two hidden href="#lessons/4/report">Общий отчёт</a>'
+               '<a class="btn" id="fh-download" href="files/fullheat-04.html" download>Скачать практикум · старт</a>')
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
+    if heat:
+        files=files.replace('href="files/lesson04-plan.md" download>Задание • MD', 'id="fh-plan" href="files/lesson04-plan.md" download>Задание · старт · MD')
     cards=trail=guide=''
     if n==2:
         guide=primer_section(p)+pr_guide(key,p)
@@ -1067,7 +1071,12 @@ def exercise(key, p, item, last):
         reminder='Оставь ссылку на свой PR и два примера проверки. На занятии 03 применим эти функции в карточке заявки.'
     steps=''.join('<li>'+e(x)+'</li>' for x in item['steps'])
     schedule=f'<article class="card"><h2>{heading}</h2><ol>{steps}</ol></article>'
-    if heat: schedule=f'<details class="card"><summary>Порядок работы</summary><ol>{steps}</ol></details>'
+    later=()
+    if heat:
+        steps=''.join(('<li data-stage-two hidden>' if i>=4 else '<li>')+e(x)+'</li>' for i,x in enumerate(item['steps']))
+        schedule=f'<details class="card"><summary>Порядок работы</summary><ol>{steps}</ol></details>'
+        later=(1,2,3,4)
+    homework_gate=' data-stage-two hidden' if heat else ''
     return f"""<div data-lesson="{n}" hidden>
     <div class="eyebrow">Занятие {n:02} · {lesson_format(item)}</div>
     <h1>{e(item['title'])}</h1><p class="lead">{e(item['goal'])}</p>{files}
@@ -1078,15 +1087,16 @@ def exercise(key, p, item, last):
 {after}
 {guide}
     <div class="grid equal section">
-    <article class="card" id="l{n}-checklist"><h2>Моя проверка</h2>{checks(item['checks'], f'lesson{n}', mark_scope)}<button class="btn" data-export="{n}">Скачать мои отметки</button></article>
-    <article class="card"><h2>До следующей встречи</h2><p>{e(reminder)}</p><p class="small muted">Личные отметки остаются в этом браузере. Работу над приложением отслеживаем в GitHub.</p></article></div>
+    <article class="card" id="l{n}-checklist"><h2>Моя проверка</h2>{checks(item['checks'], f'lesson{n}', mark_scope, later)}<button class="btn" data-export="{n}">Скачать мои отметки</button></article>
+    <article class="card"{homework_gate}><h2>До следующей встречи</h2><p>{e(reminder)}</p><p class="small muted">Личные отметки остаются в этом браузере. Работу над приложением отслеживаем в GitHub.</p></article></div>
 {trail}
     <div class="section-title section">{back}{ahead}</div></div>"""
 
-def lesson_md(key, p, item):
+def lesson_md(key, p, item, *, full=False):
+    starter=item.get('fullheat') and not full
     n=item['number']
     lines=[f"# {p['short']} · {n:02} · {item['title']}",lesson_format(item),item['goal'],item['theory'],'## Что разобрали' if n==2 else '## Практика']
-    lines.extend(f'{i}. {s}' for i,s in enumerate(item['steps'],1))
+    lines.extend(f'{i}. {s}' for i,s in enumerate(item['steps'][:4] if starter else item['steps'],1))
     if n==1:
         num=item['team_issue']
         lines.extend(['## Командное ДЗ · Схема базы данных',item['team_task'],
@@ -1160,7 +1170,13 @@ def lesson_md(key, p, item):
             'Один файл запускали четыре раза. Руководитель связал три запуска с работами по заявке № 28. Один запуск остался без заявки. При осмотре мастер считает, сколько деталей приняли, забраковали и не изготовили.',
             'Каждая пара самостоятельно добавляет все три недостающие таблицы. Придумайте названия, укажите типы полей, PK, FK и связи. После первой новой таблицы поменяйтесь ролями. Сохраните все восемь таблиц в одном файле пары, например `FullHeat-04-А.mmd`. Оставьте диаграмму открытой.',
             '### После перерыва сравните три решения',
-            'Покажите по одной связи из каждой схемы. Обсудите, как сохранить запуск без заявки, повторную печать и результат осмотра. После трёх показов руководитель покажет эталонную ER-диаграмму. Где данные повторяются? Устно объясните одно отличие вашей схемы.',
+            'Покажите по одной связи из каждой схемы. Обсудите, как сохранить запуск без заявки, повторную печать и результат осмотра.'])
+        if starter:
+            lines.extend(['Руководитель откроет разбор и SQL после обсуждения.', '## Проверь себя',
+                          '\n'.join('- [ ] '+item['checks'][i] for i in (0,5,6,7))])
+            return '\n\n'.join(lines)+'\n'
+        lines.extend([
+            'После трёх показов руководитель покажет эталонную ER-диаграмму. Где данные повторяются? Устно объясните одно отличие вашей схемы.',
             '### SQL по парам',
             'Используйте имена из заготовки SQL. Первый участник проверяет ограничение в CREATE TABLE, затем напарник пишет SELECT. Сохраните оба файла SQL.',
             'Вкладка «Итог» должна показать две заявки, в том числе № 29 без запусков. Проверьте числа до и после акта. Скачайте SQL и SQLite.'])
@@ -1243,9 +1259,8 @@ def build(key,p,destination=None,*,preview=False):
                 dest.write('\n'+(ROOT/'shared'/extra).read_text())
     heat=key=='makerspace' and last>=4
     if heat:
-        for target,extra in [('app.js','fullheat.js'),('style.css','fullheat.css')]:
-            with (out/target).open('a') as dest:
-                dest.write('\n'+(ROOT/'shared'/extra).read_text())
+        with (out/'style.css').open('a') as css:
+            css.write('\n'+(ROOT/'shared'/'fullheat.css').read_text())
         # Ученики видят один и тот же компонент на сайте и в автономном HTML.
         lab=(ROOT/'materials'/FULLHEAT_ASSETS[1]).read_text()
         starter,_=fullheat_mermaid(lab)
@@ -1254,6 +1269,7 @@ def build(key,p,destination=None,*,preview=False):
         with (out/'app.js').open('a') as app:
             app.write(er)
             app.write(lab.split('<script id="fullheat-access">',1)[1].split('</script>',1)[0])
+            app.write((ROOT/'shared'/'fullheat.js').read_text())
     style_version=sha256((out/'style.css').read_bytes()).hexdigest()[:12]
     app_version=sha256((out/'app.js').read_bytes()).hexdigest()[:12]
     current=items[-1]
@@ -1307,6 +1323,8 @@ def build(key,p,destination=None,*,preview=False):
     task_cards=''.join(f'<article class="card task-card"><span class="number">{badges[i-1]}</span><h3>{e(title)}</h3><p>{e(desc)}</p><a href="#lessons/{last}/task-{i}">Открыть задание</a></article>' for i,(title,desc) in enumerate(current["roles"],1))
     if task_cards:
         task_cards=f'<div class="section-title section"><h2>{contributions}</h2><a href="#team">Как работаем вместе</a></div><div class="grid three">{task_cards}</div>'
+    if current.get('fullheat'):
+        task_cards=f'<div data-stage-two hidden>{task_cards}</div>'
     milestone=''.join(f'<article class="milestone"><span class="number">{e(month)}</span><div><h3>{e(title)}</h3><p>{e(desc)}</p></div></article>' for month,title,desc in p['roadmap'])
     screen=(f'<div class="camera-window">Архив · 30 кадров</div>' if key=='printwatch' else f'<strong>{e(p["screen_title"])}</strong><div class="wire">{e(p["screen_empty"])}</div>')
     overview=f'''<section class="page" id="overview" data-title="Обзор проекта"><div class="hero"><div class="hero-grid"><div><div class="eyebrow">Проектная мастерская · 7 класс</div><h1>{e(p['hero'])}</h1><p class="lead">{e(p['intro'])}</p><div class="tags"><span class="tag">{group_size}</span><span class="tag">2 × 90 минут в неделю</span><span class="tag">Декабрь — март</span></div><a class="btn primary" href="#lessons">Открыть занятие {last:02}</a></div><div><div class="mini-app"><div class="mini-top"><span>{e(p['screen_title'])}</span><span class="mono">01</span></div><div class="mini-main">{screen}<p class="mini-caption">{e(p['screen_hint'])}</p></div></div><p class="mini-caption">Учебный макет первого экрана</p></div></div></div>

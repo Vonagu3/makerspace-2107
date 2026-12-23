@@ -725,129 +725,15 @@
   show(read(prefix + 'selected'));
 })();
 
-;(() => {
-  const frame = document.getElementById('fh-frame');
-  if (!frame) return;
-  const block = document.getElementById('l4-lab');
-  let step = 'api';
-  const full = document.getElementById('fh-full');
-  const updateLink = () => { full.href = frame.dataset.src + '#' + step; };
-  const er=document.getElementById('l4-er');
-  const display = () => {
-    if(location.hash==='#lessons/4/er'){
-      if(er.hidden)document.getElementById('l4-model').scrollIntoView();
-      else{er.open=true;er.scrollIntoView()}
-      return;
-    }
-    if(location.hash==='#lessons/4/lab-draft')history.replaceState(null,'','#lessons/4/lab-mermaid');
-    const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|mermaid|A|B|C|end))?$/);
-    if (!route && !frame.hasAttribute('src')) return;
-    if (route) step = route[1] || 'api';
-    updateLink();
-    if (!frame.hasAttribute('src')) frame.src = frame.dataset.src + '#' + step;
-    else if (route) frame.contentWindow.postMessage({openFullHeat:step}, '*');
-    if (route) block.scrollIntoView();
-  };
-  window.addEventListener('message', event => {
-    if (event.source !== frame.contentWindow || !event.data) return;
-    const h = event.data.fullHeatHeight;
-    if (Number.isFinite(h) && h > 200 && h < 80000) frame.style.height = Math.ceil(h) + 2 + 'px';
-    const dest = event.data.fullHeatStep;
-    if (['api','live','mermaid','A','B','C','end'].includes(dest) && dest !== step && !block.closest('[hidden]')) {
-      step = dest;
-      updateLink();
-      history.replaceState(null, '', '#lessons/4/lab' + (step === 'api' ? '' : '-' + step));
-      block.scrollIntoView();
-    }
-  });
-  const observer = new IntersectionObserver(entries => {
-    if (entries.some(x => x.isIntersecting)) {
-      if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
-      observer.disconnect();
-    }
-  }, {rootMargin:'350px'});
-  observer.observe(frame);
-  window.addEventListener('hashchange', display);
-  document.addEventListener('click', event => {
-    const a=event.target.closest('a');
-    if (a && a.hash === location.hash && a.hash.startsWith('#lessons/4/lab')) display();
-  });
-  display();
-})();
-
-;(()=>{
-  // Разметка одна для портала и автономного практикума.
-  const model={"entities": {
-    "print_requests": {"title": "Заявка", "pair": "", "why": "Одна строка на заказ. Номер заявки сохраняется, даже когда уточняют, что и в каком количестве нужно напечатать.", "fields": {
-        "id": ["INTEGER", 28, "Номер заявки, по которому мы находим её в системе."],
-        "status": ["TEXT", "awaiting_review", "Этап заказа. Здесь печать завершена и заявка ожидает проверки. Добавление учебного акта само по себе этот статус не меняет."]
-      }},
-    "request_revisions": {"title": "Версия заявки", "pair": "", "why": "Сохраняет условия заказа на конкретный момент. Если количество деталей изменилось, можно создать новую версию и сохранить прежнюю.", "fields": {
-        "id": ["INTEGER", 128, "Внутренний номер записи о версии."],
-        "request_id": ["INTEGER", 28, "К какой заявке относится версия."],
-        "revision_no": ["INTEGER", 1, "Порядковый номер версии внутри заявки. У разных заявок может быть версия 1."],
-        "title": ["TEXT", "Втулка", "Название детали в этой версии заказа."],
-        "quantity": ["INTEGER", 1, "Сколько деталей попросил заказчик. В заявке № 28 нужна одна втулка."]
-      }},
-    "print_runs": {"title": "Плановая работа", "pair": "", "why": "Что мастерская собирается напечатать, на каком принтере и по какой версии заявки. Работа может появиться раньше печати. Например, работа № 104 по заявке № 29 ещё стоит в очереди.", "fields": {
-        "id": ["INTEGER", 103, "Номер запланированной работы."],
-        "request_id": ["INTEGER", 28, "Номер заказа. Он должен совпасть с заказом выбранной версии."],
-        "revision_id": ["INTEGER", 128, "По какой версии заявки готовят печать."],
-        "printer_id": ["INTEGER", 1, "На каком принтере запланирована работа."],
-        "planned_quantity": ["INTEGER", 1, "Сколько деталей планируют изготовить за эту работу."],
-        "state": ["TEXT", "awaiting_review", "Этап работы. В примере работа ожидает проверки."]
-      }},
-    "printers": {"title": "Принтер", "pair": "", "why": "Одна строка на устройство. На один принтер можно запланировать много работ, а его историю хранить по периодам.", "fields": {
-        "id": ["INTEGER", 1, "Внутренний номер устройства."],
-        "name": ["TEXT", "FullHeat", "Уникальное имя принтера в мастерской."]
-      }},
-    "printer_sessions": {"title": "Период истории", "pair": "", "why": "Объединяет записи одной истории принтера. После сброса истории коды могут повториться. Новое чтение через GET само по себе период не меняет.", "fields": {
-        "id": ["INTEGER", 11, "Номер периода, внутри которого сравниваем задания."],
-        "printer_id": ["INTEGER", 1, "Какому принтеру принадлежит этот период."]
-      }},
-    "printer_jobs": {"title": "Задание принтера", "pair": "А", "why": "Хранит один фактический запуск из истории. Файл можно печатать несколько раз. Запуск 0000C6 остаётся здесь, хотя руководитель пока не подтвердил его связь с заказом.", "fields": {
-        "id": ["INTEGER", 9, "Внутренний номер строки. В попытке печати на него ссылается printer_job_id."],
-        "printer_session_id": ["INTEGER", 11, "Период истории задания. У запуска 0000C9 это период № 11. В printer_sessions он ведёт к принтеру № 1 (FullHeat)."],
-        "external_job_id": ["TEXT", "moonraker:0000C9:1.7758538443052092E9", "Внешняя метка из кода запуска и времени старта с префиксом moonraker. В одном периоде такая метка встречается один раз."],
-        "job_id": ["TEXT", "0000C9", "Код из ответа принтера. Храним как текст, чтобы сохранить начальные нули."],
-        "filename": ["TEXT", "3_втулка.gcode", "Имя файла G-code. В архиве оно совпадает у четырёх запусков."],
-        "outcome": ["TEXT", "completed", "Исход, который сообщил принтер. Здесь печать завершена. Если исход ещё неизвестен, допустим NULL."]
-      }},
-    "print_attempts": {"title": "Попытка печати", "pair": "Б", "why": "Соединяет одну плановую работу с одним заданием принтера после подтверждения руководителя. У заказа № 28 три попытки. В примере показана последняя.", "fields": {
-        "id": ["INTEGER", 203, "Номер попытки в базе мастерской."],
-        "run_id": ["INTEGER", 103, "Ссылка на работу. В строке № 103 таблицы print_runs уже указаны заявка № 28 и принтер № 1."],
-        "printer_job_id": ["INTEGER", 9, "Внутренний номер задания в printer_jobs. Для кода 0000C9 это строка 9."],
-        "outcome": ["TEXT", "completed", "Состояние или исход попытки. После completed деталь ещё нужно осмотреть."]
-      }},
-    "quality_checks": {"title": "Акт приёмки", "pair": "В", "why": "Фиксирует результат проверки человеком. До приёмки у попытки № 203 акта нет. В примере показана запись, которая появляется после отметки о приёмке втулки.", "fields": {
-        "id": ["INTEGER", 3, "Номер акта осмотра."],
-        "attempt_id": ["INTEGER", 203, "Ссылка на проверенную попытку. От акта № 3 идём к попытке № 203, затем к работе № 103 и заявке № 28."],
-        "accepted_quantity": ["INTEGER", 1, "Сколько деталей признали годными."],
-        "rejected_quantity": ["INTEGER", 0, "Сколько изготовленных деталей забраковали."],
-        "not_produced_quantity": ["INTEGER", 0, "Сколько деталей из плана не изготовили. Сумма трёх количеств равна плану работы."]
-      }}
-  }, "links": [
-    ["print_requests", ["id"], "request_revisions", ["request_id"], "0..N"],
-    ["request_revisions", ["request_id", "id"], "print_runs", ["request_id", "revision_id"], "0..N"],
-    ["printers", ["id"], "print_runs", ["printer_id"], "0..N"],
-    ["printers", ["id"], "printer_sessions", ["printer_id"], "0..N"],
-    ["printer_sessions", ["id"], "printer_jobs", ["printer_session_id"], "0..N"],
-    ["printer_jobs", ["id"], "print_attempts", ["printer_job_id"], "0..1"],
-    ["print_runs", ["id"], "print_attempts", ["run_id"], "0..1"],
-    ["print_attempts", ["id"], "quality_checks", ["attempt_id"], "0..1"]
-  ]};
-  const {entities,links}=model;
+window.installHeatDiagram=model=>{
+  if(customElements.get('fullheat-erd'))return;
+  const {entities,links,pos}=model;
   const keys=Object.keys(entities);
   const fieldsOf=t=>Object.keys(entities[t].fields);
   const role=(t,k)=>k==='id'?'PK':links.some(([, ,child,fields])=>child===t&&fields.includes(k))?'FK':'';
   const theme={
     order:['#875016','#fff3df'],device:['#195d88','#e8f4fd'],
     job:['#086a60','#ddf5ee'],attempt:['#5c4092','#f1eafe'],check:['#8e3b57','#fbeaf1']
-  };
-  const pos={
-    print_requests:[16,16,'order'], printers:[424,16,'device'], printer_sessions:[832,16,'device'],
-    request_revisions:[16,190,'order'], print_runs:[424,190,'order'], printer_jobs:[832,190,'job'],
-    quality_checks:[16,490,'check'], print_attempts:[424,490,'attempt']
   };
   const width=330, height=t=>62+24*fieldsOf(t).length;
   function box(t){
@@ -888,7 +774,7 @@
       d=`M${x} ${y}H${end-5*dir}`;
       labels=label(x+dir*11,y-10,'1')+label(end-26*dir,y-10,howMany);
     }else{
-      // Задание принтера → попытка. Обходим правый нижний угол схемы.
+      // Обходим правый нижний угол схемы.
       const x=x0+width/2,y=y0+height(parent),end=x1+width,h=y1+height(child)/2;
       d=`M${x} ${y}V${h-12}Q${x} ${h} ${x-12} ${h}H${end+5}`;
       labels=label(x+18,y+20,'1')+label(end+28,h-10,howMany);
@@ -1061,67 +947,186 @@
     }
   }
   customElements.define('fullheat-erd',FullHeatER)
-})();
+};
 
 ;(()=>{
-  // Странице и встроенному практикуму достаточно одного запроса на двоих.
   const lesson=document.getElementById('l4-er'), block=lesson||document.getElementById('lab-er');
   if(!block)return;
   const slot=block.querySelector('[data-er-slot]');
-  let enabled=false;
+  const listeners=new Set();
+  // undefined — ещё проверяем, null — самостоятельная работа.
+  let pack;
+  window.watchHeatReference=fn=>{
+    listeners.add(fn);
+    if(pack!==undefined)fn(pack);
+    return ()=>listeners.delete(fn)
+  };
   function apply(){
-    const visible=enabled && (lesson || !document.querySelector('[data-step="api"][aria-pressed=true],[data-step="live"][aria-pressed=true]'));
+    const visible=!!pack && (!!lesson || !document.querySelector('[data-step="api"][aria-pressed=true],[data-step="live"][aria-pressed=true]'));
     block.hidden=!visible;
     for(const node of document.querySelectorAll('[data-er-link]'))node.hidden=!visible;
+    for(const node of document.querySelectorAll('[data-stage-two]')){
+      node.hidden=!pack;
+      if(!pack&&node.tagName==='DETAILS')node.open=false;
+    }
     if(!visible){block.open=false;slot.replaceChildren();return}
     if(!slot.firstElementChild)slot.append(document.createElement('fullheat-erd'));
   }
   window.syncHeatReference=apply;
-  function received(value){
-    const changed=enabled!==value;
-    enabled=value;apply();
-    if(changed && !block.hidden && location.hash===(lesson?'#lessons/4/er':'#er')){
+  function update(next){
+    if(pack===next)return;
+    pack=next;
+    if(pack)window.installHeatDiagram(pack.model);
+    apply();
+    for(const fn of listeners)fn(pack);
+    if(!block.hidden && location.hash===(lesson?'#lessons/4/er':'#er')){
       block.open=true;block.scrollIntoView({block:'start'})
     }
+  }
+  // Полная копия, которую скачали во время разбора, работает без интернета.
+  const local=document.getElementById('heat-offline');
+  if(local?.textContent.trim()){
+    update(JSON.parse(local.textContent));
+    return
   }
   if(!lesson && window.parent!==window){
     try{
       if(window.frameElement?.id==='fh-frame' && window.parent.watchHeatReference){
-        const off=window.parent.watchHeatReference(received);
+        const off=window.parent.watchHeatReference(update);
         window.addEventListener('pagehide',event=>{if(!event.persisted)off()});
         return
       }
     }catch{} // У файлов на диске нет общего источника.
   }
-  const listeners=new Set([received]);
-  if(lesson)window.watchHeatReference=fn=>{
-    listeners.add(fn);fn(enabled);return ()=>listeners.delete(fn)
-  };
-  function update(value){if(value!==enabled)for(const fn of listeners)fn(value)}
   const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04/';
-  let request=null;
-  const active=()=>!document.hidden && navigator.onLine!==false && !block.parentElement.closest('[hidden]');
+  const digest='c12f9961d5013e9e8d41352cdc3bab0d37b16d513a3213cd813b15d93e98c0c2';
+  const get=async(name,signal)=>{
+    const res=await fetch(url+name+'.json',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!res.ok)throw Error('Недоступны материалы');
+    return res.text()
+  };
+  let request=null, current='';
+  const active=()=>!lesson||!block.parentElement.closest('[hidden]')||!!document.querySelector('#overview:not([hidden]) [data-stage-two]');
   async function refresh(){
-    if(!active()){
-      if(!navigator.onLine||block.parentElement.closest('[hidden]')){request?.abort();update(false)}
-      return
+    if(navigator.onLine===false || !active()){
+      request?.abort();current='';update(null);return
     }
-    if(request)return;
+    if(document.hidden||request)return;
     const controller=request=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),4500);
+    const timeout=setTimeout(()=>controller.abort(),4900);
     try{
-      // Статический адрес кэшируется пять минут. Повторяем путь через десять.
-      const slot=Math.floor(Date.now()/5000)%120;
-      const res=await fetch(url+slot+'.json',{
-        signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'
-      });
-      const state=res.ok?await res.json():null;
-      update(!controller.signal.aborted && state?.visible===true)
-    }catch{update(false)}
+      // У читающих страниц общий ответ на один интервал, даже при кэшировании.
+      const state=JSON.parse(await get(Math.floor(Date.now()/5000)%120,controller.signal));
+      if(state?.visible!==true||!/^stage-[0-9a-f]{32}$/.test(state.stage)){
+        current='';update(null);return
+      }
+      if(state.stage===current&&pack)return;
+      const text=await get(state.stage,controller.signal);
+      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+      if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!==digest)throw Error('Другая версия занятия');
+      if(!controller.signal.aborted){current=state.stage;update(JSON.parse(text))}
+    }catch{current='';update(null)}
     finally{clearTimeout(timeout);request=null}
   }
   for(const name of ['online','offline','pageshow','hashchange'])window.addEventListener(name,refresh);
   document.addEventListener('visibilitychange',refresh);
   setInterval(refresh,5000);
   refresh();
+})();
+;(() => {
+  const frame = document.getElementById('fh-frame');
+  if (!frame) return;
+  const block = document.getElementById('l4-lab');
+  let step = 'api';
+  const full = document.getElementById('fh-full');
+  const updateLink = () => { full.href = frame.dataset.src + '#' + step; };
+  const er=document.getElementById('l4-er');
+  const secondRoute=/^#lessons\/4\/(tasks|task-[123]|report|lab-[ABC]|lab-end)$/;
+  const display = () => {
+    if(pack===null&&secondRoute.test(location.hash)){
+      const inLab=location.hash.includes('/lab-');
+      history.replaceState(null,'',inLab?'#lessons/4/lab-mermaid':'#lessons/4/model');
+      if(!inLab){document.getElementById('l4-model').scrollIntoView();return}
+    }
+    if(location.hash==='#lessons/4/er'){
+      if(er.hidden)document.getElementById('l4-model').scrollIntoView();
+      else{er.open=true;er.scrollIntoView()}
+      return;
+    }
+    if(location.hash==='#lessons/4/lab-draft')history.replaceState(null,'','#lessons/4/lab-mermaid');
+    const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|mermaid|A|B|C|end))?$/);
+    if (!route && !frame.hasAttribute('src')) return;
+    if (route) step = route[1] || 'api';
+    updateLink();
+    if (!frame.hasAttribute('src')) frame.src = frame.dataset.src + '#' + step;
+    else if (route) frame.contentWindow.postMessage({openFullHeat:step}, '*');
+    if (route) block.scrollIntoView();
+  };
+  window.addEventListener('message', event => {
+    if (event.source !== frame.contentWindow || !event.data) return;
+    const h = event.data.fullHeatHeight;
+    if (Number.isFinite(h) && h > 200 && h < 80000) frame.style.height = Math.ceil(h) + 2 + 'px';
+    const dest = event.data.fullHeatStep;
+    if (!pack&&['A','B','C','end'].includes(dest))return;
+    if (['api','live','mermaid','A','B','C','end'].includes(dest) && dest !== step && !block.closest('[hidden]')) {
+      step = dest;
+      updateLink();
+      history.replaceState(null, '', '#lessons/4/lab' + (step === 'api' ? '' : '-' + step));
+      block.scrollIntoView();
+    }
+  });
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(x => x.isIntersecting)) {
+      if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
+      observer.disconnect();
+    }
+  }, {rootMargin:'350px'});
+  observer.observe(frame);
+  window.addEventListener('hashchange', display);
+  document.addEventListener('click', event => {
+    const a=event.target.closest('a');
+    if (a && a.hash === location.hash && a.hash.startsWith('#lessons/4/lab')) display();
+  });
+  const plan=document.getElementById('fh-plan'), handout=document.getElementById('fh-download');
+  const startPlan=plan.getAttribute('href'), startFile=handout.getAttribute('href');
+  let pack, fileURL, planURL, copyRequest;
+  const checks=document.querySelectorAll('#l4-checklist [data-stage-two] input');
+  for(const c of checks)c.dataset.group='lesson4-later';
+  function downloads(value){
+    copyRequest?.abort();
+    if(fileURL)URL.revokeObjectURL(fileURL);
+    if(planURL)URL.revokeObjectURL(planURL);
+    fileURL=planURL=null;
+    plan.href=startPlan;plan.download='lesson04-plan.md';plan.textContent='Задание · старт · MD';
+    handout.href=startFile;handout.download='fullheat-04.html';handout.textContent='Скачать практикум · старт';
+    if(!value)return;
+    planURL=URL.createObjectURL(new Blob([value.plan],{type:'text/markdown;charset=utf-8'}));
+    plan.href=planURL;plan.textContent='Задание · полностью · MD';
+    if(location.protocol==='file:')return;
+    const controller=copyRequest=new AbortController();
+    fetch(frame.dataset.src,{signal:controller.signal}).then(response=>{
+      if(!response.ok)throw Error('HTML');
+      return response.text()
+    }).then(text=>{
+      if(controller.signal.aborted||pack!==value)return;
+      const marker='<script id="heat-offline" type="application/json">';
+      if(!text.includes(marker+'</script>'))return;
+      const body=text.replace(marker,()=>marker+JSON.stringify(value).replaceAll('<','\\u003c'));
+      fileURL=URL.createObjectURL(new Blob([body],{type:'text/html;charset=utf-8'}));
+      handout.href=fileURL;handout.textContent='Скачать практикум · полностью';
+    }).catch(()=>{}); // Стартовый файл остаётся доступен, пока полная копия не загружена.
+  }
+  window.watchHeatReference(value=>{
+    pack=value;
+    downloads(pack);
+    for(const c of checks){
+      c.dataset.group=pack?'lesson4':'lesson4-later';
+    }
+    const route=location.hash.match(secondRoute);
+    if(route&&!pack)display();
+    else if(route&&!route[1].startsWith('lab-')){
+      document.getElementById('l4-'+route[1])?.scrollIntoView();
+    }
+  });
+  display();
 })();
