@@ -2,7 +2,8 @@
   const frame = document.getElementById('fh-frame');
   if (!frame) return;
   const block = document.getElementById('l4-lab');
-  let step = 'api';
+  let step = 'api', ready = false;
+  const selectStep=()=>frame.contentWindow.postMessage({openFullHeat:step}, '*');
   const full = document.getElementById('fh-full');
   const updateLink = () => { full.href = frame.dataset.src + '#' + step; };
   const er=document.getElementById('l4-er');
@@ -24,7 +25,7 @@
     if (route) step = route[1] || 'api';
     updateLink();
     if (!frame.hasAttribute('src')) frame.src = frame.dataset.src + '#' + step;
-    else if (route) frame.contentWindow.postMessage({openFullHeat:step}, '*');
+    else if (route && ready) selectStep();
     if (route) block.scrollIntoView();
   };
   window.addEventListener('message', event => {
@@ -32,8 +33,16 @@
     const h = event.data.fullHeatHeight;
     if (Number.isFinite(h) && h > 200 && h < 80000) frame.style.height = Math.ceil(h) + 2 + 'px';
     const dest = event.data.fullHeatStep;
+    if (!['api','live','mermaid','A','B','C','end'].includes(dest))return;
+    // Во время загрузки ученик мог выбрать другую вкладку. Первое сообщение
+    // сообщает о готовности практикума и не должно сбрасывать этот выбор.
+    if (!ready) {
+      ready = true;
+      if (dest !== step) selectStep();
+      return;
+    }
     if (!pack&&['A','B','C','end'].includes(dest))return;
-    if (['api','live','mermaid','A','B','C','end'].includes(dest) && dest !== step && !block.closest('[hidden]')) {
+    if (dest !== step && !block.closest('[hidden]')) {
       step = dest;
       updateLink();
       history.replaceState(null, '', '#lessons/4/lab' + (step === 'api' ? '' : '-' + step));
