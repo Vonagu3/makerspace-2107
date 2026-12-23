@@ -858,6 +858,10 @@ def fullheat_mermaid(lab):
     return source,editor
 
 
+def lesson_format(item):
+    return item['mode'] if item.get('fullheat') else item['mode']+' · 90 минут'
+
+
 def fullheat_blocks(item):
     first,second=FULLHEAT_ASSETS
     lab=(ROOT/'materials'/second).read_bytes()
@@ -872,7 +876,7 @@ def fullheat_blocks(item):
       <a class="btn" href="#lessons/4/lab-{step}">Писать SQL · {item['pairs'][i-1]} →</a></article>"""
       for i,((label,text),step) in enumerate(zip(item['roles'],'ABC'),1))
     return f"""<article class="card section" id="l4-api">
-      <span class="number">0–10 мин · Папка 1</span><h2>Что знает о заказе «Мейкерспейс»?</h2>
+      <span class="number">Папка 1</span><h2>Что знает о заказе «Мейкерспейс»?</h2>
       <p><b>Один компьютер на пару.</b> Договоритесь, кто отправляет запрос и кто ищет нужные поля в ответе. Второй запрос отправит напарник. По возможности объединитесь с тем, кто был на прошлом занятии.</p>
       <p>Откройте приложение на том же компьютере, где работает Postman Desktop. Оставьте его запущенным. Скачайте коллекцию занятия 04, нажмите Import и выберите файл. Внутри две папки и пять запросов. Если вы уже импортировали все пять, можно работать с ними.</p>
       <div class="resources"><a class="btn primary" href="files/{first}" download>Postman · все 5 запросов</a>
@@ -887,7 +891,7 @@ def fullheat_blocks(item):
       <p>Сверьте <code>base</code> с адресом HTTP в приложении, включая <code>/rest/v1</code>. Если видите только SQLite, откройте примеры в практикуме. Если проверка фильтров красная, укажите одинаковые номера в Params и повторите оба запроса в одной коллекции.</p></details>
       </article>
       <article class="card section" id="l4-printer">
-      <span class="number">10–25 мин · Папка 2</span><h2>Одна печать глазами трёх пар</h2>
+      <span class="number">Папка 2</span><h2>Одна печать глазами трёх пар</h2>
       <p><b>Принтером управляет руководитель.</b> Все пары используют один адрес и отправляют только GET. Договоритесь о сигнале для одновременного чтения.</p>
       <h3>Как задать адрес принтера в Postman</h3>
       {fragment('printer-setup')}
@@ -896,46 +900,46 @@ def fullheat_blocks(item):
         <h3>Что такое G-code?</h3>
         {fragment('gcode-info')}
       </div>
-      <p><b>10–21 мин.</b> Откройте «Наблюдения» до запуска. На каждом сигнале нажимайте Send в запросе 01. Один участник читает ответ, второй записывает <code>state</code>, <code>progress</code> и <code>filename</code>. На паузе поменяйтесь ролями.</p>
+      <p>Откройте «Наблюдения» до запуска. На каждом сигнале нажимайте Send в запросе 01. Один участник читает ответ, второй записывает <code>state</code>, <code>progress</code> и <code>filename</code>. На паузе поменяйтесь ролями.</p>
       <div class="resources"><a href="#lessons/4/lab-live" class="btn primary">Записать шесть наблюдений ↓</a></div>
       <p>До запуска → после запуска → во время печати → пауза → возобновление → завершение. Если событие пропустили, отметьте это в таблице. Если паузы не было, поменяйтесь ролями после третьего замера. При отсутствии связи переключитесь на учебные снимки.</p>
-      <p><b>21–25 мин.</b> Даже если печать продолжается, переходите к запросу 02. Прочитайте историю дважды, сравните <code>job_id</code> и <code>start_time</code> в <code>result.jobs</code>. Если список непустой, выполните 03 и сверьте код и время с первой записью. При пустом списке откройте архив.</p>
+      <p>По сигналу руководителя скачайте наблюдения и переходите к запросу 02, даже если печать ещё идёт. Прочитайте историю дважды, сравните <code>job_id</code> и <code>start_time</code> в <code>result.jobs</code>. Если список непустой, выполните 03 и сверьте код и время с первой записью. При пустом списке откройте архив.</p>
       <div class="callout"><strong>Теперь сравните два API.</strong> Верните архив FullHeat в практикуме. Найдите в нём три кода из № 28. Какого кода нет в ответе приложения? Есть ли у принтера поле <code>request_id</code>?</div>
       <details><summary>Как проверить данные и не перепутать источники</summary>
       <p>Для первого SQL используйте только ответ «Последние четыре задания» из папки 2 без личных данных или архив. Ответы приложения — массивы. У принтера список находится внутри result.jobs. Не вставляйте адрес принтера, заголовки и ключи доступа. Для сохранения работы скачайте наблюдения, схему Mermaid и SQL. На следующих шагах все пары используют одну выборку за 19 ноября 2026 года.</p>
       <p>Коды и исходы из архива FullHeat настоящие. Заявки, связи и акты составлены для занятия. Принтер в кабинете сегодня может вернуть другие записи.</p></details></article>
-      <article class="card section" id="l4-model"><span class="number">25–40 мин · Схема базы</span>
+      <article class="card section" id="l4-model"><span class="number">Схема базы</span>
       <h2>Проектирование БД в Mermaid</h2>
-      <p><b>25–30 мин.</b> На вкладке «Два API» сгруппируйте строки <code>inbox</code> по исходу печати. В архиве у четырёх заданий совпало имя файла. Можно ли по нему понять, для кого была печать?</p>
+      <p>На вкладке «Два API» сгруппируйте строки <code>inbox</code> по исходу печати. В архиве у четырёх заданий совпало имя файла. Можно ли по нему понять, для кого была печать?</p>
       <div class="resources"><a class="btn" href="#lessons/4/lab">Посчитать запуски</a></div>
-      <p><b>30–40 мин · Одно задание для всех пар.</b> Откройте пять стартовых таблиц. Каждая пара самостоятельно проектирует все три недостающие таблицы. Придумайте названия, укажите поля, типы, ключи PK и FK и связи.</p>
+      <p><b>Одно задание для всех пар.</b> Откройте пять стартовых таблиц. Каждая пара самостоятельно проектирует все три недостающие таблицы. Придумайте названия, укажите поля, типы, ключи PK и FK и связи. После первой новой таблицы поменяйтесь ролями.</p>
       <div class="callout">{scenario}</div>
       <div class="resources"><a class="btn primary" href="{e(editor)}" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
       <a class="btn" href="#lessons/4/lab-mermaid">Задание и вопросы для проверки ↓</a>
       <a class="btn" href="files/{FULLHEAT_STARTER}" download>Скачать пять таблиц · .mmd</a></div>
-      <p>К 40-й минуте сохраните восемь таблиц в одном файле своей пары, например <code>FullHeat-04-А.mmd</code>. Оставьте диаграмму открытой. С 40-й по 45-ю минуту перерыв.</p>
-      <h3>45–50 мин · Сравните три решения</h3>
-      <p>У каждой пары одна минута на показ одной связи. Как сохранить запуск без заявки? Как связать несколько запусков с одним заказом? Как узнать, что проверка ещё не состоялась?</p>
+      <p>Сохраните все восемь таблиц в одном файле пары, например <code>FullHeat-04-А.mmd</code>. Оставьте диаграмму открытой.</p>
+      <h3>После перерыва сравните три решения</h3>
+      <p>Покажите по одной связи из каждой схемы. Как сохранить запуск без заявки? Как связать несколько запусков с одним заказом? Как узнать, что проверка ещё не состоялась?</p>
       <p>Когда руководитель покажет эталон, сравните его со своими схемами. Где одни и те же данные повторяются? Устно объясните одно отличие вашей схемы от эталона.</p>
       <details id="l4-er" hidden><summary>После сравнения решений · эталонная ER-диаграмма восьми таблиц</summary>
         <div data-er-slot></div>
       </details></article>
-      <div class="section" id="l4-tasks"><span class="number">50–65 мин · SQL по парам</span><h2>Одно правило и один запрос на пару</h2>
-      <p>Сейчас у каждой пары своё задание. Используйте имена из заготовки SQL. С 50-й по 57-ю минуту первый участник меняет ограничение в <code>CREATE TABLE</code> и запускает проверку. На 57-й минуте передайте клавиатуру напарнику для запроса под редактором. Сохраните обе части SQL.</p></div>
+      <div class="section" id="l4-tasks"><span class="number">SQL по парам</span><h2>Одно правило и один запрос на пару</h2>
+      <p>Сейчас у каждой пары своё задание. Используйте имена из заготовки SQL. Первый участник меняет ограничение в <code>CREATE TABLE</code> и запускает проверку. Затем напарник пишет <code>SELECT</code> по заданию под редактором. Сохраните обе части SQL.</p></div>
       <div class="grid three">{tasks}</div>
       <section id="l4-lab" class="section no-print">
       <div class="section-title"><h2>Практикум · Postman, Mermaid и SQLite</h2><a id="fh-full" href="files/{second}?v={version}" target="_blank" rel="noopener">На весь экран ↗</a></div>
       <p class="small">Каждый запуск создаёт новую копию базы. Перед обновлением страницы или переходом в отдельное окно скачайте записи и свой SQL.</p>
       <iframe id="fh-frame" title="FullHeat · запросы и редактор SQL" data-src="files/{second}?v={version}" loading="lazy"></iframe></section>
-      <article class="card section" id="l4-report"><span class="number">65–90 мин · Общая проверка</span>
+      <article class="card section" id="l4-report"><span class="number">Общая проверка</span>
       <h2>Почему из отчёта исчез заказ?</h2>
       <ol><li>Соберите на одном компьютере три исправленных <code>CREATE TABLE</code>. Выполните каждую проверку. На вкладке «Итог» раскройте «Как собирается база» и проверьте авторство.</li>
       <li>Запустите отчёт. У заявки № 29 есть работа № 104, но печать ещё не начинали. Как показать заявку без попыток и попытку без акта?</li>
       <li>Поставьте отметку о приёмке втулки. Сравните число попыток, актов и принятых деталей. Скачайте общую базу и SQL.</li></ol>
       <div class="resources"><a class="btn primary" href="#lessons/4/lab-end">Собрать отчёт ↑</a>
       <a class="btn" href="#lessons/4/checklist">Что показать</a></div>
-      <h3>80–90 мин · Защита решений</h3>
-      <p>У каждой пары две минуты. Один показывает ошибочную запись и правило, которое её остановило. Второй объясняет результат SELECT. За оставшиеся четыре минуты обсудите, что принтер может сообщить сам и где нужен человек.</p>
+      <h3>Защита решений</h3>
+      <p>В каждой паре один участник показывает ошибочную запись и правило, которое её остановило. Второй объясняет результат SELECT. Обсудите, что принтер может сообщить сам и где нужен человек.</p>
       <details><summary>Как это устроено в рабочем «Мейкерспейсе»</summary>
       <p>Программа читает историю до и после запроса состояния. Если за это время началась другая печать, она оставляет связь на проверку. Внешний идентификатор включает код и время старта. Одинаковое имя файла ничего не доказывает.</p>
       <p>Результат печати, приёмку и выдачу хранят отдельно. Для выдачи проверяют готовность заказа, принятое количество и закрытие работ. Сегодняшняя SQLite моделирует только часть этих правил. Какой проверки ещё не хватает вашей схеме?</p></details>
@@ -1063,9 +1067,9 @@ def exercise(key, p, item, last):
         reminder='Оставь ссылку на свой PR и два примера проверки. На занятии 03 применим эти функции в карточке заявки.'
     steps=''.join('<li>'+e(x)+'</li>' for x in item['steps'])
     schedule=f'<article class="card"><h2>{heading}</h2><ol>{steps}</ol></article>'
-    if heat: schedule=f'<details class="card"><summary>План на 90 минут · перерыв с 40-й по 45-ю минуту</summary><ol>{steps}</ol></details>'
+    if heat: schedule=f'<details class="card"><summary>Порядок работы</summary><ol>{steps}</ol></details>'
     return f"""<div data-lesson="{n}" hidden>
-    <div class="eyebrow">Занятие {n:02} · {item['mode']} · 90 минут</div>
+    <div class="eyebrow">Занятие {n:02} · {lesson_format(item)}</div>
     <h1>{e(item['title'])}</h1><p class="lead">{e(item['goal'])}</p>{files}
     <div class="callout">{e(item['theory'])}</div>
     {schedule}
@@ -1081,7 +1085,7 @@ def exercise(key, p, item, last):
 
 def lesson_md(key, p, item):
     n=item['number']
-    lines=[f"# {p['short']} · {n:02} · {item['title']}",f"{item['mode']} · 90 минут",item['goal'],item['theory'],'## Что разобрали' if n==2 else '## Практика']
+    lines=[f"# {p['short']} · {n:02} · {item['title']}",lesson_format(item),item['goal'],item['theory'],'## Что разобрали' if n==2 else '## Практика']
     lines.extend(f'{i}. {s}' for i,s in enumerate(item['steps'],1))
     if n==1:
         num=item['team_issue']
@@ -1147,18 +1151,18 @@ def lesson_md(key, p, item):
             'Три пары работают с одним принтером. В Postman Desktop выберите Collections → 2107 · 04 · Мейкерспейс и FullHeat → Variables. В строке printer введите локальное значение адреса от руководителя с протоколом, без слеша в конце. Если видна кнопка Save, нажмите её. Оставьте base для приложения. Запросы сами заполнят lastOrder и uid. Environments здесь не требуется.',
             'Принтером управляет руководитель. В запросе 01 нажимайте Send по сигналу. Один читает, второй заполняет [наблюдения](fullheat-04.html#live). На паузе поменяйтесь. В result.status найдите print_stats.state, virtual_sdcard.progress и print_stats.filename. Процент равен progress × 100.',
             '\n'.join(['| Событие | state | progress | filename |','|---|---|---|---|']+['| '+label+' | | | |' for label in ('До запуска','После запуска','Во время печати','Пауза','Возобновление','Завершение')]),
-            'Пропущенные события пометьте «нет замера». При отсутствии подключения используйте учебные снимки. На 21-й минуте прочитайте историю дважды и сравните job_id и start_time. История заполнит uid для запроса 03. При пустом списке пропустите 03.',
+            'Пропущенные события пометьте «нет замера». При отсутствии подключения используйте учебные снимки. По сигналу руководителя скачайте наблюдения, прочитайте историю дважды и сравните job_id и start_time. История заполнит uid для запроса 03. При пустом списке пропустите 03.',
             *[f'- {name} — `{path}`' for name,path in item['printer_gets']],
             'Нет подключения? В практикуме есть ответы обоих API. Сравните коды № 28 с архивом принтера. В inbox загружайте только историю из папки 2.',
             'В архиве FullHeat от 19.11.2026 четыре задания одного файла. Сопоставьте их с тремя подтверждёнными попытками № 28. Номера заказов и акты учебные.',
             '### Проектирование БД в Mermaid',
-            '30–40 мин · [Одно задание для всех пар](fullheat-04.html#mermaid). Откройте [пять стартовых таблиц](FullHeat-04-start.mmd) в [Mermaid Live Editor](https://mermaid.live/edit) или воспользуйтесь кнопкой в практикуме.',
+            '[Одно задание для всех пар](fullheat-04.html#mermaid). Откройте [пять стартовых таблиц](FullHeat-04-start.mmd) в [Mermaid Live Editor](https://mermaid.live/edit) или воспользуйтесь кнопкой в практикуме.',
             'Один файл запускали четыре раза. Руководитель связал три запуска с работами по заявке № 28. Один запуск остался без заявки. При осмотре мастер считает, сколько деталей приняли, забраковали и не изготовили.',
-            'Каждая пара самостоятельно добавляет все три недостающие таблицы. Придумайте названия, укажите типы полей, PK, FK и связи. На 35-й минуте поменяйтесь ролями. К перерыву сохраните все восемь таблиц в файле своей пары, например `FullHeat-04-А.mmd`.',
-            '### 45–50 мин · Сравните три решения',
-            'За минуту покажите одну связь. Обсудите, как сохранить запуск без заявки, повторную печать и результат осмотра. После трёх показов руководитель покажет эталонную ER-диаграмму. Где данные повторяются? Устно объясните одно отличие вашей схемы.',
-            '### 50–65 мин · SQL по парам',
-            'Используйте имена из заготовки SQL. До 57-й минуты первый участник проверяет ограничение в CREATE TABLE, затем второй пишет SELECT. Сохраните оба файла SQL.',
+            'Каждая пара самостоятельно добавляет все три недостающие таблицы. Придумайте названия, укажите типы полей, PK, FK и связи. После первой новой таблицы поменяйтесь ролями. Сохраните все восемь таблиц в одном файле пары, например `FullHeat-04-А.mmd`. Оставьте диаграмму открытой.',
+            '### После перерыва сравните три решения',
+            'Покажите по одной связи из каждой схемы. Обсудите, как сохранить запуск без заявки, повторную печать и результат осмотра. После трёх показов руководитель покажет эталонную ER-диаграмму. Где данные повторяются? Устно объясните одно отличие вашей схемы.',
+            '### SQL по парам',
+            'Используйте имена из заготовки SQL. Первый участник проверяет ограничение в CREATE TABLE, затем напарник пишет SELECT. Сохраните оба файла SQL.',
             'Вкладка «Итог» должна показать две заявки, в том числе № 29 без запусков. Проверьте числа до и после акта. Скачайте SQL и SQLite.'])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
         lines.extend([f'### Участник {i} · {title}',desc])
@@ -1306,7 +1310,7 @@ def build(key,p,destination=None,*,preview=False):
     milestone=''.join(f'<article class="milestone"><span class="number">{e(month)}</span><div><h3>{e(title)}</h3><p>{e(desc)}</p></div></article>' for month,title,desc in p['roadmap'])
     screen=(f'<div class="camera-window">Архив · 30 кадров</div>' if key=='printwatch' else f'<strong>{e(p["screen_title"])}</strong><div class="wire">{e(p["screen_empty"])}</div>')
     overview=f'''<section class="page" id="overview" data-title="Обзор проекта"><div class="hero"><div class="hero-grid"><div><div class="eyebrow">Проектная мастерская · 7 класс</div><h1>{e(p['hero'])}</h1><p class="lead">{e(p['intro'])}</p><div class="tags"><span class="tag">{group_size}</span><span class="tag">2 × 90 минут в неделю</span><span class="tag">Декабрь — март</span></div><a class="btn primary" href="#lessons">Открыть занятие {last:02}</a></div><div><div class="mini-app"><div class="mini-top"><span>{e(p['screen_title'])}</span><span class="mono">01</span></div><div class="mini-main">{screen}<p class="mini-caption">{e(p['screen_hint'])}</p></div></div><p class="mini-caption">Учебный макет первого экрана</p></div></div></div>
-<div class="grid two section"><article class="card"><span class="eyebrow">Занятие {last:02}</span><h2>{e(current["title"])}</h2><p>{e(current['goal'])}</p><div class="tags"><span class="tag">{current["mode"]} · 90 минут</span></div><a href="#lessons">План, практика и проверка</a></article><article class="card accent"><h2>Мой прогресс</h2><p class="small">Отметьте выполненное на странице занятия.</p><progress data-progress aria-label="Личные шаги курса"></progress><p data-progress-text class="small"></p><p class="small muted">Личные отметки сохраняются в этом браузере. Статус разработки ведём в GitHub.</p><a href="#lessons/{last}/checklist">Открыть чек-лист</a></article></div>
+<div class="grid two section"><article class="card"><span class="eyebrow">Занятие {last:02}</span><h2>{e(current["title"])}</h2><p>{e(current['goal'])}</p><div class="tags"><span class="tag">{lesson_format(current)}</span></div><a href="#lessons">План, практика и проверка</a></article><article class="card accent"><h2>Мой прогресс</h2><p class="small">Отметьте выполненное на странице занятия.</p><progress data-progress aria-label="Личные шаги курса"></progress><p data-progress-text class="small"></p><p class="small muted">Личные отметки сохраняются в этом браузере. Статус разработки ведём в GitHub.</p><a href="#lessons/{last}/checklist">Открыть чек-лист</a></article></div>
 {task_cards}<div class="section-title section"><h2>Маршрут до защиты</h2><span class="small muted">Ориентир, не отчёт о готовности</span></div><div class="timeline">{milestone}</div><div class="card section"><h2>Рабочее пространство команды</h2><div class="resources" data-repo-links></div></div></section>'''
     tabs=''.join(f'<a href="#lessons/{n}" data-tab="{n}"><span>{n:02} · {t["mode"]}</span>{e(t["title"])}</a>' for n,t in enumerate(items,1))
     menu=f'<nav class="sessions no-print" aria-label="Программа встреч">{tabs}</nav>' if last>1 else ''

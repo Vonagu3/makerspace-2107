@@ -118,7 +118,7 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
 </template>
 <template id="live-view">
   <article class="workshop">
-    <div class="bar"><span class="eyebrow">10–21 мин · Три пары, один принтер</span>
+    <div class="bar"><span class="eyebrow">Три пары, один принтер</span>
       <label>Источник <select id="source"><option value="device">Принтер в кабинете</option><option value="demo">Учебные снимки</option></select></label>
     </div>
     <h2>Считается ли пауза новым запуском?</h2>
@@ -147,16 +147,16 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
       <textarea id="conclusion" rows="2" placeholder="Мы заметили… Чтобы проверить, сравним…"></textarea>
     </label>
     <div class="actions"><button id="save-live">↓ Скачать наблюдения</button><button class="primary" id="to-api">К истории и SQL →</button></div>
-    <p class="small"><b>21–25 мин.</b> Если печать продолжается, пропустите последний замер. В Postman дважды отправьте 02 «Последние четыре задания». Сверьте коды и время старта. При непустой истории откройте 03. Для работы без принтера используйте архив во вкладке «Два API».</p>
+    <p class="small">По сигналу руководителя переходите к истории. Если печать ещё идёт, отметьте «Нет замера» в последней строке. Скачайте наблюдения. В Postman дважды отправьте 02 «Последние четыре задания». Сверьте коды и время старта. При непустой истории откройте 03. Для работы без принтера используйте архив во вкладке «Два API».</p>
   </article>
 </template>
 <template id="mermaid-view">
   <article class="workshop mermaid-task">
-    <div class="eyebrow">30–40 мин · Одно задание для всех пар</div>
+    <div class="eyebrow">Одно задание для всех пар</div>
     <h2>Спроектируйте три недостающие таблицы</h2>
     <p>У каждой пары своя копия схемы из пяти таблиц. Вместе решите, какие ещё три таблицы нужны мастерской. Названия придумайте сами.</p>
     <div id="design-case" class="hint">Один файл запускали четыре раза. История принтера хранит все четыре записи. Руководитель связал три запуска с работами по заявке № 28. Один запуск остался без заявки. После осмотра мастер отмечает, сколько деталей приняли, забраковали и не изготовили.</div>
-    <p>В конце кода на вкладке <b>Code</b> добавьте все три таблицы. Укажите поля, типы, ключи <code>PK</code> и <code>FK</code> и связи. Один участник вводит код, второй проверяет схему. Через пять минут поменяйтесь.</p>
+    <p>В конце кода на вкладке <b>Code</b> добавьте все три таблицы. Укажите поля, типы, ключи <code>PK</code> и <code>FK</code> и связи. Один участник вводит код, второй проверяет схему. После первой новой таблицы поменяйтесь ролями.</p>
     <div class="actions">
       <a class="primary" id="open-mermaid" href="https://mermaid.live/edit#pako:eNq1VMtKAzEU_ZUQcFf6AV1bRXwg2oWLgRI6UQOdjGYygtSCreBGoSiCK_EXpsXHYH38ws0feTNpdaYdQRdmN-cm95x75iQd2gp9TmuUq0XB9hQLPElw-ULxlhahJGtbnnTYwgKBW0jMAEbwAokDD5SQuqn4YcwjHZGOQ-1a2WjUl-tbRPhkc_UbbtR3GiTSTMeRA7v5_tfwaE5ND1IzIPD8RZa6HRMapDsSEYr7Dd8Unp7F8lJp2bVsynBGqxa6zecPHMZMYun4a4gSN05OqtWwUyK7RjyKU77Dg50XnnDevkfzRtwjnMKb6dsNueZc_dpkyQJeYvF9RplacoK8PaR4z4C0QNOMePRXj6dHcx53Z7RPLJkjsY6ghld4RHmzXsAYEnhDxSObCIJqExii6v5MCuN_ScQP9ZJhC-U2k5L7zWJOCjeAFyyaT0neKzdc5hJeC8xNYq5MP2eFObOm_eh17vzIXMAHmjnGeA3m3b7B0hC7jsylTR_B1pgOYs1GfIyROTcXxCI93DNAOWmVwB1Wn-3_wf-UXV7LMnRRc216WHvFvZ6kFRpwFTDh01qH6n0e2BfI57ssbmvarVAW63D7WLZoTauYV2h84KNbkweqCNZ9oUM1xXj2te6etOxl634Cu4Ln-w" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
       <button id="copy-start">Скопировать стартовый код</button>
@@ -229,11 +229,11 @@ loans ||..o| returns : "возвращают"</pre>
       <li>Как отличить «ещё не проверили» от «проверили и приняли ноль»? На один запуск допускается не больше одного акта.</li>
       <li>Какие значения уже можно найти по связям и где они повторяются?</li></ul>
     </details>
-    <p><b>К 40-й минуте</b> проверьте, что в вашей схеме восемь таблиц. Скопируйте весь код в текстовый файл и сохраните его под именем своей пары, например <code>FullHeat-04-А.mmd</code>.</p>
-    <h3>45–50 мин · Сравните решения после перерыва</h3>
-    <p>У каждой пары минута на показ одной связи. Сначала сравните три схемы. Когда руководитель покажет эталон, устно объясните одно отличие. Названия таблиц могут различаться.</p>
+    <p>Проверьте, что в схеме восемь таблиц. Сохраните весь код в одном файле пары, например <code>FullHeat-04-А.mmd</code>. Оставьте диаграмму открытой.</p>
+    <h3>После перерыва сравните решения</h3>
+    <p>Покажите по одной связи из каждой схемы. Когда руководитель покажет эталон, устно объясните одно отличие. Названия таблиц могут различаться.</p>
     <div class="actions" data-er-link hidden><button id="compare-er">Сверить с эталоном ↓</button></div>
-    <details id="sql-choices"><summary>50–65 мин · Выберите SQL для своей пары</summary>
+    <details id="sql-choices"><summary>Выберите SQL для своей пары</summary>
       <p>У каждой пары отдельное задание. В редакторе используйте имена из заготовки SQL.</p>
       <div class="actions">
         <button data-sql="A">А · История</button>
@@ -851,8 +851,8 @@ end:{title:'Сохраните заявку без запусков',role:'Вм�
 <div class="hint">Сохраните <code>NULL</code>, если актов нет. Ноль означает, что есть акт, по которому ничего не приняли.</div>
 <label><input id="act" type="checkbox"> Руководитель принял одну втулку по C9</label>
 <p class="small">Учебный акт добавляется отдельно от истории принтера. Разрешение на выдачу здесь не рассчитывается.</p>
-<h3>80–90 мин · Защита решений</h3>
-<p>По две минуты на пару. Первый участник показывает ошибку и ограничение, второй объясняет SELECT. Обсудите, что должен подтвердить человек. В рабочей системе приёмка и выдача записываются отдельно.</p>
+<h3>Защита решений</h3>
+<p>В каждой паре первый участник показывает ошибку и ограничение, второй объясняет SELECT. Обсудите, что должен подтвердить человек. В рабочей системе приёмка и выдача записываются отдельно.</p>
 <details><summary>Как собирается база</summary><p id="assembled"></p><p>Чтобы собрать все правки на одном компьютере, перенесите в соответствующие вкладки код трёх пар и запустите проверки каждой.</p></details>`,
 hint:'Пройдите от заявки к работе, попытке и акту. На каждом шаге <code>LEFT JOIN</code> сохраняет строки слева. <code>COUNT(*)</code> считает и строку без попытки. Попробуйте <code>COUNT(a.id)</code>.'}
 };
@@ -953,14 +953,14 @@ function signalStep(s){
 
 const apiTask=`
 <article>
-<div class="eyebrow">0–10 мин · Папка 1</div><h2>Что хранит «Мейкерспейс»?</h2>
+<div class="eyebrow">Папка 1</div><h2>Что хранит «Мейкерспейс»?</h2>
 <p>Сядьте по двое за компьютер. Откройте приложение на этом компьютере и оставьте его запущенным. Скачайте коллекцию 04 кнопкой сверху и выберите Import в Postman Desktop. В папке «Мейкерспейс» нажмите Send у каждого запроса.</p>
 <div class="path"><b>Две башенки</b><pre>GET /rest/v1/requests?id=eq.27</pre>Найдите <code>id</code>, <code>part_name</code> и <code>quantity</code>.</div>
 <div class="path"><b>Запуски для заказа 27</b><pre>GET /rest/v1/print_attempts?request_id=eq.27</pre>Сопоставьте <code>request_id</code> каждой попытки с <code>id</code> заявки. Посчитайте строки.</div>
 <p>В Params обоих запросов замените <code>eq.27</code> на <code>eq.28</code>. Снова нажмите Send в каждом. Как соотносятся количество деталей и число попыток? Выпишите три кода job_id для № 28 вместе с начальными нулями.</p>
 <details><summary>Приложение не отвечает?</summary><p>Проверьте, что в приложении виден адрес HTTP. Если нужно, скопируйте его целиком в <code>base</code>, включая <code>/rest/v1</code>. Если видите только SQLite или нет приложения, используйте примеры с двумя фильтрами в этом практикуме.</p></details>
 </article><article>
-<div class="eyebrow">10–25 мин · Папка 2</div><h2>Что видит принтер?</h2>
+<div class="eyebrow">Папка 2</div><h2>Что видит принтер?</h2>
 <p>Все три пары читают данные одного принтера. Запуском, паузой и возобновлением управляет руководитель.</p>
 <details><summary>Настройка Postman · Collections → Variables</summary>${$('printer-setup').innerHTML}</details>
 <div class="path"><b>1 · Состояние сейчас</b><pre>GET /printer/objects/query?print_stats&amp;virtual_sdcard</pre>До запуска откройте журнал. По сигналу запишите состояние, долю файла и его имя. На паузе поменяйтесь ролями.</div>
@@ -1055,14 +1055,14 @@ function openStep(s){
     window.syncHeatReference();signalStep(s);return
   }
   const lesson=lessons[s],ddl=stages.includes(s);
-  $('root').innerHTML=`<div class="layout"><div>${s==='api'?apiTask:`<article><div class="eyebrow">${lesson.role}</div><h2>${lesson.title}</h2>${ddl?'<p class="small">50–57 мин · Используйте имена из эталона. Исправьте ограничение в CREATE TABLE и запустите проверку. 57–65 мин · Передайте клавиатуру напарнику для SELECT под редактором. Скачайте оба файла SQL.</p>':''}${lesson.task}<details><summary>Подсказка по SQL</summary><p>${lesson.hint}</p></details></article>
+  $('root').innerHTML=`<div class="layout"><div>${s==='api'?apiTask:`<article><div class="eyebrow">${lesson.role}</div><h2>${lesson.title}</h2>${ddl?'<p class="small">Используйте имена из эталона. Исправьте ограничение в CREATE TABLE и запустите проверку. Затем передайте клавиатуру напарнику. Его задание на SELECT находится под редактором. Скачайте оба файла SQL.</p>':''}${lesson.task}<details><summary>Подсказка по SQL</summary><p>${lesson.hint}</p></details></article>
   <section><div class="eyebrow">Учебная модель · архив 19.11.2026</div><h3>Как связаны таблицы</h3>
   <p>Одна заявка → её версия → работы по этой версии.</p><p>Принтер → период истории → задания.</p>
   <p>Одна работа и одно задание → одна подтверждённая попытка → максимум один акт проверки.</p>
   <div class="actions"><button type="button" id="see-er" data-er-link hidden>Сверить с эталоном ↓</button><button type="button" id="review">К заданию Mermaid</button></div>
   <details><summary>Показать SQL остальных таблиц</summary><pre id="schema"></pre></details></section>`}</div>
   <div>${s==='api'?apiData:''}<article><div class="bar"><span class="eyebrow">SQLite · ${ddl?'Измените схему':'Напишите запрос'}</span><button id="undo">Вернуть заготовку</button></div>
-  ${s==='api'?`<h2>Сколько запусков с каждым исходом?</h2><p>25–30 мин · В <code>inbox</code> попадает только история принтера. Сравните результат с архивом и найдите в нём три кода № 28. Пары А, Б и В работают с одним и тем же архивом. В ней одна строка на задание. Измените запрос, чтобы получить два столбца — статус и число записей с ним.</p>
+  ${s==='api'?`<h2>Сколько запусков с каждым исходом?</h2><p>В таблице <code>inbox</code> хранится история принтера. Каждая строка соответствует одному заданию. Все пары работают с одним архивом. Найдите в нём три кода заявки № 28. Измените запрос, чтобы получить два столбца — статус и число записей с ним.</p>
   <details><summary>Подсказка по SQL</summary><p>Выберите <code>status, COUNT(*)</code>. Замените сортировку на группировку <code>GROUP BY status</code>.</p></details>`:''}
   <textarea aria-label="Редактор SQL" id="sql" rows="${Math.max(4,code[s].split('\n').length)}" spellcheck="false" autocapitalize="off"></textarea>
   <div class="actions"><button id="run" class="primary">Выполнить SQL</button><button id="save">↓ Мой SQL</button>${s==='end'?'<button id="db">↓ База SQLite</button>':''}</div>
@@ -1075,7 +1075,7 @@ function openStep(s){
   <textarea id="extra" aria-label="Запрос напарника" rows="5" spellcheck="false"></textarea>
   <div class="actions"><button id="extraRun" class="primary">Проверить запрос</button><button id="extraSave">↓ Запрос напарника</button></div>
   <div id="extraResult" aria-live="polite"></div><details><summary>Подсказка к запросу</summary><p id="extraHint"></p></details></details></section>`:''}
-  <section><div class="bar"><b>${s==='api'?'30–40 мин · Каждая пара проектирует все три таблицы в Mermaid.':s==='end'?'Покажите отчёт до и после акта.':'Объясните правило второй паре.'}</b>${s==='end'?'':'<button id="next"></button>'}</div></section>
+  <section><div class="bar"><b>${s==='api'?'Каждая пара проектирует все три таблицы в Mermaid.':s==='end'?'Покажите отчёт до и после акта.':'Объясните правило второй паре.'}</b>${s==='end'?'':'<button id="next"></button>'}</div></section>
   </div></div>`;
   if(s==='api')setupApi();
   else {
