@@ -8,8 +8,8 @@
   const er=document.getElementById('l4-er');
   const display = () => {
     if(location.hash==='#lessons/4/er'){
-      er.open=true;
-      er.scrollIntoView();
+      if(er.hidden)document.getElementById('l4-model').scrollIntoView();
+      else{er.open=true;er.scrollIntoView()}
       return;
     }
     if(location.hash==='#lessons/4/lab-draft')history.replaceState(null,'','#lessons/4/lab-mermaid');

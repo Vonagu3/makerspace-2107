@@ -79,6 +79,7 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
 }
 @media print{.journal input{border:0}.workshop .actions,nav,#collection{display:none}.journal tr{break-inside:avoid}}
 #lab-er{margin-top:16px;min-width:0}
+#lab-er[hidden],[data-er-link][hidden]{display:none!important}
 #lab-er[open]>summary{margin-bottom:16px}
 @media(max-width:500px){#lab-er{padding:10px}}
 </style>
@@ -230,10 +231,10 @@ loans ||..o| returns : "возвращают"</pre>
     </details>
     <p><b>К 40-й минуте</b> проверьте, что в вашей схеме восемь таблиц. Скопируйте весь код в текстовый файл и сохраните его под именем своей пары, например <code>FullHeat-04-А.mmd</code>.</p>
     <h3>45–50 мин · Сравните решения после перерыва</h3>
-    <p>У каждой пары минута на показ одной связи. Сначала сравните три схемы. Затем откройте эталон и устно объясните одно отличие. Названия таблиц могут различаться.</p>
-    <div class="actions"><button id="compare-er">Сверить с эталоном ↓</button></div>
+    <p>У каждой пары минута на показ одной связи. Сначала сравните три схемы. Когда руководитель покажет эталон, устно объясните одно отличие. Названия таблиц могут различаться.</p>
+    <div class="actions" data-er-link hidden><button id="compare-er">Сверить с эталоном ↓</button></div>
     <details id="sql-choices"><summary>50–65 мин · Выберите SQL для своей пары</summary>
-      <p>У каждой пары отдельное задание. В редакторе используйте имена из эталона.</p>
+      <p>У каждой пары отдельное задание. В редакторе используйте имена из заготовки SQL.</p>
       <div class="actions">
         <button data-sql="A">А · История</button>
         <button data-sql="B">Б · Привязка</button>
@@ -246,7 +247,7 @@ loans ||..o| returns : "возвращают"</pre>
 <div id="root"></div>
 <details id="lab-er" class="card" hidden>
   <summary>После сравнения решений · эталонная ER-диаграмма восьми таблиц</summary>
-  <fullheat-erd></fullheat-erd>
+  <div data-er-slot></div>
 </details>
 </main>
 <script id="fullheat-er">
@@ -536,6 +537,68 @@ loans ||..o| returns : "возвращают"</pre>
     }
   }
   customElements.define('fullheat-erd',FullHeatER)
+})();
+</script>
+<script id="fullheat-access">
+;(()=>{
+  // Странице и встроенному практикуму достаточно одного запроса на двоих.
+  const lesson=document.getElementById('l4-er'), block=lesson||document.getElementById('lab-er');
+  if(!block)return;
+  const slot=block.querySelector('[data-er-slot]');
+  let enabled=false;
+  function apply(){
+    const visible=enabled && (lesson || !document.querySelector('[data-step="api"][aria-pressed=true],[data-step="live"][aria-pressed=true]'));
+    block.hidden=!visible;
+    for(const node of document.querySelectorAll('[data-er-link]'))node.hidden=!visible;
+    if(!visible){block.open=false;slot.replaceChildren();return}
+    if(!slot.firstElementChild)slot.append(document.createElement('fullheat-erd'));
+  }
+  window.syncHeatReference=apply;
+  function received(value){
+    const changed=enabled!==value;
+    enabled=value;apply();
+    if(changed && !block.hidden && location.hash===(lesson?'#lessons/4/er':'#er')){
+      block.open=true;block.scrollIntoView({block:'start'})
+    }
+  }
+  if(!lesson && window.parent!==window){
+    try{
+      if(window.frameElement?.id==='fh-frame' && window.parent.watchHeatReference){
+        const off=window.parent.watchHeatReference(received);
+        window.addEventListener('unload',off,{once:true});
+        return
+      }
+    }catch{} // У файлов на диске нет общего источника.
+  }
+  const listeners=new Set([received]);
+  if(lesson)window.watchHeatReference=fn=>{
+    listeners.add(fn);fn(enabled);return ()=>listeners.delete(fn)
+  };
+  function update(value){if(value!==enabled)for(const fn of listeners)fn(value)}
+  const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04.json';
+  let request=null;
+  const active=()=>!document.hidden && navigator.onLine!==false && !block.parentElement.closest('[hidden]');
+  async function refresh(){
+    if(!active()){
+      if(!navigator.onLine||block.parentElement.closest('[hidden]')){request?.abort();update(false)}
+      return
+    }
+    if(request)return;
+    const controller=request=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),4500);
+    try{
+      const res=await fetch(url+'?v='+Math.floor(Date.now()/5000),{
+        signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'
+      });
+      const state=res.ok?await res.json():null;
+      update(!controller.signal.aborted && state?.visible===true)
+    }catch{update(false)}
+    finally{clearTimeout(timeout);request=null}
+  }
+  for(const name of ['online','offline','pageshow','hashchange'])window.addEventListener(name,refresh);
+  document.addEventListener('visibilitychange',refresh);
+  setInterval(refresh,5000);
+  refresh();
 })();
 </script>
 <footer>Локальная SQLite · Данные и правки остаются на этой вкладке до перезагрузки. Перед закрытием скачайте наблюдения и SQL. Схему Mermaid сохраните из редактора отдельно.
@@ -984,18 +1047,17 @@ function invalidate(){
 }
 function openStep(s){
   stop();active=s;tabs();
-  $('lab-er').hidden=s==='api'||s==='live';
   $('lab-er').open=false;
   if(s==='live'||s==='mermaid'){
     if(s==='live')showLive();else showMermaid();
-    signalStep(s);return
+    window.syncHeatReference();signalStep(s);return
   }
   const lesson=lessons[s],ddl=stages.includes(s);
   $('root').innerHTML=`<div class="layout"><div>${s==='api'?apiTask:`<article><div class="eyebrow">${lesson.role}</div><h2>${lesson.title}</h2>${ddl?'<p class="small">50–57 мин · Используйте имена из эталона. Исправьте ограничение в CREATE TABLE и запустите проверку. 57–65 мин · Передайте клавиатуру напарнику для SELECT под редактором. Скачайте оба файла SQL.</p>':''}${lesson.task}<details><summary>Подсказка по SQL</summary><p>${lesson.hint}</p></details></article>
   <section><div class="eyebrow">Учебная модель · архив 19.11.2026</div><h3>Как связаны таблицы</h3>
   <p>Одна заявка → её версия → работы по этой версии.</p><p>Принтер → период истории → задания.</p>
   <p>Одна работа и одно задание → одна подтверждённая попытка → максимум один акт проверки.</p>
-  <div class="actions"><button type="button" id="see-er">Сверить с эталоном ↓</button><button type="button" id="review">К заданию Mermaid</button></div>
+  <div class="actions"><button type="button" id="see-er" data-er-link hidden>Сверить с эталоном ↓</button><button type="button" id="review">К заданию Mermaid</button></div>
   <details><summary>Показать SQL остальных таблиц</summary><pre id="schema"></pre></details></section>`}</div>
   <div>${s==='api'?apiData:''}<article><div class="bar"><span class="eyebrow">SQLite · ${ddl?'Измените схему':'Напишите запрос'}</span><button id="undo">Вернуть заготовку</button></div>
   ${s==='api'?`<h2>Сколько запусков с каждым исходом?</h2><p>25–30 мин · В <code>inbox</code> попадает только история принтера. Сравните результат с архивом и найдите в нём три кода № 28. Пары А, Б и В работают с одним и тем же архивом. В ней одна строка на задание. Измените запрос, чтобы получить два столбца — статус и число записей с ним.</p>
@@ -1042,7 +1104,7 @@ function openStep(s){
   $('undo').onclick=()=>{if(code[s]!==first[s]&&!confirm('Заменить ваш SQL исходной заготовкой?'))return;code[s]=first[s];$('sql').value=code[s];invalidate()};
   $('run').onclick=()=>run();
   $('save').onclick=()=>save('2107-'+s+'.sql',s==='end'?schema()+'\n'+(act?data.act+'\n':'')+code.end:code[s]);
-  run();signalStep(s)
+  window.syncHeatReference();run();signalStep(s)
 }
 const embedded=window.parent!==window;
 if(embedded){
@@ -1054,6 +1116,7 @@ if(embedded){
   });
 }
 function showER(){
+  if($('lab-er').hidden)return;
   $('lab-er').open=true;$('lab-er').scrollIntoView({block:'start'})
 }
 const start=location.hash==='#draft'?'mermaid':location.hash.slice(1);

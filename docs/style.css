@@ -324,3 +324,5 @@ h2.section{margin-bottom:16px}
 #l4-model .resources{margin:12px 0}
 #l4-er{scroll-margin:20px}
 @media(max-width:520px){#l4-er>div{padding:0 9px 12px}#l4-er>summary{padding:13px 10px}}
+
+#l4-er[hidden]{display:none!important}

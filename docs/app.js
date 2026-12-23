@@ -735,8 +735,8 @@
   const er=document.getElementById('l4-er');
   const display = () => {
     if(location.hash==='#lessons/4/er'){
-      er.open=true;
-      er.scrollIntoView();
+      if(er.hidden)document.getElementById('l4-model').scrollIntoView();
+      else{er.open=true;er.scrollIntoView()}
       return;
     }
     if(location.hash==='#lessons/4/lab-draft')history.replaceState(null,'','#lessons/4/lab-mermaid');
@@ -1061,4 +1061,65 @@
     }
   }
   customElements.define('fullheat-erd',FullHeatER)
+})();
+
+;(()=>{
+  // Странице и встроенному практикуму достаточно одного запроса на двоих.
+  const lesson=document.getElementById('l4-er'), block=lesson||document.getElementById('lab-er');
+  if(!block)return;
+  const slot=block.querySelector('[data-er-slot]');
+  let enabled=false;
+  function apply(){
+    const visible=enabled && (lesson || !document.querySelector('[data-step="api"][aria-pressed=true],[data-step="live"][aria-pressed=true]'));
+    block.hidden=!visible;
+    for(const node of document.querySelectorAll('[data-er-link]'))node.hidden=!visible;
+    if(!visible){block.open=false;slot.replaceChildren();return}
+    if(!slot.firstElementChild)slot.append(document.createElement('fullheat-erd'));
+  }
+  window.syncHeatReference=apply;
+  function received(value){
+    const changed=enabled!==value;
+    enabled=value;apply();
+    if(changed && !block.hidden && location.hash===(lesson?'#lessons/4/er':'#er')){
+      block.open=true;block.scrollIntoView({block:'start'})
+    }
+  }
+  if(!lesson && window.parent!==window){
+    try{
+      if(window.frameElement?.id==='fh-frame' && window.parent.watchHeatReference){
+        const off=window.parent.watchHeatReference(received);
+        window.addEventListener('unload',off,{once:true});
+        return
+      }
+    }catch{} // У файлов на диске нет общего источника.
+  }
+  const listeners=new Set([received]);
+  if(lesson)window.watchHeatReference=fn=>{
+    listeners.add(fn);fn(enabled);return ()=>listeners.delete(fn)
+  };
+  function update(value){if(value!==enabled)for(const fn of listeners)fn(value)}
+  const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04.json';
+  let request=null;
+  const active=()=>!document.hidden && navigator.onLine!==false && !block.parentElement.closest('[hidden]');
+  async function refresh(){
+    if(!active()){
+      if(!navigator.onLine||block.parentElement.closest('[hidden]')){request?.abort();update(false)}
+      return
+    }
+    if(request)return;
+    const controller=request=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),4500);
+    try{
+      const res=await fetch(url+'?v='+Math.floor(Date.now()/5000),{
+        signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'
+      });
+      const state=res.ok?await res.json():null;
+      update(!controller.signal.aborted && state?.visible===true)
+    }catch{update(false)}
+    finally{clearTimeout(timeout);request=null}
+  }
+  for(const name of ['online','offline','pageshow','hashchange'])window.addEventListener(name,refresh);
+  document.addEventListener('visibilitychange',refresh);
+  setInterval(refresh,5000);
+  refresh();
 })();
