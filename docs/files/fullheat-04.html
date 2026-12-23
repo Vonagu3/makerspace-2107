@@ -158,7 +158,7 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
     <div id="design-case" class="hint">Один файл запускали четыре раза. История принтера хранит все четыре записи. Руководитель связал три запуска с работами по заявке № 28. Один запуск остался без заявки. После осмотра мастер отмечает, сколько деталей приняли, забраковали и не изготовили.</div>
     <p>В конце кода на вкладке <b>Code</b> добавьте все три таблицы. Укажите поля, типы, ключи <code>PK</code> и <code>FK</code> и связи. Один участник вводит код, второй проверяет схему. После первой новой таблицы поменяйтесь ролями.</p>
     <div class="actions">
-      <a class="primary" id="open-mermaid" href="https://mermaid.live/edit#pako:eNq1VMtKAzEU_ZUQcFf6AV1bRXwg2oWLgRI6UQOdjGYygtSCreBGoSiCK_EXpsXHYH38ws0feTNpdaYdQRdmN-cm95x75iQd2gp9TmuUq0XB9hQLPElw-ULxlhahJGtbnnTYwgKBW0jMAEbwAokDD5SQuqn4YcwjHZGOQ-1a2WjUl-tbRPhkc_UbbtR3GiTSTMeRA7v5_tfwaE5ND1IzIPD8RZa6HRMapDsSEYr7Dd8Unp7F8lJp2bVsynBGqxa6zecPHMZMYun4a4gSN05OqtWwUyK7RjyKU77Dg50XnnDevkfzRtwjnMKb6dsNueZc_dpkyQJeYvF9RplacoK8PaR4z4C0QNOMePRXj6dHcx53Z7RPLJkjsY6ghld4RHmzXsAYEnhDxSObCIJqExii6v5MCuN_ScQP9ZJhC-U2k5L7zWJOCjeAFyyaT0neKzdc5hJeC8xNYq5MP2eFObOm_eh17vzIXMAHmjnGeA3m3b7B0hC7jsylTR_B1pgOYs1GfIyROTcXxCI93DNAOWmVwB1Wn-3_wf-UXV7LMnRRc216WHvFvZ6kFRpwFTDh01qH6n0e2BfI57ssbmvarVAW63D7WLZoTauYV2h84KNbkweqCNZ9oUM1xXj2te6etOxl634Cu4Ln-w" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
+      <a class="primary" id="open-mermaid" href="https://mermaid.live/edit#pako:eNqVVMtKAzEU_ZUQcFf6AV1bRXwg2oWLgRI6UQOdjGYygtSCreBGoSiCK_EXpsXqYH38ws0feTNpdaYdQbObc5N7zj05kw5thT6nNcrVsmAHigWeJLh8oXhLi1CSjR1POmxpicA9JGYAI3iFxIFHSkjdVPw45pGOSMehdq1tNeqr9R0ifLK9_gM36nsNEmmm48iB3Xz_Wxibc9OD1AwIvHyTpW7HlAbpTkSE4v7CN4NnZ7G8Ulp2LZsynNOqhW7zxQPHMZNYOv0eosSNs7NqNeyUyK4Rj-KUH_Bk54VnnLfv0bwRjwin8G76dkOuOVd_NlmygJdY_JhRppacIG8PKT4yIC3QNCMe_dfj2dGcx9057VNLFkisI6jhDcYob94LmEAC76h4ZBNBUG0CQ1Tdn0th_M9ETK_8l0iUTFMot5mU3G8Wg1CIOC94sBiDvBlOfWYD5h6DkZgb08_Nai6sK7-amTs_MlfwiW5NMD-DRTvvsDTEriNzbeNFsDVeP7FuIj7BTFyaK2KRHu4ZoJy0SuABqy_2AvAisr_TsgxdllybHtbecK8naYUGXAVM-LTWofqQB_aJ8fk-i9uadiuUxTrcPZUtWtMq5hUaH_no1vQFKoJ1X-hQzTCefW26Nyt7urpfdG3fHQ" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
       <button id="copy-start">Скопировать стартовый код</button>
       <button id="save-start">↓ Скачать .mmd</button>
     </div>
@@ -200,7 +200,6 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
     %% Плановая работа
     print_runs {
         INTEGER id PK
-        INTEGER request_id FK
         INTEGER revision_id FK
         INTEGER printer_id FK
         INTEGER planned_quantity
@@ -527,7 +526,7 @@ window.installHeatDiagram=model=>{
     }catch{} // У файлов на диске нет общего источника.
   }
   const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04/';
-  const digest='c12f9961d5013e9e8d41352cdc3bab0d37b16d513a3213cd813b15d93e98c0c2';
+  const digest='ce0cee20c464249107ef15e46bbe407696f1c8fa3e0c3043958238907c0404b5';
   const get=async(name,signal)=>{
     const res=await fetch(url+name+'.json',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok)throw Error('Недоступны материалы');

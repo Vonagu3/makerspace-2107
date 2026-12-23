@@ -999,7 +999,7 @@ window.installHeatDiagram=model=>{
     }catch{} // У файлов на диске нет общего источника.
   }
   const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04/';
-  const digest='c12f9961d5013e9e8d41352cdc3bab0d37b16d513a3213cd813b15d93e98c0c2';
+  const digest='ce0cee20c464249107ef15e46bbe407696f1c8fa3e0c3043958238907c0404b5';
   const get=async(name,signal)=>{
     const res=await fetch(url+name+'.json',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok)throw Error('Недоступны материалы');
