@@ -48,6 +48,8 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
 .mermaid-task .actions>*{max-width:100%;overflow-wrap:anywhere}
 .mermaid-task details{border-top:1px solid #d5dfe6;padding-top:12px}
 .mermaid-task h3{margin-top:22px}
+#design-case h3{margin:0 0 8px}
+#design-case p:last-child{margin-bottom:0}
 #mmd-start{white-space:pre;overflow:auto;tab-size:4;user-select:all}
 #copy-status:not(:empty){margin-top:8px;color:#08665f}
 .journal{table-layout:fixed;margin:6px 0 12px}
@@ -154,9 +156,17 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
   <article class="workshop mermaid-task">
     <div class="eyebrow">Одно задание для всех пар</div>
     <h2>Спроектируйте три недостающие таблицы</h2>
-    <p>У каждой пары своя копия схемы из пяти таблиц. Вместе решите, какие ещё три таблицы нужны мастерской. Названия придумайте сами.</p>
-    <div id="design-case" class="hint">Один файл запускали четыре раза. История принтера хранит все четыре записи. Руководитель связал три запуска с работами по заявке № 28. Один запуск остался без заявки. После осмотра мастер отмечает, сколько деталей приняли, забраковали и не изготовили.</div>
-    <p>В конце кода на вкладке <b>Code</b> добавьте все три таблицы. Укажите поля, типы, ключи <code>PK</code> и <code>FK</code> и связи. Один участник вводит код, второй проверяет схему. После первой новой таблицы поменяйтесь ролями.</p>
+    <p>Откройте свою копию схемы из пяти таблиц. Прочитайте историю и решите, какие данные ещё нужно хранить.</p>
+    <div id="design-case" class="hint">
+      <h3>Как мастерская учитывает печать деталей?</h3>
+      <p>По заявке № 28 заказали одну втулку. Один и тот же файл запускали четыре раза.</p>
+      <p><b>1. Что записывает принтер</b><br>В истории остались все четыре запуска, включая отменённые. У каждого запуска свой код. Принтер сохраняет имя файла, время старта и результат. Номер заявки ему неизвестен.</p>
+      <p><b>2. Как мастерская учитывает попытки</b><br>Плановая работа может стоять в очереди ещё до начала печати. Руководитель подтверждает, какой запуск относится к этой работе. Тогда мастерская регистрирует попытку печати и присваивает ей собственный номер.</p>
+      <p>Один запуск можно связать только с одной работой. Для каждой повторной попытки планируют новую работу. С заявкой № 28 связали три запуска. Один запуск остался без заявки.</p>
+      <p><b>3. Что проверяет мастер</b><br>После осмотра мастер записывает в акте, сколько деталей приняли, сколько забраковали и сколько не изготовили. На каждую попытку можно оформить только один акт. Последняя печать завершилась, но мастер ещё не осмотрел втулку.</p>
+    </div>
+    <p>На вкладке <b>Code</b> добавьте все три таблицы. Придумайте названия, укажите поля и их типы, первичные ключи (<code>PK</code>) и внешние ключи (<code>FK</code>). Покажите связи и их кратность.</p>
+    <p>Один участник пишет код, второй проверяет схему. После первой новой таблицы поменяйтесь ролями.</p>
     <div class="actions">
       <a class="primary" id="open-mermaid" href="https://mermaid.live/edit#pako:eNqVVMtKAzEU_ZUQcFf6AV1bRXwg2oWLgRI6UQOdjGYygtSCreBGoSiCK_EXpsXqYH38ws0feTNpdaYdQbObc5N7zj05kw5thT6nNcrVsmAHigWeJLh8oXhLi1CSjR1POmxpicA9JGYAI3iFxIFHSkjdVPw45pGOSMehdq1tNeqr9R0ifLK9_gM36nsNEmmm48iB3Xz_Wxibc9OD1AwIvHyTpW7HlAbpTkSE4v7CN4NnZ7G8Ulp2LZsynNOqhW7zxQPHMZNYOv0eosSNs7NqNeyUyK4Rj-KUH_Bk54VnnLfv0bwRjwin8G76dkOuOVd_NlmygJdY_JhRppacIG8PKT4yIC3QNCMe_dfj2dGcx9057VNLFkisI6jhDcYob94LmEAC76h4ZBNBUG0CQ1Tdn0th_M9ETK_8l0iUTFMot5mU3G8Wg1CIOC94sBiDvBlOfWYD5h6DkZgb08_Nai6sK7-amTs_MlfwiW5NMD-DRTvvsDTEriNzbeNFsDVeP7FuIj7BTFyaK2KRHu4ZoJy0SuABqy_2AvAisr_TsgxdllybHtbecK8naYUGXAVM-LTWofqQB_aJ8fk-i9uadiuUxTrcPZUtWtMq5hUaH_no1vQFKoJ1X-hQzTCefW26Nyt7urpfdG3fHQ" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
       <button id="copy-start">Скопировать стартовый код</button>
@@ -223,14 +233,15 @@ loans ||..o| returns : "возвращают"</pre>
       <p><code>||</code> слева означает ровно одну строку. Справа <code>o{</code> означает от нуля до многих, <code>o|</code> — ноль или одну. Для каждой связи добавьте одну строку за пределами скобок.</p>
     </details>
     <details id="design-check"><summary>Как проверить свою схему</summary>
-      <ul><li>Где останется запуск без заявки? Что произойдёт при повторном чтении истории?</li>
-      <li>Можно ли связать одну заявку с несколькими запусками? А одну плановую работу с двумя запусками? В мастерской для повтора планируют новую работу.</li>
-      <li>Как отличить «ещё не проверили» от «проверили и приняли ноль»? На один запуск допускается не больше одного акта.</li>
-      <li>Какие значения уже можно найти по связям и где они повторяются?</li></ul>
+      <ul><li>Как сохранить все четыре запуска и найти только три попытки по заявке № 28?</li>
+      <li>Где будет работа, которую запланировали, но ещё не начали?</li>
+      <li>Как по номеру попытки найти и запланированную работу, и запись в истории принтера?</li>
+      <li>Чем в схеме отличаются «ещё не проверили» и «проверили и приняли ноль»? Что помешает записать два акта для одной попытки?</li>
+      <li>Какие значения можно получить по связям без повторного хранения?</li></ul>
     </details>
     <p>Проверьте, что в схеме восемь таблиц. Сохраните весь код в одном файле пары, например <code>FullHeat-04-А.mmd</code>. Оставьте диаграмму открытой.</p>
     <h3>После перерыва сравните решения</h3>
-    <p>Покажите по одной связи из каждой схемы. Руководитель откроет эталон и SQL после обсуждения. Объясните одно отличие своей схемы от эталона. Названия таблиц могут различаться.</p>
+    <p>Покажите одну связь на примере из истории. После обсуждения руководитель откроет эталон и SQL. Схемы могут различаться. Объясните, почему вы выбрали своё решение.</p>
     <div class="actions" data-er-link hidden><button id="compare-er">Сверить с эталоном ↓</button></div>
     <details id="sql-choices" data-stage-two hidden><summary>Выберите SQL для своей пары</summary>
       <p>У каждой пары отдельное задание. В редакторе используйте имена из заготовки SQL.</p>
@@ -526,7 +537,7 @@ window.installHeatDiagram=model=>{
     }catch{} // У файлов на диске нет общего источника.
   }
   const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04/';
-  const digest='ce0cee20c464249107ef15e46bbe407696f1c8fa3e0c3043958238907c0404b5';
+  const digest='c41b6c6315630f523db6d39845a2fa9044e84ccff96b9672af161ddfe7357e09';
   const get=async(name,signal)=>{
     const res=await fetch(url+name+'.json',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok)throw Error('Недоступны материалы');
