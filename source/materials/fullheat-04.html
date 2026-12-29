@@ -88,7 +88,7 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
 <header>
 <div class="top"><div class="brand"><b>2107</b> Мейкерспейс &nbsp; / &nbsp; 04</div><button id="collection">↓ Коллекция Postman для урока 04</button></div>
 <h1>Четыре запуска. Чья печать?</h1>
-<p class="intro">Наблюдайте за одной печатью. Каждая пара проектирует свою схему из восьми таблиц. Затем вместе соберите базу в SQLite. Сравните архив FullHeat с заявкой № 28. Сколько было попыток и сколько деталей приняли?</p>
+<p class="intro">Наблюдайте за одной печатью. Каждая пара проектирует свою схему из семи таблиц. Проверьте SQL в браузере и соберите общую базу в Supabase. Сравните архив FullHeat с заявкой № 28. Сколько было попыток и сколько деталей приняли?</p>
 <nav id="tabs" aria-label="Этапы"></nav>
 </header>
 <template id="printer-setup">
@@ -156,11 +156,11 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
   <article class="workshop mermaid-task">
     <div class="eyebrow">Одно задание для всех пар</div>
     <h2>Спроектируйте три недостающие таблицы</h2>
-    <p>Откройте свою копию схемы из пяти таблиц. Прочитайте историю и решите, какие данные ещё нужно хранить.</p>
+    <p>Откройте свою копию схемы из четырёх таблиц. Прочитайте историю и решите, какие данные ещё нужно хранить.</p>
     <div id="design-case" class="hint">
       <h3>Как мастерская учитывает печать деталей?</h3>
       <p>По заявке № 28 заказали одну втулку. Один и тот же файл запускали четыре раза.</p>
-      <p><b>1. Что записывает принтер</b><br>В истории остались все четыре запуска, включая отменённые. У каждого запуска свой код. Принтер сохраняет имя файла, время старта и результат. Номер заявки ему неизвестен.</p>
+      <p><b>1. Что записывает принтер</b><br>В истории остались все четыре запуска, включая отменённые. Принтер сохраняет код задания, имя файла, время старта и результат. Мастерская знает, от какого принтера пришла запись. Номер заявки ему неизвестен.</p>
       <p><b>2. Как мастерская учитывает попытки</b><br>Плановая работа может стоять в очереди ещё до начала печати. Руководитель подтверждает, какой запуск относится к этой работе. Тогда мастерская регистрирует попытку печати и присваивает ей собственный номер.</p>
       <p>Один запуск можно связать только с одной работой. Для каждой повторной попытки планируют новую работу. С заявкой № 28 связали три запуска. Один запуск остался без заявки.</p>
       <p><b>3. Что проверяет мастер</b><br>После осмотра мастер записывает в акте, сколько деталей приняли, сколько забраковали и сколько не изготовили. На каждую попытку можно оформить только один акт. Последняя печать завершилась, но мастер ещё не осмотрел втулку.</p>
@@ -168,12 +168,12 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
     <p>На вкладке <b>Code</b> добавьте все три таблицы. Придумайте названия, укажите поля и их типы, первичные ключи (<code>PK</code>) и внешние ключи (<code>FK</code>). Покажите связи и их кратность.</p>
     <p>Один участник пишет код, второй проверяет схему. После первой новой таблицы поменяйтесь ролями.</p>
     <div class="actions">
-      <a class="primary" id="open-mermaid" href="https://mermaid.live/edit#pako:eNqVVMtKAzEU_ZUQcFf6AV1bRXwg2oWLgRI6UQOdjGYygtSCreBGoSiCK_EXpsXqYH38ws0feTNpdaYdQbObc5N7zj05kw5thT6nNcrVsmAHigWeJLh8oXhLi1CSjR1POmxpicA9JGYAI3iFxIFHSkjdVPw45pGOSMehdq1tNeqr9R0ifLK9_gM36nsNEmmm48iB3Xz_Wxibc9OD1AwIvHyTpW7HlAbpTkSE4v7CN4NnZ7G8Ulp2LZsynNOqhW7zxQPHMZNYOv0eosSNs7NqNeyUyK4Rj-KUH_Bk54VnnLfv0bwRjwin8G76dkOuOVd_NlmygJdY_JhRppacIG8PKT4yIC3QNCMe_dfj2dGcx9057VNLFkisI6jhDcYob94LmEAC76h4ZBNBUG0CQ1Tdn0th_M9ETK_8l0iUTFMot5mU3G8Wg1CIOC94sBiDvBlOfWYD5h6DkZgb08_Nai6sK7-amTs_MlfwiW5NMD-DRTvvsDTEriNzbeNFsDVeP7FuIj7BTFyaK2KRHu4ZoJy0SuABqy_2AvAisr_TsgxdllybHtbecK8naYUGXAVM-LTWofqQB_aJ8fk-i9uadiuUxTrcPZUtWtMq5hUaH_no1vQFKoJ1X-hQzTCefW26Nyt7urpfdG3fHQ" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
+      <a class="primary" id="open-mermaid" href="https://mermaid.live/edit#pako:eNqVlN1KwzAUx18lBLwbe4BdO0X8QHQXXhRGWKMG1lTTVJA5cBP0YsJQBK_EV6jFueKcz3DyRp60nbZuA-1Faf_n5Hz8TpIObfkupzXK1apgR4p5jiT4uELxlha-JFt7jsy0lRUCjxCZIcTwDlEmnighdVPx05AHOiCdTLXPxk6jvl7fI8Ilu5s_cqN-0CCBZjoMMrFbjH8PI3NpepCYIYHxd7Ik88jTYLozEWBxf8k3k2dr0by20JyFbEr_V61a6DafX3AaMomm8-8mFtC4uKhW_c6CsmvEodjlJ7zafuEN--07tAjiGeUEpqZvHQrBufozZMk8vgDxM0wggikmjy1fgokieIFPTFWeafhPvjnAJYDz6pea20xK7jbLWEsbhpdQz0PNaReqt5jtLkLMkbkz_UKv5sryLmFdsn6KS8b2bW5gBFNiP8uzekCWL-gVm1s7L4LRcXjEAkV9gsO9NgNilR76DDFaUiXwlMaN01mk2z02A3S3-yHJwvTQ9oG-jqQV6nHlMeHSWofqY-7ZM-vyQxa2Ne1WKAu1v38uW7SmVcgrNDxxEVh-pMti3RXaVzONp3_b2SWQ3gXdLyH5m5I" target="_blank" rel="noopener noreferrer">Открыть в Mermaid Live Editor ↗</a>
       <button id="copy-start">Скопировать стартовый код</button>
       <button id="save-start">↓ Скачать .mmd</button>
     </div>
     <div id="copy-status" class="small" role="status"></div>
-    <details id="starter"><summary>Стартовый код · пять таблиц</summary>
+    <details id="starter"><summary>Стартовый код · четыре таблицы</summary>
       <p class="small">Если редактор открыл другой пример, замените его кодом ниже. Без сети откройте скачанный файл в текстовом редакторе и сохраните свою копию с расширением <code>.mmd</code>.</p>
       <pre id="mmd-start" tabindex="0">erDiagram
     direction LR
@@ -200,13 +200,6 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
         TEXT name
     }
 
-    %% Период истории
-    printer_sessions {
-        INTEGER id PK
-        INTEGER printer_id FK
-    }
-    printers ||..o{ printer_sessions : "имеет"
-
     %% Плановая работа
     print_runs {
         INTEGER id PK
@@ -216,7 +209,7 @@ a{color:#08665f;text-underline-offset:3px}.scroll{overflow:auto;max-height:330px
         TEXT state
     }
     request_revisions ||..o{ print_runs : "задаёт работу"
-    printers ||..o{ print_runs : "выполняет"
+    printers ||..o{ print_runs : "назначен на"
 
     %% Добавьте три таблицы и связи. Названия выберите сами.
 </pre>
@@ -234,12 +227,12 @@ loans ||..o| returns : "возвращают"</pre>
     </details>
     <details id="design-check"><summary>Как проверить свою схему</summary>
       <ul><li>Как сохранить все четыре запуска и найти только три попытки по заявке № 28?</li>
-      <li>Где будет работа, которую запланировали, но ещё не начали?</li>
+      <li>Как узнать, на каком принтере печатали? Где хранить план, пока печать не началась?</li>
       <li>Как по номеру попытки найти и запланированную работу, и запись в истории принтера?</li>
       <li>Чем в схеме отличаются «ещё не проверили» и «проверили и приняли ноль»? Что помешает записать два акта для одной попытки?</li>
       <li>Какие значения можно получить по связям без повторного хранения?</li></ul>
     </details>
-    <p>Проверьте, что в схеме восемь таблиц. Сохраните весь код в одном файле пары, например <code>FullHeat-04-А.mmd</code>. Оставьте диаграмму открытой.</p>
+    <p>Проверьте, что в схеме семь таблиц. Сохраните весь код в одном файле пары, например <code>FullHeat-04-А.mmd</code>. Оставьте диаграмму открытой.</p>
     <h3>После перерыва сравните решения</h3>
     <p>Покажите одну связь на примере из истории. После обсуждения руководитель откроет эталон и SQL. Схемы могут различаться. Объясните, почему вы выбрали своё решение.</p>
     <div class="actions" data-er-link hidden><button id="compare-er">Сверить с эталоном ↓</button></div>
@@ -256,7 +249,7 @@ loans ||..o| returns : "возвращают"</pre>
 <main>
 <div id="root"></div>
 <details id="lab-er" class="card" hidden>
-  <summary>После сравнения решений · эталонная ER-диаграмма восьми таблиц</summary>
+  <summary>После сравнения решений · эталонная ER-диаграмма семи таблиц</summary>
   <div data-er-slot></div>
 </details>
 </main>
@@ -310,6 +303,11 @@ window.installHeatDiagram=model=>{
       const dir=x0<x1?1:-1,x=x0+(dir===1?width:0),end=x1+(dir===1?0:width),y=y0+height(parent)/2;
       d=`M${x} ${y}H${end-5*dir}`;
       labels=label(x+dir*11,y-10,'1')+label(end-26*dir,y-10,howMany);
+    }else if(x1>x0){
+      // От принтера вправо, затем вниз к фактическим запускам.
+      const x=x0+width,y=y0+height(parent)/2,end=x1+width/2;
+      d=`M${x} ${y}H${end-12}Q${end} ${y} ${end} ${y+12}V${y1-5}`;
+      labels=label(x+14,y-10,'1')+label(end+27,y1-10,howMany);
     }else{
       // Обходим правый нижний угол схемы.
       const x=x0+width/2,y=y0+height(parent),end=x1+width,h=y1+height(child)/2;
@@ -322,8 +320,8 @@ window.installHeatDiagram=model=>{
   function diagram(){
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1178 714" width="1178" height="714" role="group"
       aria-label="ER-диаграмма учебной базы мастерской" font-family="Arial, sans-serif" fill="#17344a">
-      <title>Мейкерспейс · Восемь таблиц учебной базы</title>
-      <desc>Заявка и версия ведут к плановой работе. Принтер связан с работой и периодами истории. Работа и задание встречаются в попытке. После осмотра появляется акт.</desc>
+      <title>Мейкерспейс · Семь таблиц учебной базы</title>
+      <desc>Заявка и версия ведут к плановой работе. Принтер связан с плановыми работами и фактическими запусками. Работа и задание встречаются в попытке. После осмотра появляется акт.</desc>
       <style>
        .mono{font-family:Menlo,Consolas,monospace}
        .entity[role=button]{cursor:pointer}
@@ -409,7 +407,7 @@ window.installHeatDiagram=model=>{
           <button type="button" class="jump">К описанию полей ↓</button>
         </div>
         <div class="paper" tabindex="0" role="region" aria-label="Схема с прокруткой">${diagram()}</div>
-        <p class="sub">Нажмите на таблицу или выберите её ниже. Каждая пара проектировала все три новые таблицы. Метки «SQL» показывают, какую из них пара доработает в SQLite.</p>
+        <p class="sub">Нажмите на таблицу или выберите её ниже. Каждая пара проектировала все три новые таблицы. Метки «SQL» показывают, какую из них доработает пара.</p>
         <div class="pick" tabindex="-1">
           <div class="bar"><span class="title">Поля и связи</span>
             <label>Таблица <select>${keys.map(t=>`<option value="${t}">${entities[t].title} · ${t}</option>`).join('')}</select></label>
@@ -417,7 +415,7 @@ window.installHeatDiagram=model=>{
           <div class="info" aria-live="polite"></div>
           <button type="button" class="back">↑ Вернуться к диаграмме</button>
         </div>
-        <p class="sub">Это учебная база SQLite. Пример показывает заявку № 28 после добавления акта. Для проверки правил в SQL используйте <code>UNIQUE</code> для уникальности и <code>CHECK</code> для проверки условия.</p>
+        <p class="sub">Схема одинакова для PostgreSQL и SQLite. Пример показывает заявку № 28 после добавления акта. Для проверки правил в SQL используйте <code>UNIQUE</code> для уникальности и <code>CHECK</code> для проверки условия.</p>
       </div>`;
       const paper=$('.paper'),pick=$('.pick'),choice=$('select'),info=$('.info');
       const jumpTo=target=>{target.focus({preventScroll:true});target.scrollIntoView({block:'start'})};
@@ -537,7 +535,7 @@ window.installHeatDiagram=model=>{
     }catch{} // У файлов на диске нет общего источника.
   }
   const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04/';
-  const digest='c41b6c6315630f523db6d39845a2fa9044e84ccff96b9672af161ddfe7357e09';
+  const digest='e2e13f33ee1204d7c15acb633f85942e0f944319fbe5ffcb0acf216e6fb217c0';
   const get=async(name,signal)=>{
     const res=await fetch(url+name+'.json',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok)throw Error('Недоступны материалы');
@@ -572,7 +570,7 @@ window.installHeatDiagram=model=>{
   refresh();
 })();
 </script>
-<footer>Локальная SQLite · Данные и правки остаются на этой вкладке до перезагрузки. Перед закрытием скачайте наблюдения и SQL. Схему Mermaid сохраните из редактора отдельно.
+<footer>В браузере работает SQLite. На вкладке «Итог» можно скопировать SQL для Supabase. Перед закрытием скачайте наблюдения и SQL. Схему Mermaid сохраните из редактора отдельно.
 <details><summary>Источники и лицензия</summary>
 <p>Архив FullHeat за 19.11.2026. У имён файлов убран путь. Сохранены выбранные поля четырёх записей и отдельный снимок состояния. Учебные заказы, связи и акты проверки придуманы для занятия. Принцип связи взят из «Мейкерспейса», ADR-021 и миграции 202611250004.</p>
 <a target="_blank" rel="noopener" href="https://moonraker.readthedocs.io/en/latest/external_api/history/">История Moonraker</a> ·
@@ -703,7 +701,7 @@ function switchStage(value){
     }
     first.A=reference.A.replace(/^  UNIQUE \(.*\),$/m,'  -- Добавьте здесь ограничение и запятую');
     first.B=reference.B.replaceAll('NOT NULL UNIQUE,','NOT NULL,');
-    first.C=reference.C.replace('NOT NULL UNIQUE,','NOT NULL,').replace(/ CHECK \(\w+ >= 0\)/g,'');
+    first.C=portableDDL(reference.C).replace('NOT NULL UNIQUE,','NOT NULL,').replace(/ CHECK \(\w+ >= 0\)/g,'');
     first.end=value.link.replaceAll('LEFT JOIN','JOIN').replace('COUNT(a.id)','COUNT(*)');
     for(const k of [...stages,'end'])code[k]??=first[k];
   }else{
@@ -737,8 +735,65 @@ function tabs(){
 function schema(){
   if(!stage||!gated(active))return '';
   let result=stage.schema;
-  for(const k of stages)if(active===k||(active==='end'&&done[k]))result=result.replace(reference[k],()=>code[k]);
+  for(const k of stages)if(active===k||(active==='end'&&done[k]))result=result.replace(reference[k],()=>{
+    const sql=code[k];
+    return k==='C'?portableDDL(sql).replace(/\)\s*;\s*$/,') STRICT;'):sql
+  });
   return result
+}
+function portableDDL(text){
+  return text.replace(/\)\s+STRICT\s*;\s*$/i,');')
+}
+function pgSetup(){
+  let sql=stage.postgres.setup;
+  for(const k of stages){
+    if(done[k])sql=sql.replace(portableDDL(reference[k]),()=>portableDDL(code[k]).trim())
+  }
+  return sql
+}
+function pgSelect(sql){return stage.postgres.path+'\n'+sql.trim()+'\n'}
+function pgPanel(){
+  return `<section id="pg-lab" class="workshop"><div class="eyebrow">Supabase · PostgreSQL</div>
+    <h3>Семь таблиц для заявок № 28 и 29</h3>
+    <p>Откройте <b>SQL Editor</b> учебного проекта. Выполните создание базы один раз на проект. Если схема <code>fullheat_lab</code> уже есть, переходите к запросу.</p>
+    <div class="actions">
+      <select id="lab-pg-kind" aria-label="Что перенести в Supabase">
+        <option value="setup">Создать и заполнить базу</option>
+        <option value="query">Мой отчёт</option>
+        <option value="act">Добавить акт № 3</option>
+      </select>
+      <button id="lab-pg-copy" class="primary">Скопировать SQL</button>
+      <button id="lab-pg-save">↓ SQL для Supabase</button>
+    </div>
+    <p id="lab-pg-tip" class="small" role="status"></p>
+    <details><summary>Посмотреть код перед запуском</summary><pre id="lab-pg-code" tabindex="0"></pre></details>
+    <p class="small">Проверки в браузере работают в SQLite. В Supabase выполните свой отчёт, добавьте акт один раз и повторите отчёт. Галочка приёмки меняет только пример в браузере.</p>
+  </section>`
+}
+function pgRefresh(){
+  const kind=$('lab-pg-kind').value;
+  $('lab-pg-code').textContent=kind==='setup'?pgSetup():pgSelect(kind==='act'?stage.act:code.end);
+  $('lab-pg-tip').textContent={
+    setup:'В базу войдут проверенные таблицы пар. Для остальных возьмём встроенные варианты. Пока в базе два акта.',
+    query:'Скопируйте запрос вместе с первой строкой SET. Сравните результат с таблицей в браузере.',
+    act:'Выполните один раз после первого отчёта. Затем повторите отчёт и сравните число попыток и актов.'
+  }[kind]
+}
+function setupPgLab(){
+  $('lab-pg-kind').onchange=pgRefresh;
+  $('lab-pg-copy').onclick=async()=>{
+    const field=$('lab-pg-code'),status=$('lab-pg-tip');
+    try{await navigator.clipboard.writeText(field.textContent);status.textContent='SQL скопирован. Вставьте код в SQL Editor.'}
+    catch{
+      field.parentElement.open=true;field.focus();window.getSelection().selectAllChildren(field);
+      status.textContent='Нажмите Ctrl+C или ⌘C, чтобы скопировать выделенный SQL.'
+    }
+  };
+  $('lab-pg-save').onclick=()=>{
+    const kind=$('lab-pg-kind').value;
+    save('FullHeat-04-lab-'+(kind==='setup'?'supabase':kind)+'.sql',$('lab-pg-code').textContent)
+  };
+  pgRefresh()
 }
 function stop(){if(currentWorker) currentWorker.terminate();clearTimeout(timer);currentWorker=null}
 function run(download=false){
@@ -980,20 +1035,21 @@ function openStep(s){
   <section><div class="eyebrow">Учебная модель · архив 19.11.2026</div><h3>Как связаны таблицы</h3>
   ${stage.relations}
   <div class="actions"><button type="button" id="see-er" data-er-link hidden>Сверить с эталоном ↓</button><button type="button" id="review">К заданию Mermaid</button></div>
-  <details><summary>Показать SQL остальных таблиц</summary><pre id="schema"></pre></details></section>`}</div>
+  <details><summary>Показать остальные таблицы SQLite</summary><pre id="schema"></pre></details></section>`}</div>
   <div>${s==='api'?apiData:''}<article><div class="bar"><span class="eyebrow">SQLite · ${ddl?'Измените схему':'Напишите запрос'}</span><button id="undo">Вернуть заготовку</button></div>
   ${s==='api'?`<h2>Сколько запусков с каждым исходом?</h2><p>В таблице <code>inbox</code> хранится история принтера. Каждая строка соответствует одному заданию. Все пары работают с одним архивом. Найдите в нём три кода заявки № 28. Измените запрос, чтобы получить два столбца — статус и число записей с ним.</p>
   <details><summary>Подсказка по SQL</summary><p>Выберите <code>status, COUNT(*)</code>. Замените сортировку на группировку <code>GROUP BY status</code>.</p></details>`:''}
   <textarea aria-label="Редактор SQL" id="sql" rows="${Math.max(4,code[s].split('\n').length)}" spellcheck="false" autocapitalize="off"></textarea>
-  <div class="actions"><button id="run" class="primary">Выполнить SQL</button><button id="save">↓ Мой SQL</button>${s==='end'?'<button id="db">↓ База SQLite</button>':''}</div>
+  <div class="actions"><button id="run" class="primary">Выполнить SQL</button><button id="save">↓ ${s==='end'?'Мой отчёт · PostgreSQL':ddl?'Моя таблица для сборки':'Мой SQL'}</button>${s==='end'?'<button id="db">↓ База SQLite</button><button id="sqlite-save">↓ SQL для SQLite</button>':''}</div>
   <div id="result" class="status" aria-live="polite"></div>
   ${ddl?'<details><summary>Запрос для просмотра результата</summary><pre id="select"></pre></details>':''}
   <p class="small">Каждый запуск создаёт новую копию базы. Ctrl или ⌘ + Enter выполняет код. ${ddl?'Проверки пробуют вставить строки и сразу откатывают изменения.':'Выводится до 100 строк.'}</p>
   </article>
+  ${s==='end'?pgPanel():''}
   ${ddl?`<section><div class="eyebrow">Смените того, кто пишет код</div>
   <details id="extraBox"><summary>${extraTasks[s][0]}</summary><p>${extraTasks[s][1]}</p>
   <textarea id="extra" aria-label="Запрос напарника" rows="5" spellcheck="false"></textarea>
-  <div class="actions"><button id="extraRun" class="primary">Проверить запрос</button><button id="extraSave">↓ Запрос напарника</button></div>
+  <div class="actions"><button id="extraRun" class="primary">Проверить запрос</button><button id="extraSave">↓ Запрос напарника · PostgreSQL</button></div>
   <div id="extraResult" aria-live="polite"></div><details><summary>Подсказка к запросу</summary><p id="extraHint"></p></details></details></section>`:''}
   <section><div class="bar"><b>${s==='api'?'Каждая пара проектирует все три таблицы в Mermaid.':s==='end'?'Покажите отчёт до и после акта.':'Объясните правило второй паре.'}</b>${s==='end'?'':'<button id="next"></button>'}</div></section>
   </div></div>`;
@@ -1006,26 +1062,28 @@ function openStep(s){
     $('select').textContent=query[s];$('extra').value=additional[s];$('extraHint').textContent=extraTasks[s][3];
     $('extra').oninput=e=>{additional[s]=e.target.value;$('extraResult').replaceChildren()};
     $('extra').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}};
-    $('extraSave').onclick=()=>save('2107-'+s+'-select.sql',additional[s]);
+    $('extraSave').onclick=()=>save('2107-'+s+'-select.sql',pgSelect(additional[s]));
     $('extraRun').onclick=()=>run()
   }
   if(s!=='api'){
     const overview=ddl?stage.schema.replace(reference[s],'-- Ваша таблица находится в редакторе'):schema();
     $('schema').textContent=overview.replace(/-- Готовые проверки SQLite[\s\S]*?-- Конец готовых проверок/,
-      '-- SQLite автоматически сверяет принтеры и количества. Полный код есть в итоговом файле SQL.');
+      '-- SQLite автоматически сверяет принтеры и количества. Полный код проверок есть в файле SQL для SQLite.');
   }
   if(s==='end'){
     $('act').checked=act;$('act').onchange=()=>{act=$('act').checked;invalidate();run()};
     $('assembled').textContent=stages.map(k=>names[k]+(done[k]?' — ваш код':' — встроенная версия')).join('. ')+'.';
-    $('db').onclick=()=>run(true)
+    $('db').onclick=()=>run(true);
+    $('sqlite-save').onclick=()=>save('FullHeat-04-lab-sqlite.sql',schema()+'\n'+(act?stage.act+'\n':'')+code.end);
+    setupPgLab()
   }else{
     $('next').textContent=ddl?'К общему отчёту →':'К Mermaid →';$('next').onclick=()=>openStep(ddl?'end':'mermaid')
   }
-  $('sql').value=code[s];$('sql').oninput=e=>{code[s]=e.target.value;invalidate()};
+  $('sql').value=code[s];$('sql').oninput=e=>{code[s]=e.target.value;invalidate();if(s==='end')pgRefresh()};
   $('sql').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}};
-  $('undo').onclick=()=>{if(code[s]!==first[s]&&!confirm('Заменить ваш SQL исходной заготовкой?'))return;code[s]=first[s];$('sql').value=code[s];invalidate()};
+  $('undo').onclick=()=>{if(code[s]!==first[s]&&!confirm('Заменить ваш SQL исходной заготовкой?'))return;code[s]=first[s];$('sql').value=code[s];invalidate();if(s==='end')pgRefresh()};
   $('run').onclick=()=>run();
-  $('save').onclick=()=>active===s&&(!gated(s)||stage)&&save('2107-'+s+'.sql',s==='end'?schema()+'\n'+(act?stage.act+'\n':'')+code.end:code[s]);
+  $('save').onclick=()=>active===s&&(!gated(s)||stage)&&save('2107-'+s+'.sql',s==='end'?pgSelect(code.end):ddl?portableDDL(code[s]):code[s]);
   window.syncHeatReference();run();signalStep(s)
 }
 const embedded=window.parent!==window;

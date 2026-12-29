@@ -773,6 +773,11 @@ window.installHeatDiagram=model=>{
       const dir=x0<x1?1:-1,x=x0+(dir===1?width:0),end=x1+(dir===1?0:width),y=y0+height(parent)/2;
       d=`M${x} ${y}H${end-5*dir}`;
       labels=label(x+dir*11,y-10,'1')+label(end-26*dir,y-10,howMany);
+    }else if(x1>x0){
+      // От принтера вправо, затем вниз к фактическим запускам.
+      const x=x0+width,y=y0+height(parent)/2,end=x1+width/2;
+      d=`M${x} ${y}H${end-12}Q${end} ${y} ${end} ${y+12}V${y1-5}`;
+      labels=label(x+14,y-10,'1')+label(end+27,y1-10,howMany);
     }else{
       // Обходим правый нижний угол схемы.
       const x=x0+width/2,y=y0+height(parent),end=x1+width,h=y1+height(child)/2;
@@ -785,8 +790,8 @@ window.installHeatDiagram=model=>{
   function diagram(){
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1178 714" width="1178" height="714" role="group"
       aria-label="ER-диаграмма учебной базы мастерской" font-family="Arial, sans-serif" fill="#17344a">
-      <title>Мейкерспейс · Восемь таблиц учебной базы</title>
-      <desc>Заявка и версия ведут к плановой работе. Принтер связан с работой и периодами истории. Работа и задание встречаются в попытке. После осмотра появляется акт.</desc>
+      <title>Мейкерспейс · Семь таблиц учебной базы</title>
+      <desc>Заявка и версия ведут к плановой работе. Принтер связан с плановыми работами и фактическими запусками. Работа и задание встречаются в попытке. После осмотра появляется акт.</desc>
       <style>
        .mono{font-family:Menlo,Consolas,monospace}
        .entity[role=button]{cursor:pointer}
@@ -872,7 +877,7 @@ window.installHeatDiagram=model=>{
           <button type="button" class="jump">К описанию полей ↓</button>
         </div>
         <div class="paper" tabindex="0" role="region" aria-label="Схема с прокруткой">${diagram()}</div>
-        <p class="sub">Нажмите на таблицу или выберите её ниже. Каждая пара проектировала все три новые таблицы. Метки «SQL» показывают, какую из них пара доработает в SQLite.</p>
+        <p class="sub">Нажмите на таблицу или выберите её ниже. Каждая пара проектировала все три новые таблицы. Метки «SQL» показывают, какую из них доработает пара.</p>
         <div class="pick" tabindex="-1">
           <div class="bar"><span class="title">Поля и связи</span>
             <label>Таблица <select>${keys.map(t=>`<option value="${t}">${entities[t].title} · ${t}</option>`).join('')}</select></label>
@@ -880,7 +885,7 @@ window.installHeatDiagram=model=>{
           <div class="info" aria-live="polite"></div>
           <button type="button" class="back">↑ Вернуться к диаграмме</button>
         </div>
-        <p class="sub">Это учебная база SQLite. Пример показывает заявку № 28 после добавления акта. Для проверки правил в SQL используйте <code>UNIQUE</code> для уникальности и <code>CHECK</code> для проверки условия.</p>
+        <p class="sub">Схема одинакова для PostgreSQL и SQLite. Пример показывает заявку № 28 после добавления акта. Для проверки правил в SQL используйте <code>UNIQUE</code> для уникальности и <code>CHECK</code> для проверки условия.</p>
       </div>`;
       const paper=$('.paper'),pick=$('.pick'),choice=$('select'),info=$('.info');
       const jumpTo=target=>{target.focus({preventScroll:true});target.scrollIntoView({block:'start'})};
@@ -999,7 +1004,7 @@ window.installHeatDiagram=model=>{
     }catch{} // У файлов на диске нет общего источника.
   }
   const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04/';
-  const digest='c41b6c6315630f523db6d39845a2fa9044e84ccff96b9672af161ddfe7357e09';
+  const digest='e2e13f33ee1204d7c15acb633f85942e0f944319fbe5ffcb0acf216e6fb217c0';
   const get=async(name,signal)=>{
     const res=await fetch(url+name+'.json',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok)throw Error('Недоступны материалы');
@@ -1098,11 +1103,20 @@ window.installHeatDiagram=model=>{
   });
   const plan=document.getElementById('fh-plan'), handout=document.getElementById('fh-download');
   const startPlan=plan.getAttribute('href'), startFile=handout.getAttribute('href');
-  let pack, fileURL, planURL, copyRequest;
+  const pg=document.getElementById('fh-pg');
+  let pack, fileURL, planURL, pgURL, copyRequest;
   const checks=document.querySelectorAll('#l4-checklist [data-stage-two] input');
   for(const c of checks)c.dataset.group='lesson4-later';
   function downloads(value){
     copyRequest?.abort();
+    if(pgURL)URL.revokeObjectURL(pgURL);
+    pg.removeAttribute('href');
+    pg.removeAttribute('download');
+    if(value){
+      pgURL=URL.createObjectURL(new Blob([value.postgres.setup],{type:'text/plain;charset=utf-8'}));
+      pg.download='FullHeat-04-lab-supabase.sql';
+      pg.href=pgURL
+    }
     if(fileURL)URL.revokeObjectURL(fileURL);
     if(planURL)URL.revokeObjectURL(planURL);
     fileURL=planURL=null;

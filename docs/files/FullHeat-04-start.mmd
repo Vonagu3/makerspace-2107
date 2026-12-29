@@ -23,13 +23,6 @@ erDiagram
         TEXT name
     }
 
-    %% Период истории
-    printer_sessions {
-        INTEGER id PK
-        INTEGER printer_id FK
-    }
-    printers ||..o{ printer_sessions : "имеет"
-
     %% Плановая работа
     print_runs {
         INTEGER id PK
@@ -39,6 +32,6 @@ erDiagram
         TEXT state
     }
     request_revisions ||..o{ print_runs : "задаёт работу"
-    printers ||..o{ print_runs : "выполняет"
+    printers ||..o{ print_runs : "назначен на"
 
     %% Добавьте три таблицы и связи. Названия выберите сами.

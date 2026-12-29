@@ -63,11 +63,20 @@
   });
   const plan=document.getElementById('fh-plan'), handout=document.getElementById('fh-download');
   const startPlan=plan.getAttribute('href'), startFile=handout.getAttribute('href');
-  let pack, fileURL, planURL, copyRequest;
+  const pg=document.getElementById('fh-pg');
+  let pack, fileURL, planURL, pgURL, copyRequest;
   const checks=document.querySelectorAll('#l4-checklist [data-stage-two] input');
   for(const c of checks)c.dataset.group='lesson4-later';
   function downloads(value){
     copyRequest?.abort();
+    if(pgURL)URL.revokeObjectURL(pgURL);
+    pg.removeAttribute('href');
+    pg.removeAttribute('download');
+    if(value){
+      pgURL=URL.createObjectURL(new Blob([value.postgres.setup],{type:'text/plain;charset=utf-8'}));
+      pg.download='FullHeat-04-lab-supabase.sql';
+      pg.href=pgURL
+    }
     if(fileURL)URL.revokeObjectURL(fileURL);
     if(planURL)URL.revokeObjectURL(planURL);
     fileURL=planURL=null;
