@@ -728,16 +728,17 @@
 window.installHeatDiagram=model=>{
   if(customElements.get('fullheat-erd'))return;
   const {entities,links,pos}=model;
+  const sourceCount=(child,cols)=>cols.some(k=>entities[child].optional?.includes(k))?'0..1':'1';
   const keys=Object.keys(entities);
   const fieldsOf=t=>Object.keys(entities[t].fields);
   const role=(t,k)=>k==='id'?'PK':links.some(([, ,child,fields])=>child===t&&fields.includes(k))?'FK':'';
   const theme={
     order:['#875016','#fff3df'],device:['#195d88','#e8f4fd'],
-    job:['#086a60','#ddf5ee'],attempt:['#5c4092','#f1eafe'],check:['#8e3b57','#fbeaf1']
+    job:['#086a60','#ddf5ee'],check:['#8e3b57','#fbeaf1']
   };
   const width=330, height=t=>62+24*fieldsOf(t).length;
   function box(t){
-    const [x,y,tint]=pos[t], [ink,bg]=theme[tint], {title,pair,fields}=entities[t];
+    const [x,y,tint]=pos[t], [ink,bg]=theme[tint], {title,step,fields}=entities[t];
     let h=height(t);
     const rows=fieldsOf(t).map((field,i)=>{
       const key=role(t,field),top=57+24*i;
@@ -755,34 +756,30 @@ window.installHeatDiagram=model=>{
       <path d="M0 10Q0 0 10 0H320Q330 0 330 10V54H0Z" fill="${bg}"/>
       <text x="13" y="22" font-size="18" font-weight="700" fill="${ink}">${title}</text>
       <text x="13" y="43" class="mono" font-size="15" font-weight="600" fill="${ink}">${t}</text>
-      ${pair?`<rect x="254" y="14" width="64" height="25" rx="7" fill="${ink}"/>
-      <text x="286" y="31" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">SQL · ${pair}</text>`:''}
+      ${step?`<rect x="254" y="14" width="64" height="25" rx="7" fill="${ink}"/>
+      <text x="286" y="31" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">SQL · ${step}</text>`:''}
       ${rows}
       <rect class="edge" fill="none" stroke="${ink}" stroke-width="1.5" width="330" height="${h}" rx="10"/>
     </g>`
   }
-  function line([parent,,child,,howMany]){
+  function line([parent,,child,columns,howMany]){
+    const from=sourceCount(child,columns);
     const [x0,y0]=pos[parent], [x1,y1]=pos[child];
     const label=(x,y,text)=>`<text x="${x}" y="${y}">${text}</text>`;
     let d,labels;
     if(x0===x1){
       const x=x0+width/2,y=y0+height(parent);
       d=`M${x} ${y}V${y1-5}`;
-      labels=label(x+18,y+18,'1')+label(x+27,y1-10,howMany);
+      labels=label(x+18,y+18,from)+label(x+27,y1-10,howMany);
     }else if(y0===y1){
       const dir=x0<x1?1:-1,x=x0+(dir===1?width:0),end=x1+(dir===1?0:width),y=y0+height(parent)/2;
       d=`M${x} ${y}H${end-5*dir}`;
-      labels=label(x+dir*11,y-10,'1')+label(end-26*dir,y-10,howMany);
-    }else if(x1>x0){
+      labels=label(x+dir*18,y-10,from)+label(end-26*dir,y-10,howMany);
+    }else{
       // От принтера вправо, затем вниз к фактическим запускам.
       const x=x0+width,y=y0+height(parent)/2,end=x1+width/2;
       d=`M${x} ${y}H${end-12}Q${end} ${y} ${end} ${y+12}V${y1-5}`;
-      labels=label(x+14,y-10,'1')+label(end+27,y1-10,howMany);
-    }else{
-      // Обходим правый нижний угол схемы.
-      const x=x0+width/2,y=y0+height(parent),end=x1+width,h=y1+height(child)/2;
-      d=`M${x} ${y}V${h-12}Q${x} ${h} ${x-12} ${h}H${end+5}`;
-      labels=label(x+18,y+20,'1')+label(end+28,h-10,howMany);
+      labels=label(x+14,y-10,from)+label(end+27,y1-10,howMany);
     }
     return `<g data-link="${parent} ${child}" text-anchor="middle" font-weight="700" font-size="15" fill="#344e63">
       <path d="${d}" fill="none" stroke="#51697c" stroke-width="2.4" marker-end="url(#arr)"/>${labels}</g>`
@@ -790,8 +787,8 @@ window.installHeatDiagram=model=>{
   function diagram(){
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1178 714" width="1178" height="714" role="group"
       aria-label="ER-диаграмма учебной базы мастерской" font-family="Arial, sans-serif" fill="#17344a">
-      <title>Мейкерспейс · Семь таблиц учебной базы</title>
-      <desc>Заявка и версия ведут к плановой работе. Принтер связан с плановыми работами и фактическими запусками. Работа и задание встречаются в попытке. После осмотра появляется акт.</desc>
+      <title>Мейкерспейс · Шесть таблиц учебной базы</title>
+      <desc>Версия заявки задаёт работы. Принтер связан с работами и запусками. Связь между работой и запуском необязательна с обеих сторон. Акт относится к запуску.</desc>
       <style>
        .mono{font-family:Menlo,Consolas,monospace}
        .entity[role=button]{cursor:pointer}
@@ -802,7 +799,7 @@ window.installHeatDiagram=model=>{
       <defs><marker id="arr" markerWidth="12" markerHeight="12" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#51697c"/></marker></defs>
       <rect width="1178" height="714" fill="#f8fafc" rx="12"/>
       ${links.map(line).join('')}${Object.keys(pos).map(box).join('')}
-      <g transform="translate(815 615)" font-size="15">
+      <g transform="translate(30 517)" font-size="15">
         <text font-weight="700" fill="#814312" y="12">PK</text><text x="58" y="12">Первичный ключ</text>
         <text font-weight="700" fill="#16546e" y="33">FK</text><text x="58" y="33">Поле внешнего ключа</text>
         <text font-weight="700" y="54">0..N</text><text x="58" y="54">Ноль, одна или много строк</text>
@@ -831,7 +828,7 @@ window.installHeatDiagram=model=>{
   .pick{margin-top:22px;border-top:1px solid var(--border);padding:16px 0 0;scroll-margin-top:16px}
   .pick:focus{outline:none}
   .title{font-size:19px;font-weight:700}
-  .pair{display:inline-block;font-size:13px;font-weight:650;border-radius:6px;padding:3px 8px;background:var(--pale);color:var(--tint)}
+  .step-badge{display:inline-block;font-size:13px;font-weight:650;border-radius:6px;padding:3px 8px;background:var(--pale);color:var(--tint)}
   dl{margin:14px 0 18px;font-size:15px}
   dl>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.9fr) minmax(0,.92fr);gap:12px;padding:11px 9px;border-bottom:1px solid var(--border);align-items:start}
   dt,dd{margin:0;min-width:0}
@@ -877,7 +874,7 @@ window.installHeatDiagram=model=>{
           <button type="button" class="jump">К описанию полей ↓</button>
         </div>
         <div class="paper" tabindex="0" role="region" aria-label="Схема с прокруткой">${diagram()}</div>
-        <p class="sub">Нажмите на таблицу или выберите её ниже. Каждая пара проектировала все три новые таблицы. Метки «SQL» показывают, какую из них доработает пара.</p>
+        <p class="sub">Нажмите на таблицу или выберите её ниже. В заготовке были четыре таблицы. Сравните с эталоном обе добавленные таблицы. Метки SQL показывают порядок упражнений.</p>
         <div class="pick" tabindex="-1">
           <div class="bar"><span class="title">Поля и связи</span>
             <label>Таблица <select>${keys.map(t=>`<option value="${t}">${entities[t].title} · ${t}</option>`).join('')}</select></label>
@@ -890,7 +887,7 @@ window.installHeatDiagram=model=>{
       const paper=$('.paper'),pick=$('.pick'),choice=$('select'),info=$('.info');
       const jumpTo=target=>{target.focus({preventScroll:true});target.scrollIntoView({block:'start'})};
       function render(t){
-        const {fields,title,why,pair}=entities[t];
+        const {fields,title,why,step}=entities[t];
         choice.value=t;
         root.querySelectorAll('[data-t]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.t===t)));
         root.querySelectorAll('[data-link]').forEach(node=>node.classList.toggle('lit',node.dataset.link.split(' ').includes(t)));
@@ -903,11 +900,11 @@ window.installHeatDiagram=model=>{
         const matches=nearby.map(([a,left,b,right,count])=>{
           const other=t===a?b:a;
           return `<div class="link">
-            <p><b>${entities[a].title} → ${entities[b].title}</b> · 1 → ${count}</p>
+            <p><b>${entities[a].title} → ${entities[b].title}</b> · ${sourceCount(b,right)} → ${count}</p>
             ${left.map((k,i)=>`<div class="match"><code>${a}.${k}</code><b>= ${entities[a].fields[k][1]} =</b><code>${b}.${right[i]}</code></div>`).join('')}
             <button type="button" data-other="${other}">Открыть · ${entities[other].title} →</button></div>`
         }).join('');
-        info.innerHTML=`<div class="title">${title} · <code>${t}</code> <span class="pair">${pair?'SQL · пара '+pair:'Готовая таблица'}</span></div>
+        info.innerHTML=`<div class="title">${title} · <code>${t}</code> <span class="step-badge">${step?'SQL · шаг '+step:'Готовая таблица'}</span></div>
           <p>${why}</p>
           <div class="sub">Пример одной строки для заявки № 28 после приёмки втулки</div>
           <dl>${entries}</dl>
@@ -916,7 +913,7 @@ window.installHeatDiagram=model=>{
       }
       const select=t=>{render(t);jumpTo(pick)};
       const start=this.getAttribute('start');
-      render(keys.includes(start)?start:'print_attempts');
+      render(keys.includes(start)?start:keys.find(k=>entities[k].step==='2')||keys[0]);
       choice.onchange=()=>render(choice.value);
       info.onclick=e=>{const b=e.target.closest('[data-other]');if(b)select(b.dataset.other)};
       $('.jump').onclick=()=>jumpTo(pick);
@@ -1004,7 +1001,7 @@ window.installHeatDiagram=model=>{
     }catch{} // У файлов на диске нет общего источника.
   }
   const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04/';
-  const digest='e2e13f33ee1204d7c15acb633f85942e0f944319fbe5ffcb0acf216e6fb217c0';
+  const digest='a32877e0fd0485da1a19cdaa103b3ec3a3af763355a07f111d1890645838b799';
   const get=async(name,signal)=>{
     const res=await fetch(url+name+'.json',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok)throw Error('Недоступны материалы');
