@@ -884,9 +884,9 @@ def fullheat_blocks(item):
     def fragment(name):
         return text.split(f'<template id="{name}">',1)[1].split('</template>',1)[0].strip()
     tasks=''.join(f"""<article class="card task-card" id="l4-task-{i}">
-      <span class="number">Шаг {i}</span><h3>{e(label)}</h3><p>{e(text)}</p>
-      <a class="btn" href="#lessons/4/lab-{step}">Писать SQL · шаг {i} →</a></article>"""
-      for i,((label,text),step) in enumerate(zip(item['roles'],'ABC'),1))
+      <span class="number">Запрос {i}</span><h3>{e(label)}</h3><p>{e(text)}</p>
+      <a class="btn" href="#lessons/4/lab-{step}">Писать запрос {i} →</a></article>"""
+      for i,((label,text),step) in enumerate(zip(item['roles'],('A','B','C','D','E','end'),strict=True),1))
     return f"""<article class="card section" id="l4-api">
       <span class="number">Папка 1</span><h2>Что знает о заказе «Мейкерспейс»?</h2>
       <p><b>Работайте самостоятельно.</b> Отправьте оба запроса и найдите в ответах поля, которые связывают заявку с её запусками.</p>
@@ -938,30 +938,32 @@ def fullheat_blocks(item):
       <details id="l4-er" hidden><summary>После сравнения решений · эталонная ER-диаграмма шести таблиц</summary>
         <div data-er-slot></div>
       </details></article>
-      <div class="section" data-stage-two hidden id="l4-tasks"><span class="number">Практика SQL</span><h2>Пройдите все три шага</h2>
-      <p>На каждом шаге исправьте ограничения в <code>CREATE TABLE</code>, запустите проверку и напишите свой <code>SELECT</code>. Используйте имена из заготовки SQL. Сохраните оба фрагмента кода.</p></div>
+      <div class="section card" data-stage-two hidden id="l4-tasks">
+      <span class="number">Индивидуальная практика · Supabase</span><h2>Шесть запросов SELECT</h2>
+      <p>Откройте свою ER-диаграмму. Для практики у всех одинаковые данные по заявкам № 28 и 29. Каждый пишет все шесть запросов и сохраняет их в своём файле.</p>
+      <div id="l4-supabase" class="callout">
+        <h3>Сначала создайте и заполните шесть таблиц</h3>
+        <div class="resources"><a id="fh-pg" class="btn primary">1 · Скачать базу для Supabase · SQL</a>
+        <a id="fh-worksheet" class="btn">2 · Скачать шесть заданий · SQL</a></div>
+        <ol><li>Скопируйте первый файл целиком в <b>Supabase → SQL Editor</b> и нажмите <b>Run</b>. В общем проекте это делает руководитель один раз.</li>
+        <li>В <b>Table Editor</b> выберите схему <code>fullheat_lab</code>. Проверьте, что появились шесть таблиц и история из четырёх запусков.</li>
+        <li>Во второй вкладке SQL Editor откройте текст файла с заданиями. Под каждым условием напишите свой <code>SELECT</code>. Ставьте перед именем таблицы <code>fullheat_lab.</code> и запускайте по одному выделенному запросу.</li></ol>
+        <p>В практикуме ниже база уже загружена. Там можно проверить результат без подключения к Supabase.</p>
+      </div></div>
       <div class="grid three" data-stage-two hidden>{tasks}</div>
       <section id="l4-lab" class="section no-print">
       <div class="section-title"><h2>Практикум · Postman, Mermaid и Supabase</h2><a id="fh-full" href="files/{second}?v={version}" target="_blank" rel="noopener">На весь экран ↗</a></div>
-      <p class="small">В браузере проверяйте запросы на копии SQLite. На вкладке «Итог» соберите SQL для PostgreSQL. Перед обновлением страницы сохраните свою работу.</p>
+      <p class="small">Встроенный редактор проверяет запросы в SQLite на отдельной копии данных. Перед обновлением страницы скачайте свои решения.</p>
       <iframe id="fh-frame" title="FullHeat · запросы и редактор SQL" data-src="files/{second}?v={version}" loading="lazy"></iframe></section>
-      <article class="card section" data-stage-two hidden id="l4-report"><span class="number">Проверка отчёта</span>
-      <h2>Почему из отчёта исчез заказ?</h2>
-      <ol><li>Проверьте свои три <code>CREATE TABLE</code>. На вкладке «Итог» раскройте «Как собирается база» и убедитесь, что все три решения вошли в неё.</li>
-      <li>Запустите отчёт. Найдите работы по каждой заявке через её версии. У заявки № 29 есть работа № 104, но печать ещё не начинали. Как показать заявку без запусков и запуск без акта?</li>
-      <li>Поставьте отметку о приёмке втулки. Сравните число запусков, актов и принятых деталей. Скачайте свою базу и SQL.</li></ol>
-      <div class="resources"><a class="btn primary" href="#lessons/4/lab-end">Собрать отчёт ↑</a>
+      <article class="card section" data-stage-two hidden id="l4-report"><span class="number">После шести запросов</span>
+      <h2>Что изменится после приёмки втулки?</h2>
+      <p>Предскажите, какие строки и числа изменятся в запросах 3 и 6. Включите «Втулку приняли» в практикуме и выполните оба запроса ещё раз. Что произошло с заявкой № 29? Почему?</p>
+      <p>Переключатель меняет только пример в браузере. В общей базе акт добавляет руководитель.</p>
+      <div class="resources"><a class="btn" href="#lessons/4/lab-C">3 · Осмотр</a>
+      <a class="btn primary" href="#lessons/4/lab-end">6 · Отчёт и сохранение</a>
       <a class="btn" href="#lessons/4/checklist">Что показать</a></div>
-      <div class="callout" id="l4-supabase">
-        <h3>Перенесите базу в Supabase</h3>
-        <p>На вкладке «Итог» выберите «Создать и заполнить базу». Скопируйте SQL в <b>SQL Editor</b> учебного проекта и нажмите <b>Run</b> один раз на проект. Если схема <code>fullheat_lab</code> уже создана, откройте её в <b>Table Editor</b> и переходите к отчёту.</p>
-        <p>Каждый выполняет «Мой отчёт». Когда все увидят результат, выполните «Добавить акт № 3» один раз на проект. Снова выполните свой отчёт. Что изменилось у № 28? Почему в отчёте осталась № 29?</p>
-        <div class="resources"><a class="btn primary" href="#lessons/4/lab-end">Собрать свой SQL ↑</a>
-        <a class="btn" id="fh-pg">Скачать готовую базу · PostgreSQL</a></div>
-        <p class="small">Готовый файл содержит эталонные таблицы без ваших правок. Выберите один способ создания базы.</p>
-      </div>
-      <h3>Защита решений</h3>
-      <p>Покажите ошибочную запись и правило, которое её остановило. Объясните результат своего SELECT. Обсудите, что принтер может сообщить сам и где нужен человек.</p>
+      <h3>Что сохранить</h3>
+      <p>Сохраните схему Mermaid отдельно. Соберите все шесть запросов в одном SQL-файле <code>FullHeat-04-Имя.sql</code>. Покажите один запрос и объясните по диаграмме, как связаны таблицы.</p>
       <details><summary>Как это устроено в рабочем «Мейкерспейсе»</summary>
       <p>Программа читает историю до и после запроса состояния. Если за это время началась другая печать, она оставляет связь на проверку. Внешний идентификатор включает код и время старта. Одинаковое имя файла ничего не доказывает.</p>
       <p>Результат печати, приёмку и выдачу хранят отдельно. Для выдачи проверяют готовность заказа, принятое количество и закрытие работ. Учебная база моделирует только часть этих правил. Какой проверки ещё не хватает вашей схеме?</p></details>
@@ -1024,7 +1026,7 @@ def exercise(key, p, item, last):
     elif heat:
         links=('<a class="btn primary" href="#lessons/4/lab">Открыть практикум ↓</a>'
                '<a class="btn" href="#lessons/4/api">Два API</a><a class="btn" href="#lessons/4/gcode">Что такое G-code?</a><a class="btn" href="#lessons/4/lab-live">Наблюдения</a><a class="btn" href="#lessons/4/lab-mermaid">Mermaid</a><a class="btn" href="#lessons/4/model">Проектирование БД</a>'
-               '<a class="btn" data-stage-two hidden href="#lessons/4/tasks">Три шага SQL</a><a class="btn" data-stage-two hidden href="#lessons/4/report">Мой отчёт</a>'
+               '<a class="btn" data-stage-two hidden href="#lessons/4/tasks">Шесть запросов SELECT</a><a class="btn" data-stage-two hidden href="#lessons/4/report">Мой отчёт</a>'
                '<a class="btn" id="fh-download" href="files/fullheat-04.html" download>Скачать практикум · старт</a>')
     files=f'<div class="resources">{links}<a class="btn" href="files/lesson{n:02}-plan.md" download>Задание • MD</a><button class="btn" data-print>Печать</button></div>'
     if heat:
@@ -1199,13 +1201,14 @@ def lesson_md(key, p, item, *, full=False):
             return '\n\n'.join(lines)+'\n'
         lines.extend([
             'После обсуждения руководитель откроет эталонную ER-диаграмму. Сравните, как в разных схемах удалось избежать повторения данных.',
-            '### Три шага SQL',
-            'Выполните все три шага самостоятельно. Используйте имена из заготовки SQL. На каждом шаге проверьте ограничения в CREATE TABLE и напишите SELECT. Сохраните свой SQL.',
-            'В отчёте свяжите заявки с работами через версии. Вкладка «Итог» должна показать две заявки, в том числе № 29 без запусков. Проверьте числа до и после акта. В SQL Editor проекта Supabase создайте схему fullheat_lab один раз. Каждый выполняет свой отчёт. Затем добавьте акт № 3 один раз на проект и повторите отчёт. Без сети сохраните SQLite.'])
+            '### Шесть запросов SELECT',
+            'Скачайте на странице занятия заготовку FullHeat-04-lab-supabase.sql. Выполните её целиком в Supabase SQL Editor один раз на проект. Если проект общий, базу создаёт руководитель. В Table Editor выберите схему fullheat_lab и проверьте наличие шести таблиц.',
+            'В файле FullHeat-04-SELECT.sql запишите под каждым условием свой SELECT. Указывайте перед именем таблицы fullheat_lab. В практикуме можно работать с готовой копией без сети.',
+            'После шести заданий предскажите результат запросов 3 и 6 после приёмки втулки. Проверьте прогноз в браузере. Сохраните все запросы в одном файле FullHeat-04-Имя.sql.'])
     for i,(title,desc) in enumerate(item['roles'] if n!=2 else [],1):
         lines.extend([f'### Участник {i} · {title}',desc])
         if item.get('fullheat'):
-            lines[-2]=f"### SQL · Шаг {i} · {title}"
+            lines[-2]=f"### Запрос {i} · {title}"
         if n==3 and key=='printwatch':
             part=item['parts'][i-1]
             lines.extend(['Файл — src/printwatch/'+part['file'],*[f'{j}. {x}' for j,x in enumerate(part['steps'],1)],part['test'],'Если успел. '+part['more']])
@@ -1340,8 +1343,8 @@ def build(key,p,destination=None,*,preview=False):
     team_links=('<article class="card section"><h2>Занятие 03 · Общая карточка</h2><p>'+next_project+'</p>'+compose_pairs(items[2])+'<p>'+e(items[2]['review'])+'</p></article>') if joint else ''
     badges=[f'Участник {i+1}{tag}' for i,tag in enumerate(issue_labels)]
     if current.get('fullheat'):
-        contributions='После сравнения схем · Три шага SQL'
-        badges=[f'Шаг {i}' for i in range(1,len(current['roles'])+1)]
+        contributions='После сравнения схем · Шесть запросов SELECT'
+        badges=[f'Запрос {i}' for i in range(1,len(current['roles'])+1)]
     task_cards=''.join(f'<article class="card task-card"><span class="number">{badges[i-1]}</span><h3>{e(title)}</h3><p>{e(desc)}</p><a href="#lessons/{last}/task-{i}">Открыть задание</a></article>' for i,(title,desc) in enumerate(current["roles"],1))
     if task_cards:
         task_cards=f'<div class="section-title section"><h2>{contributions}</h2><a href="#team">Как работаем вместе</a></div><div class="grid three">{task_cards}</div>'

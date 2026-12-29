@@ -7,7 +7,7 @@
   const full = document.getElementById('fh-full');
   const updateLink = () => { full.href = frame.dataset.src + '#' + step; };
   const er=document.getElementById('l4-er');
-  const secondRoute=/^#lessons\/4\/(tasks|task-[123]|report|lab-[ABC]|lab-end)$/;
+  const secondRoute=/^#lessons\/4\/(tasks|task-[1-6]|report|lab-[A-E]|lab-end)$/;
   const display = () => {
     if(pack===null&&secondRoute.test(location.hash)){
       const inLab=location.hash.includes('/lab-');
@@ -20,7 +20,7 @@
       return;
     }
     if(location.hash==='#lessons/4/lab-draft')history.replaceState(null,'','#lessons/4/lab-mermaid');
-    const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|mermaid|A|B|C|end))?$/);
+    const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|mermaid|[A-E]|end))?$/);
     if (!route && !frame.hasAttribute('src')) return;
     if (route) step = route[1] || 'api';
     updateLink();
@@ -33,7 +33,7 @@
     const h = event.data.fullHeatHeight;
     if (Number.isFinite(h) && h > 200 && h < 80000) frame.style.height = Math.ceil(h) + 2 + 'px';
     const dest = event.data.fullHeatStep;
-    if (!['api','live','mermaid','A','B','C','end'].includes(dest))return;
+    if (!['api','live','mermaid','A','B','C','D','E','end'].includes(dest))return;
     // Во время загрузки ученик мог выбрать другую вкладку. Первое сообщение
     // сообщает о готовности практикума и не должно сбрасывать этот выбор.
     if (!ready) {
@@ -41,7 +41,7 @@
       if (dest !== step) selectStep();
       return;
     }
-    if (!pack&&['A','B','C','end'].includes(dest))return;
+    if (!pack&&['A','B','C','D','E','end'].includes(dest))return;
     if (dest !== step && !block.closest('[hidden]')) {
       step = dest;
       updateLink();
@@ -63,19 +63,20 @@
   });
   const plan=document.getElementById('fh-plan'), handout=document.getElementById('fh-download');
   const startPlan=plan.getAttribute('href'), startFile=handout.getAttribute('href');
-  const pg=document.getElementById('fh-pg');
-  let pack, fileURL, planURL, pgURL, copyRequest;
+  const pg=document.getElementById('fh-pg'), worksheet=document.getElementById('fh-worksheet');
+  let pack, fileURL, planURL, copyRequest;
   const checks=document.querySelectorAll('#l4-checklist [data-stage-two] input');
   for(const c of checks)c.dataset.group='lesson4-later';
   function downloads(value){
     copyRequest?.abort();
-    if(pgURL)URL.revokeObjectURL(pgURL);
-    pg.removeAttribute('href');
-    pg.removeAttribute('download');
-    if(value){
-      pgURL=URL.createObjectURL(new Blob([value.postgres.setup],{type:'text/plain;charset=utf-8'}));
-      pg.download='FullHeat-04-lab-supabase.sql';
-      pg.href=pgURL
+    for(const [a,field,file] of [[pg,'setup','FullHeat-04-lab-supabase.sql'],[worksheet,'worksheet','FullHeat-04-SELECT.sql']]){
+      if(a.hasAttribute('href'))URL.revokeObjectURL(a.href);
+      a.removeAttribute('href');
+      a.removeAttribute('download');
+      if(value){
+        a.href=URL.createObjectURL(new Blob([value.postgres[field]],{type:'text/plain;charset=utf-8'}));
+        a.download=file;
+      }
     }
     if(fileURL)URL.revokeObjectURL(fileURL);
     if(planURL)URL.revokeObjectURL(planURL);

@@ -738,7 +738,7 @@ window.installHeatDiagram=model=>{
   };
   const width=330, height=t=>62+24*fieldsOf(t).length;
   function box(t){
-    const [x,y,tint]=pos[t], [ink,bg]=theme[tint], {title,step,fields}=entities[t];
+    const [x,y,tint]=pos[t], [ink,bg]=theme[tint], {title,fields}=entities[t];
     let h=height(t);
     const rows=fieldsOf(t).map((field,i)=>{
       const key=role(t,field),top=57+24*i;
@@ -756,8 +756,7 @@ window.installHeatDiagram=model=>{
       <path d="M0 10Q0 0 10 0H320Q330 0 330 10V54H0Z" fill="${bg}"/>
       <text x="13" y="22" font-size="18" font-weight="700" fill="${ink}">${title}</text>
       <text x="13" y="43" class="mono" font-size="15" font-weight="600" fill="${ink}">${t}</text>
-      ${step?`<rect x="254" y="14" width="64" height="25" rx="7" fill="${ink}"/>
-      <text x="286" y="31" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">SQL · ${step}</text>`:''}
+
       ${rows}
       <rect class="edge" fill="none" stroke="${ink}" stroke-width="1.5" width="330" height="${h}" rx="10"/>
     </g>`
@@ -874,7 +873,7 @@ window.installHeatDiagram=model=>{
           <button type="button" class="jump">К описанию полей ↓</button>
         </div>
         <div class="paper" tabindex="0" role="region" aria-label="Схема с прокруткой">${diagram()}</div>
-        <p class="sub">Нажмите на таблицу или выберите её ниже. В заготовке были четыре таблицы. Сравните с эталоном обе добавленные таблицы. Метки SQL показывают порядок упражнений.</p>
+        <p class="sub">Нажмите на таблицу или выберите её ниже. В заготовке были четыре таблицы. Сравните с эталоном обе добавленные таблицы. Для практики откройте задания 1–6.</p>
         <div class="pick" tabindex="-1">
           <div class="bar"><span class="title">Поля и связи</span>
             <label>Таблица <select>${keys.map(t=>`<option value="${t}">${entities[t].title} · ${t}</option>`).join('')}</select></label>
@@ -887,7 +886,7 @@ window.installHeatDiagram=model=>{
       const paper=$('.paper'),pick=$('.pick'),choice=$('select'),info=$('.info');
       const jumpTo=target=>{target.focus({preventScroll:true});target.scrollIntoView({block:'start'})};
       function render(t){
-        const {fields,title,why,step}=entities[t];
+        const {fields,title,why,starter}=entities[t];
         choice.value=t;
         root.querySelectorAll('[data-t]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.t===t)));
         root.querySelectorAll('[data-link]').forEach(node=>node.classList.toggle('lit',node.dataset.link.split(' ').includes(t)));
@@ -904,7 +903,7 @@ window.installHeatDiagram=model=>{
             ${left.map((k,i)=>`<div class="match"><code>${a}.${k}</code><b>= ${entities[a].fields[k][1]} =</b><code>${b}.${right[i]}</code></div>`).join('')}
             <button type="button" data-other="${other}">Открыть · ${entities[other].title} →</button></div>`
         }).join('');
-        info.innerHTML=`<div class="title">${title} · <code>${t}</code> <span class="step-badge">${step?'SQL · шаг '+step:'Готовая таблица'}</span></div>
+        info.innerHTML=`<div class="title">${title} · <code>${t}</code> <span class="step-badge">${starter?'В заготовке Mermaid':'Добавленная таблица'}</span></div>
           <p>${why}</p>
           <div class="sub">Пример одной строки для заявки № 28 после приёмки втулки</div>
           <dl>${entries}</dl>
@@ -913,7 +912,7 @@ window.installHeatDiagram=model=>{
       }
       const select=t=>{render(t);jumpTo(pick)};
       const start=this.getAttribute('start');
-      render(keys.includes(start)?start:keys.find(k=>entities[k].step==='2')||keys[0]);
+      render(keys.includes(start)?start:keys.find(k=>!entities[k].starter)||keys[0]);
       choice.onchange=()=>render(choice.value);
       info.onclick=e=>{const b=e.target.closest('[data-other]');if(b)select(b.dataset.other)};
       $('.jump').onclick=()=>jumpTo(pick);
@@ -1001,7 +1000,7 @@ window.installHeatDiagram=model=>{
     }catch{} // У файлов на диске нет общего источника.
   }
   const url='https://raw.githubusercontent.com/Vonagu3/makerspace-2107/lesson-controls/fullheat-04/';
-  const digest='a32877e0fd0485da1a19cdaa103b3ec3a3af763355a07f111d1890645838b799';
+  const digest='78426fa98071708b650cdbf4fc55f179a677af88f157b3013b4d0f4bfc513a03';
   const get=async(name,signal)=>{
     const res=await fetch(url+name+'.json',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok)throw Error('Недоступны материалы');
@@ -1044,7 +1043,7 @@ window.installHeatDiagram=model=>{
   const full = document.getElementById('fh-full');
   const updateLink = () => { full.href = frame.dataset.src + '#' + step; };
   const er=document.getElementById('l4-er');
-  const secondRoute=/^#lessons\/4\/(tasks|task-[123]|report|lab-[ABC]|lab-end)$/;
+  const secondRoute=/^#lessons\/4\/(tasks|task-[1-6]|report|lab-[A-E]|lab-end)$/;
   const display = () => {
     if(pack===null&&secondRoute.test(location.hash)){
       const inLab=location.hash.includes('/lab-');
@@ -1057,7 +1056,7 @@ window.installHeatDiagram=model=>{
       return;
     }
     if(location.hash==='#lessons/4/lab-draft')history.replaceState(null,'','#lessons/4/lab-mermaid');
-    const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|mermaid|A|B|C|end))?$/);
+    const route = location.hash.match(/^#lessons\/4\/lab(?:-(live|mermaid|[A-E]|end))?$/);
     if (!route && !frame.hasAttribute('src')) return;
     if (route) step = route[1] || 'api';
     updateLink();
@@ -1070,7 +1069,7 @@ window.installHeatDiagram=model=>{
     const h = event.data.fullHeatHeight;
     if (Number.isFinite(h) && h > 200 && h < 80000) frame.style.height = Math.ceil(h) + 2 + 'px';
     const dest = event.data.fullHeatStep;
-    if (!['api','live','mermaid','A','B','C','end'].includes(dest))return;
+    if (!['api','live','mermaid','A','B','C','D','E','end'].includes(dest))return;
     // Во время загрузки ученик мог выбрать другую вкладку. Первое сообщение
     // сообщает о готовности практикума и не должно сбрасывать этот выбор.
     if (!ready) {
@@ -1078,7 +1077,7 @@ window.installHeatDiagram=model=>{
       if (dest !== step) selectStep();
       return;
     }
-    if (!pack&&['A','B','C','end'].includes(dest))return;
+    if (!pack&&['A','B','C','D','E','end'].includes(dest))return;
     if (dest !== step && !block.closest('[hidden]')) {
       step = dest;
       updateLink();
@@ -1100,19 +1099,20 @@ window.installHeatDiagram=model=>{
   });
   const plan=document.getElementById('fh-plan'), handout=document.getElementById('fh-download');
   const startPlan=plan.getAttribute('href'), startFile=handout.getAttribute('href');
-  const pg=document.getElementById('fh-pg');
-  let pack, fileURL, planURL, pgURL, copyRequest;
+  const pg=document.getElementById('fh-pg'), worksheet=document.getElementById('fh-worksheet');
+  let pack, fileURL, planURL, copyRequest;
   const checks=document.querySelectorAll('#l4-checklist [data-stage-two] input');
   for(const c of checks)c.dataset.group='lesson4-later';
   function downloads(value){
     copyRequest?.abort();
-    if(pgURL)URL.revokeObjectURL(pgURL);
-    pg.removeAttribute('href');
-    pg.removeAttribute('download');
-    if(value){
-      pgURL=URL.createObjectURL(new Blob([value.postgres.setup],{type:'text/plain;charset=utf-8'}));
-      pg.download='FullHeat-04-lab-supabase.sql';
-      pg.href=pgURL
+    for(const [a,field,file] of [[pg,'setup','FullHeat-04-lab-supabase.sql'],[worksheet,'worksheet','FullHeat-04-SELECT.sql']]){
+      if(a.hasAttribute('href'))URL.revokeObjectURL(a.href);
+      a.removeAttribute('href');
+      a.removeAttribute('download');
+      if(value){
+        a.href=URL.createObjectURL(new Blob([value.postgres[field]],{type:'text/plain;charset=utf-8'}));
+        a.download=file;
+      }
     }
     if(fileURL)URL.revokeObjectURL(fileURL);
     if(planURL)URL.revokeObjectURL(planURL);
